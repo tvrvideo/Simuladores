@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.64</title>
-  <!-- v4.9.64: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.64: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.67</title>
+<!-- v4.9.67: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.67: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.67: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.67: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4541,13 +4543,18 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
   box-shadow:0 4px 10px rgba(185,28,28,.25)!important;
 }
 </style>
+<style>#vpNotesPanel[hidden],#vpNotesPanel [hidden]{display:none!important}#vpNotesPanel{position:fixed;inset:0;z-index:2147483000;background:#0006;display:flex;align-items:flex-start;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 8px;box-sizing:border-box;overscroll-behavior:contain}#vpNotesPanel .vp-note-sheet{width:min(100%,600px);max-height:85vh;max-height:85dvh;display:flex;flex-direction:column;background:#eaf2f9;border-radius:14px;overflow:hidden;color:#172332;box-shadow:0 8px 28px #0005}#vpNotesPanel .vp-note-head,#vpNotesPanel .vp-note-search{display:flex;align-items:center;gap:6px;padding:8px}#vpNotesPanel .vp-note-head{background:#327eaf;color:white}#vpNotesPanel .vp-note-head strong{flex:1}#vpNotesPanel button{margin:0;width:auto;font-size:14px;padding:8px;border-radius:8px}#vpNotesClose{background:#c62828}#vpNotesSearch{flex:1;min-width:0;width:100%;font-size:16px;padding:9px;border:1px solid #c5a54c;border-radius:8px;background:#fff1b8;box-sizing:border-box}#vpNotesList{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:5px 8px 10px}#vpNotesPanel .vp-note-card{display:block;width:100%;text-align:left;color:#172332;border:1px solid #aeb9c4;margin:0 0 4px;padding:8px;font-size:14px}#vpNotesPanel .vp-note-row{display:flex;justify-content:space-between;gap:8px}#vpNotesPanel .vp-note-row small{white-space:nowrap}#vpNotesPanel .vp-note-detail{padding:12px;border-radius:9px;font-size:16px;line-height:1.45;overflow-wrap:anywhere}#vpNotesPanel .vp-note-text{white-space:pre-wrap;margin-top:10px;user-select:text}#vpNotesPanel .vp-note-more{width:100%}
+
+#vpNotesPanel button{border:0;background:#327eaf;color:#fff;font-weight:800;float:none;box-shadow:none}#vpNotesPanel #vpNotesClose{background:#c62828}#vpNotesPanel #vpNotesClear{background:#c62828}#vpNotesPanel .vp-note-card{color:#172332;border:1px solid #aeb9c4}#vpNotesPanel .vp-note-detail{user-select:text;-webkit-user-select:text}#vpNotesOpen,#vpNotesEditOpen{background:#a66516!important;color:#fff!important;border:0!important;font-weight:900}#vpNotesOpen[hidden],#vpNotesEditOpen[hidden]{display:none!important}#pageFloatingActions{grid-template-columns:repeat(4,minmax(0,1fr))!important}#pageFloatingActions.notes-budget{grid-template-columns:repeat(5,minmax(0,1fr))!important}#pageFloatingActions #btnReturnApp{display:none!important}body.documents-home-open #vpNotesOpen{display:none!important}#vpNotesEditOpen{border-radius:10px;padding:8px 10px;min-height:34px;margin-left:auto;white-space:nowrap}#vpNotesPanel{padding-bottom:calc(10px + var(--vv-bottom,0px))}#vpNotesPanel .vp-note-sheet{max-height:min(85dvh,calc(var(--app-vh,100vh) - 24px))}@media print{#vpNotesPanel,#vpNotesOpen,#vpNotesEditOpen{display:none!important}}
+</style>
+<style>#docsExpenseOverlay #deSwitch{background:#a87925;color:#fff;border:1px solid #e8bc65;border-radius:12px;min-height:42px;padding:8px 10px;font-weight:800;font-size:13px;margin-left:auto}#docsExpenseOverlay.form-active #deSwitch{display:none!important}#docsExpenseOverlay #deTop{gap:6px}#docsExpenseOverlay #deTop #deClose{padding:8px 10px}</style>
 </head>
 <body>
 <button type="button" class="btn-menu-index" id="btnVolverIndex" onclick="return solicitarVolverIndex()">← MENÚ</button>
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.64</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.67</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4567,8 +4574,8 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="documents-home-directory" aria-label="Datos compartidos">
         <button type="button" id="btnHomeClients">Clientes<small>Ver y gestionar</small></button>
         <button type="button" id="btnHomeProducts">Productos<small>Ver catálogo</small></button>
-        <button type="button" id="btnHomeExpenses">Gastos<small>Ver y gestionar</small></button>
-        <button type="button" id="btnHomeResults">Resultado<small>Ingresos e IVA</small></button>
+        <button type="button" id="btnHomeExpenses">Facturación<small>Gastos e IVA</small></button>
+        <button type="button" id="btnHomeNotes">Notas<small>Consultar recados</small></button>
       </div>
       <h3 class="documents-home-section-title">Acceso rápido</h3>
       <div class="documents-home-actions"><button type="button" id="btnHomeContinue">Continuar último</button><button type="button" class="documents-home-settings" id="btnHomeSettings">Ajustes</button></div>
@@ -4583,7 +4590,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.64</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.67</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -4632,6 +4639,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <div class="sheet" id="editSheet" aria-hidden="true">
   <div class="sheet-head">
     <h2 class="sheet-title" id="sheetTitle">Editar</h2>
+    <button type="button" id="vpNotesEditOpen" hidden>Notas</button>
     <button type="button" class="btn btn-light" id="btnCloseSheet">Cerrar</button>
   </div>
   <div id="sheetContent"></div>
@@ -4818,6 +4826,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
   <button type="button" id="btnPageAdd" onclick="document.getElementById('btnAddPage').click(); return false;">+ Página</button>
   <button type="button" id="btnPageRemove" onclick="document.getElementById('btnRemovePage').click(); return false;">− Página</button>
   <button type="button" id="btnPageIva" onclick="return window.__docToggleIva && window.__docToggleIva();">IVA ON</button>
+  <button type="button" id="vpNotesOpen" hidden>Notas</button>
   <button type="button" id="btnFabricarPdf" onclick="this.style.setProperty('background','linear-gradient(180deg,#22c55e 0%,#16a34a 100%)','important'); this.style.setProperty('border-color','#16a34a','important'); this.textContent='Fabricar ✓'; return false;">Fabricar</button>
 </div>
 
@@ -5922,7 +5931,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.64', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.67', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5965,7 +5974,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.64',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.67',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -8245,7 +8254,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.64',
+      version:'v4.9.67',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -9176,7 +9185,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.64',
+      version:'v4.9.67',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9233,7 +9242,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.64',
+      version:'v4.9.67',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -11409,6 +11418,9 @@ COLOCACIÓN INCLUIDA` }
   }
 
   async function render(skipPersist){
+    const notesBudget = getDocumentType() === "presupuesto";
+    $("vpNotesOpen").hidden = !notesBudget;
+    $("pageFloatingActions").classList.toggle("notes-budget", notesBudget);
     ensureAcceptanceText();
     updateDocumentStatusBadge();
     sincronizarEmpresaDesdeFacturacion();
@@ -11564,7 +11576,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.64',
+      app:'Documentos Rey', version:'v4.9.67',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11701,7 +11713,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.64',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.67',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -13091,6 +13103,7 @@ COLOCACIÓN INCLUIDA` }
 
     closeSettings();
     currentEdit = { type, index:index == null ? null : index };
+    $("vpNotesEditOpen").hidden = !(getDocumentType() === "presupuesto" && ["conceptText","simpleLine"].includes(type));
     $('editSheet').classList.remove('creation-theme', 'document-list-theme');
     $('editSheet').classList.toggle('directory-theme', ['clients','clientActions','clientForm','catalog','catalogForm','catalogProductActions','themeConfig'].includes(type));
     $('editSheet').classList.toggle('catalog-form-theme', type === 'catalogForm');
@@ -15868,7 +15881,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.64', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.67', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16206,7 +16219,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.64',
+        version:'v4.9.67',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16377,7 +16390,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.64',
+      version: 'v4.9.67',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16464,7 +16477,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.64', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.67', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16518,7 +16531,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.64',
+        version: 'v4.9.67',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -18175,7 +18188,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.64',
+      version: 'v4.9.67',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
@@ -23158,7 +23171,7 @@ body.template-picker-open-v456{overflow:hidden;}
 </script>
 
 <style>
-.documents-home-directory #btnHomeExpenses{background:#a74d2d;border-color:#ee9e70}.documents-home-directory #btnHomeResults{background:#295eab;border-color:#7faee9}
+.documents-home-directory #btnHomeExpenses{background:#a74d2d;border-color:#ee9e70}.documents-home-directory #btnHomeNotes{background:#a87925;border-color:#e8bc65}
 #docsExpenseOverlay{position:fixed;inset:0;z-index:110;background:#10213df2;color:#fff;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));display:none}
 #docsExpenseOverlay.show{display:block}#docsExpenseOverlay .de-box{max-width:620px;margin:auto;background:#243c5e;border:1px solid #7292ae;border-radius:18px;padding:14px}#docsExpenseOverlay button,#docsExpenseOverlay input,#docsExpenseOverlay select{font:inherit}#docsExpenseOverlay button{border:0;border-radius:10px;padding:10px;color:#fff;background:#2862b1;font-weight:750}#docsExpenseOverlay .de-row{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}#docsExpenseOverlay .de-row>*{flex:1 1 115px;min-width:0}#docsExpenseOverlay input,#docsExpenseOverlay select{width:100%;box-sizing:border-box;padding:9px;background:#f7f4e9;color:#17243a;border:1px solid #b9c8d8;border-radius:9px}#docsExpenseOverlay label{font-size:12px;font-weight:750}#docsExpenseOverlay .de-item{display:block;width:100%;text-align:left;background:#314f70;border:1px solid #5c80a6;margin:5px 0}#docsExpenseOverlay .de-muted{color:#d7e5f4;font-size:12px}#docsExpenseOverlay .de-summary{background:#173047;padding:10px;border-radius:10px;line-height:1.55}#docsExpenseOverlay .de-danger{background:#a33535}#docsExpenseOverlay .de-amber{background:#a55e14}
 </style>
@@ -23334,7 +23347,7 @@ body.docs-expense-open .btn-menu-index{display:inline-flex!important;z-index:100
 #docsExpenseOverlay .de-expense-heading{margin-top:3px}
 </style>
 <div id="docsExpenseOverlay" role="dialog" aria-modal="true" aria-label="Gastos y resultado"><div class="de-box">
- <header id="deTop"><h2 id="deTitle">Gastos</h2><button id="deClose" type="button">Cerrar</button></header>
+ <header id="deTop"><h2 id="deTitle">Gastos</h2><button id="deSwitch" type="button">Resultados</button><button id="deClose" type="button">Cerrar</button></header>
  <div id="deExpenses"><div class="de-expense-heading"><h2>Lista de gastos</h2><button id="deNew" type="button">+ Añadir gasto</button></div>
  <div class="de-search-panel"><div class="de-search-line"><input id="deSearch" type="search" placeholder="Buscar nº, proveedor, concepto o fecha…"><button id="deClearSearch" type="button" aria-label="Borrar búsqueda">×</button></div>
  <div class="de-search-controls"><label>Año<select id="deYear"></select></label><label>Ordenar<select id="deSort"><option value="number">Número reciente</option><option value="date">Fecha reciente</option><option value="supplier">Proveedor A-Z</option><option value="amount">Importe mayor</option></select></label></div>
@@ -23376,15 +23389,35 @@ function draw(){selectYears();var q=$('deQuarter').value,arr=read().filter(g=>ma
 function form(g){edit=g||null;$('docsExpenseOverlay').classList.add('form-active');$('deTitle').textContent=g?'Editar gasto':'Nuevo gasto';$('deClose').textContent='← Gastos';$('deForm').hidden=false;$('deExpenses').hidden=true;$('deResults').hidden=true;var f=$('deForm');f.elements.numero.value=g?.num||'G-'+String(Math.max(0,...read().map(x=>num(x.n)))+1).padStart(3,'0');f.elements.fecha.value=g?.fecha||new Date().toISOString().slice(0,10);f.elements.proveedor.value=g?.proveedor||'';f.elements.concepto.value=g?.concepto||'';f.elements.importe.value=g?String(g.importe).replace('.',','):'';f.elements.ivaPct.value=g?String(g.ivaPct??21):'21';f.elements.refFactura.value=g?.refFactura||'';$('deFormTitle').textContent=g?'Editar '+(g.num||'gasto'):'Nuevo gasto';$('deDelete').disabled=!g;$('deDelete').dataset.confirm='';$('deDelete').textContent='Eliminar';preview()}
 function preview(){var f=$('deForm').elements,b=num(f.importe.value),pct=num(f.ivaPct.value),iv=round(b*pct/100);$('deIvaValue').value=money(iv);$('deTotalValue').value=money(round(b+iv))}
 function closeForm(){$('deForm').hidden=true;$('docsExpenseOverlay').classList.remove('form-active');$('deClose').textContent='Cerrar';show(mode)}
-function show(m){mode=m;$('deTitle').textContent=m==='expenses'?'Gastos':'Resultado';updatePeriodButtons();$('deExpenses').hidden=m!=='expenses';$('deResults').hidden=m!=='results';if(m==='expenses')draw();else result()}
+function show(m){mode=m;$('deSwitch').textContent=m==='expenses'?'Resultados':'Gastos';$('deTitle').textContent=m==='expenses'?'Gastos':'Resultado';updatePeriodButtons();$('deExpenses').hidden=m!=='expenses';$('deResults').hidden=m!=='results';if(m==='expenses')draw();else result()}
 async function result(){selectYears();var y=$('deResultYear').value,q=$('deResultQuarter').value,g=read().filter(x=>match(x.fecha,y,q)),f=[];try{f=await window.__docsReadInvoices()}catch(_){msg('No se pudieron leer las facturas')};f=f.filter(x=>match(x.fecha,y,q)&&!['cancelado','anulado'].includes(String(x.estado||'').toLowerCase()));var base=0,iva=0;f.forEach(d=>{var b=(d.items||[]).reduce((s,i)=>s+num(i.units)*num(i.price)*(1-Math.max(0,Math.min(100,num(i.discount||i.dto)))/100),0);base+=b;iva+=d.ivaEnabled===false?0:b*.21});var gb=g.reduce((s,x)=>s+num(x.importe),0),gi=g.reduce((s,x)=>s+expenseIva(x),0),missingIva=g.filter(ivaEstimated).length;var host=$('deResultBody');host.className='de-cards';host.replaceChildren();function card(parent,label,value,detail,kind){var c=document.createElement('div');c.className='de-card '+(kind||'');var l=document.createElement('span');l.className='de-label';l.textContent=label;var v=document.createElement('strong');v.className='de-value';v.textContent=value;c.append(l,v);if(detail){var d=document.createElement('small');d.className='de-detail';d.textContent=detail;c.append(d)}parent.append(c)}
 card(host,'Ingresos',money(base),f.length+' facturas emitidas · sin IVA');card(host,'Gastos',money(gb),g.length+' gastos registrados · sin IVA','de-expense');card(host,'Resultado',money(base-gb),'Ingresos menos gastos registrados','de-profit');var tax=document.createElement('section');tax.className='de-tax';var h=document.createElement('h3');h.textContent='IVA · '+(Number(q)?q+'.º trimestre':'Año completo')+' '+y;tax.append(h);card(tax,'IVA ventas',money(iva),'Facturas emitidas');card(tax,'IVA compras',money(gi),missingIva?missingIva+' gastos antiguos sin desglose: IVA estimado al 21 %':'Gastos registrados');card(tax,iva-gi>=0?'IVA estimado a pagar':'IVA estimado a compensar',money(Math.abs(iva-gi)),'IVA ventas menos IVA compras · estimación','de-final');host.append(tax)}
 function updatePeriodButtons(){var q=mode==='results'?$('deResultQuarter').value:$('deQuarter').value;document.querySelectorAll('#dePeriods button').forEach(b=>b.classList.toggle('active',b.dataset.quarter===q))}
 document.querySelectorAll('#dePeriods button').forEach(b=>b.addEventListener('click',()=>{var q=b.dataset.quarter;$('deQuarter').value=q;$('deResultQuarter').value=q;updatePeriodButtons();if(mode==='expenses')draw();else result();$('docsExpenseOverlay').scrollTo({top:0,behavior:'smooth'})}));
-$('btnHomeExpenses').onclick=()=>{document.body.classList.add('docs-expense-open');$('docsExpenseOverlay').classList.add('show');show('expenses')};$('btnHomeResults').onclick=()=>{document.body.classList.add('docs-expense-open');$('docsExpenseOverlay').classList.add('show');show('results')};$('deClose').onclick=()=>{if(!$('deForm').hidden){closeForm();return}$('docsExpenseOverlay').classList.remove('show');document.body.classList.remove('docs-expense-open');$('deForm').hidden=true};$('deNew').onclick=()=>form(null);$('deCancel').onclick=closeForm;['deSearch','deYear','deQuarter','deSort'].forEach(id=>$(id).addEventListener(id==='deSearch'?'input':'change',draw));$('deClearSearch').onclick=()=>{$('deSearch').value='';draw();$('deSearch').focus()};['deResultYear','deResultQuarter'].forEach(id=>$(id).addEventListener('change',result));['importe','ivaPct'].forEach(k=>$('deForm').elements[k].addEventListener('input',preview));
+$('btnHomeExpenses').onclick=()=>{document.body.classList.add('docs-expense-open');$('docsExpenseOverlay').classList.add('show');show('expenses')};$('deSwitch').onclick=()=>{if(!$('deForm').hidden)return;var next=mode==='expenses'?'results':'expenses';if(next==='results')$('deResultYear').value=$('deYear').value;else $('deYear').value=$('deResultYear').value;show(next);$('docsExpenseOverlay').scrollTop=0;};$('deClose').onclick=()=>{if(!$('deForm').hidden){closeForm();return}$('docsExpenseOverlay').classList.remove('show');document.body.classList.remove('docs-expense-open');$('deForm').hidden=true};$('deNew').onclick=()=>form(null);$('deCancel').onclick=closeForm;['deSearch','deYear','deQuarter','deSort'].forEach(id=>$(id).addEventListener(id==='deSearch'?'input':'change',draw));$('deClearSearch').onclick=()=>{$('deSearch').value='';draw();$('deSearch').focus()};['deResultYear','deResultQuarter'].forEach(id=>$(id).addEventListener('change',result));['importe','ivaPct'].forEach(k=>$('deForm').elements[k].addEventListener('input',preview));
 $('deForm').onsubmit=e=>{e.preventDefault();var a=read(),f=e.target.elements,b=num(f.importe.value),pct=num(f.ivaPct.value);if(!f.fecha.value||!f.proveedor.value.trim()||!f.concepto.value.trim()||b<=0||pct<0||pct>100){msg('Revisa fecha, proveedor, concepto, base e IVA');return}var rawNumber=f.numero.value.trim().toUpperCase(),m=rawNumber.match(/^(?:G-?)?0*([1-9]\d*)$/);if(!m){msg('Escribe un número válido, por ejemplo G-091');f.numero.focus();return}var n=Number(m[1]);if(a.some(x=>Number(x.n)===n&&(!edit||identity(x)!==identity(edit)))){msg('Ese número de gasto ya existe');f.numero.focus();return}var g={...(edit||{}),n,num:'G-'+String(n).padStart(3,'0'),fecha:f.fecha.value,proveedor:f.proveedor.value.trim(),concepto:f.concepto.value.trim(),importe:round(b),ivaPct:pct,iva:round(b*pct/100),ivaSoportado:round(b*pct/100),totalConIva:round(b+round(b*pct/100)),refFactura:f.refFactura.value.trim()};if(edit){var i=a.findIndex(x=>identity(x)===identity(edit));if(i>=0)a[i]=g;else a.push(g)}else a.push(g);if(write(a)){msg('Gasto guardado');closeForm()}};
 $('deDelete').onclick=()=>{if(!edit)return;var b=$('deDelete');if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='¿Borrar?';msg('Pulsa ¿Borrar? otra vez para confirmar');return}if(write(read().filter(x=>identity(x)!==identity(edit)))){b.dataset.confirm='';b.textContent='Eliminar';msg('Gasto eliminado');closeForm()}};
 
+})();
+</script>
+
+<div id="vpNotesPanel" hidden role="dialog" aria-modal="true" aria-label="Consultar notas"><div class="vp-note-sheet"><div class="vp-note-head"><button id="vpNotesBack" type="button" hidden>← Lista</button><strong>Notas <small id="vpNotesCount"></small></strong><button id="vpNotesClose" type="button" aria-label="Cerrar notas">✕</button></div><div class="vp-note-search"><input id="vpNotesSearch" type="search" placeholder="Buscar nombre, teléfono o texto" autocomplete="off"><button id="vpNotesClear" type="button" aria-label="Limpiar búsqueda">×</button></div><div id="vpNotesList"></div></div></div><script>
+(()=>{
+const $=id=>document.getElementById(id), panel=$('vpNotesPanel'), list=$('vpNotesList'), search=$('vpNotesSearch'), back=$('vpNotesBack');
+let notes=[], selected=null, limit=80, generation=0, lastFocus;
+const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const digits=v=>String(v??'').replace(/\D/g,'');
+const title=n=>String(n.title||n.clientName||'').trim()||String(n.text||'').split(/\r?\n/).find(x=>x.trim())||'Nota sin texto';
+const date=n=>String(n.start||'').slice(0,10).split('-').reverse().join('/');
+function color(n){const c=String(n.color||'#ffffff');if(!/^#[0-9a-f]{6}$/i.test(c))return '#fff';if(c.toLowerCase()==='#c51622')return c;return '#'+[1,3,5].map(i=>Math.round(255*.66+parseInt(c.slice(i,i+2),16)*.34).toString(16).padStart(2,'0')).join('');}
+function el(tag,txt,cls){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;}
+function matches(n){const fields=[n.title,n.clientName,n.clientPhone,n.clientAddress,n.text,...(Array.isArray(n.items)?n.items.map(i=>i?.text):[])];const q=norm(search.value).trim();if(!q)return true;if(/^\+?[\d\s().-]+$/.test(q)&&digits(q).length>=3)return fields.some(f=>digits(f).includes(digits(q).replace(/^34(?=\d{9}$)/,'')));return q.split(/\s+/).every(t=>norm(fields.join(' ')).includes(t));}
+function render(){selected=null;back.hidden=true;list.replaceChildren();const found=notes.filter(matches);$('vpNotesCount').textContent=found.length+' notas';for(const n of found.slice(0,limit)){const b=el('button','','vp-note-card');b.type='button';b.style.background=color(n);if(color(n)==='#c51622')b.style.color='#fff';const row=el('div','','vp-note-row');row.append(el('strong',title(n)),el('small',date(n)));b.append(row);for(const v of [n.clientPhone,n.clientAddress])if(v)b.append(el('div',v));b.onclick=()=>detail(n);list.append(b);}if(!found.length)list.append(el('p','No hay notas que coincidan.'));if(found.length>limit){const b=el('button','Ver más','vp-note-more');b.onclick=()=>{limit+=80;render();};list.append(b);}}
+function detail(n){selected=n;back.hidden=false;list.replaceChildren();const box=el('article','','vp-note-detail');box.style.background=color(n);if(color(n)==='#c51622')box.style.color='#fff';box.append(el('strong',title(n)),el('div',date(n)));for(const v of [n.clientPhone,n.clientAddress])if(v)box.append(el('div',v));box.append(el('div',String(n.text||''),'vp-note-text'));if(Array.isArray(n.items))for(const i of n.items)box.append(el('div',(i.done?'☑ ':'☐ ')+String(i.text||''),'vp-note-text'));list.append(box);list.scrollTop=0;}
+function read(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('IndexedDB no disponible'));const r=indexedDB.open('ventanas_rey_notas_v1');r.onupgradeneeded=()=>r.transaction.abort();r.onerror=()=>reject(Error('No se encuentra la base de Notas en este mismo sitio.'));r.onblocked=()=>reject(Error('Base de Notas ocupada.'));r.onsuccess=()=>{const db=r.result;try{if(!db.objectStoreNames.contains('notes_by_id'))throw Error('Abre primero la app Notas actualizada en este mismo sitio.');const tx=db.transaction('notes_by_id','readonly');const req=tx.objectStore('notes_by_id').getAll();tx.oncomplete=()=>{db.close();resolve(req.result);};tx.onabort=tx.onerror=()=>{db.close();reject(Error('No se pudieron leer las notas.'));};}catch(e){db.close();reject(e);}};});}
+async function open(){lastFocus=document.activeElement;lastFocus?.blur();panel.hidden=false;const g=++generation;list.textContent='Cargando notas…';$('vpNotesCount').textContent='';back.hidden=true;try{notes=(await read()).filter(n=>n&&typeof n==='object').sort((a,b)=>String(b.start||'').localeCompare(String(a.start||'')));if(g!==generation)return;limit=80;render();}catch(e){if(g===generation)list.textContent=e.message;}}
+function close(){generation++;panel.hidden=true;search.blur();}
+$('btnHomeNotes').onclick=open;$('vpNotesOpen').onclick=open;$('vpNotesEditOpen').onclick=open;$('vpNotesClose').onclick=close;back.onclick=render;search.oninput=()=>{limit=80;render();list.scrollTop=0;};$('vpNotesClear').onclick=()=>{search.value='';limit=80;render();};panel.addEventListener('click',e=>{if(e.target===panel)close();});
 })();
 </script>
 

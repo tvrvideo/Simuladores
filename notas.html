@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>iNote Pro v1.13.22</title>
+    <title>iNote Pro v1.13.25</title>
     <style>
         :root { --blue: #54a0d9; --bg: #f5f5f7; --green: #2ecc71; --recado-text-size:18px; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -454,7 +454,7 @@
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
 <nav id="side-menu">
-    <div class="menu-header">iNote Pro <span class="version-text">v1.13.22</span></div>
+    <div class="menu-header">iNote Pro <span class="version-text">v1.13.25</span></div>
     <div class="menu-item" onclick="switchView('list')"><span class="menu-symbol">☷</span> Vista Lista</div>
     <div class="menu-item" onclick="switchView('calendar')"><span class="menu-symbol">▦</span> Vista Calendario</div>
     <div style="padding: 20px 20px 5px; font-size: 0.85em; color: #999; font-weight: bold; text-transform: uppercase;">Ajustes</div>
@@ -478,7 +478,7 @@
     <button type="button" class="header-control" onclick="openMenu()" aria-label="Menú de Notas">☰</button>
     <div class="header-title">
         <h2 id="view-title-text" style="font-size: 1.18em;">Notas</h2>
-        <span class="version-text">v1.13.22</span>
+        <span class="version-text">v1.13.25</span>
         <span id="notesStorageBadge" aria-live="polite">…</span>
     </div>
 </header>
@@ -551,6 +551,7 @@
                 </button>
             </div>
 
+            <div id="autoSaveStatus" role="status" style="font-size:11px;text-align:center;color:#206343;font-weight:700;min-height:13px"></div>
             <div class="action-row">
                 <button type="button" class="control-btn action-btn cancel-btn" onclick="closeModal()">Volver</button>
                 <button type="button" id="colorButton" class="control-btn action-btn color-btn" onclick="toggleColorSheet(true)">Color</button>
@@ -860,7 +861,7 @@
         if (!/^#[0-9a-f]{6}$/.test(color)) return '#ffffff';
         return '#' + [1,3,5].map(i => {
             const channel = parseInt(color.slice(i,i+2),16);
-            return Math.round(255 * .76 + channel * .24).toString(16).padStart(2,'0');
+            return Math.round(255 * .66 + channel * .34).toString(16).padStart(2,'0');
         }).join('');
     }
 
@@ -927,7 +928,7 @@
     vividColors.forEach(c => {
         const div = document.createElement('div');
         div.className = 'color-opt';
-        div.style.backgroundColor = displayNoteColor(c);
+        div.style.backgroundColor = c;
         div.dataset.color = c;
         div.title = c === STRONG_RED ? 'Rojo fuerte' : colorLabel(c);
         div.setAttribute('aria-label', div.title);
@@ -942,12 +943,13 @@
         });
         updateColorSwatch();
         updateNotePaper();
+        queueAutoSave();
     }
 
     function updateNotePaper() {
         const raw = String(selectedColor || '#ffffff').replace('#', '');
         const channels = /^[0-9a-f]{6}$/i.test(raw) ? [0,2,4].map(i => parseInt(raw.slice(i,i+2),16)) : [255,255,255];
-        const paper = '#' + channels.map(value => Math.round(255 * .76 + value * .24).toString(16).padStart(2,'0')).join('');
+        const paper = '#' + channels.map(value => Math.round(255 * .66 + value * .34).toString(16).padStart(2,'0')).join('');
         document.querySelector('.note-editor').style.setProperty('--note-paper', paper);
     }
 
@@ -990,6 +992,7 @@
         const startEl = document.getElementById('startSummary');
         const startValue = document.getElementById('dateStart')?.value || '';
         if (startEl) startEl.textContent = formatDateShort(startValue);
+        queueAutoSave();
     }
 
     function openDateSheetFor() {
@@ -1150,6 +1153,7 @@
                 document.getElementById('recadoClientSearch').value = '';
                 results.replaceChildren();
                 results.style.display = 'none';
+                queueAutoSave();
             };
             results.appendChild(button);
         });
@@ -1187,7 +1191,7 @@
             remove.className = 'remove-item';
             remove.textContent = '×';
             remove.setAttribute('aria-label', 'Eliminar elemento');
-            remove.onclick = () => { workingItems.splice(index, 1); renderChecklistEditor(); };
+            remove.onclick = () => { workingItems.splice(index, 1); renderChecklistEditor(); queueAutoSave(); };
             row.append(check, input, remove);
             container.appendChild(row);
         });
@@ -1730,6 +1734,7 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
     }
 
     function showModal(id = null, requestedType = 'note') {
+        autoActive = false; clearTimeout(autoTimer);
         editingId = (id !== null && id !== undefined) ? String(id) : null;
         document.getElementById('noteModal').style.display = 'flex';
         document.getElementById('btnDelete').style.display = id ? 'block' : 'none';
@@ -1738,7 +1743,7 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
         if(id) {
             const sid = String(id);
             const n = notes.find(x => String(x.id) === sid);
-            if(!n) { alert('No se encontró la nota.'); closeModal(); return; }
+            if(!n) { alert('No se encontró la nota.'); hideNoteModal(); return; }
             currentNoteType = n.type === 'checklist' ? 'checklist' : 'note';
             workingItems = Array.isArray(n.items) ? n.items.map(item => ({text:String(item.text || ''), done:!!item.done})) : [];
             document.getElementById('noteText').value = n.text;
@@ -1764,16 +1769,55 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
         document.getElementById('checklistEditor').style.display = currentNoteType === 'checklist' ? 'block' : 'none';
         if (currentNoteType === 'checklist') renderChecklistEditor();
         updateDateSummary();
-
+        autoBaseline = editorSnapshot(); autoActive = true; autoStatus('');
     }
 
-    function closeModal() {
+    function hideNoteModal() {
+        autoActive = false; clearTimeout(autoTimer);
         toggleColorSheet(false);
         toggleDateSheet(false);
         document.getElementById('noteModal').style.display = 'none';
     }
 
+    let autoActive = false, autoTimer, autoBaseline = '', autoJob = null;
+    function autoStatus(text) { document.getElementById('autoSaveStatus').textContent = text; }
+    function editorSnapshot() {
+        return JSON.stringify([currentNoteType, selectedColor, selectedClientId, workingItems,
+            ...['noteText','checklistTitle','recadoClientName','recadoClientPhone','recadoClientAddress','dateStart'].map(id => document.getElementById(id).value)]);
+    }
+    function queueAutoSave() {
+        if (!autoActive) return;
+        clearTimeout(autoTimer);
+        if (editorSnapshot() === autoBaseline && !autoJob) { autoStatus('Guardado'); return; }
+        autoStatus('Cambios pendientes…');
+        autoTimer = setTimeout(() => flushAutoSave(false), 1000);
+    }
+    async function flushAutoSave(manual) {
+        clearTimeout(autoTimer);
+        while (autoJob) await autoJob;
+        if (!autoActive || editorSnapshot() === autoBaseline) return true;
+        const snapshot = editorSnapshot();
+        autoJob = persistEditor(manual);
+        const ok = await autoJob;
+        autoJob = null;
+        if (ok) { autoBaseline = snapshot; autoStatus(editingId ? 'Guardado ✓' : 'Nota nueva sin contenido'); }
+        if (ok && editorSnapshot() !== autoBaseline) queueAutoSave();
+        return ok;
+    }
+    async function closeModal() {
+        if (!autoActive) { hideNoteModal(); return; }
+        if (await flushAutoSave(false)) {
+            if (editorSnapshot() !== autoBaseline && !(await flushAutoSave(false))) return;
+            hideNoteModal(); refreshUI();
+        }
+    }
     async function saveNote() {
+        if (await flushAutoSave(true)) { hideNoteModal(); refreshUI(); }
+    }
+    document.getElementById('noteModal').addEventListener('input', e => { if (e.target.id !== 'recadoClientSearch') queueAutoSave(); });
+    document.getElementById('noteModal').addEventListener('change', e => { if (e.target.id !== 'recadoClientSearch') queueAutoSave(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && autoActive) flushAutoSave(false); });
+    async function persistEditor(manual) {
         const items = currentNoteType === 'checklist' ? workingItems.filter(item => item.text.trim()).map(item => ({text:item.text.trim(), done:!!item.done})) : [];
         const title = currentNoteType === 'note' ? document.getElementById('recadoClientName').value.trim() : '';
         const existing = editingId ? notes.find(n => String(n.id) === editingId) : null;
@@ -1790,24 +1834,25 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
         const originalSuffix = existing && /^\d{4}-\d{2}-\d{2}T/.test(String(existing.start || '')) ? String(existing.start).slice(10) : null;
         const start = date + (originalSuffix || 'T' + new Date().toLocaleTimeString('it-IT').slice(0,5));
         const end = start;
-        if (!date) { alert('Selecciona una fecha.'); return; }
-        if((!text.trim() && !title) || (currentNoteType === 'checklist' && !items.length)) {
-            alert(currentNoteType === 'checklist' ? 'Añade al menos un elemento a la lista.' : 'Escribe la nota antes de guardar.');
-            return;
+        if (!date) { autoStatus('Selecciona una fecha'); return false; }
+        if (!editingId && (currentNoteType === 'checklist' ? !items.length : !text.trim() && !title && !phone && !address)) {
+            autoStatus('Nota nueva sin contenido'); return !manual;
         }
-        let updated;
+        let updated; let newId = null;
         if(editingId) {
             const idx = notes.findIndex(x => String(x.id) === editingId);
-            if (idx < 0) return;
+            if (idx < 0) return false;
             updated = notes.slice();
             updated[idx] = { ...notes[idx], ...client, title, text, start, end, color: selectedColor, type:currentNoteType, items };
         } else {
             const id = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 9);
+            newId = id;
             updated = [...notes, { id, ...client, title, text, start, end, color: selectedColor, type:currentNoteType, items }];
         }
         try {
             await persistNotes(updated);
             notes = updated;
+            if (newId) { editingId = newId; document.getElementById('btnDelete').style.display = 'block'; }
             if (currentView === 'calendar') {
                 selectedDateStr = date;
                 selM.value = String(Number(date.slice(5,7)) - 1);
@@ -1820,13 +1865,16 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
                 }
                 selY.value = year;
             }
-            refreshUI();
-            closeModal();
+            updateNotesCount();
+            return true;
         }
-        catch (_) { storageMessage('No se pudo guardar. La nota permanece abierta para que puedas copiarla.', true); }
+        catch (_) { autoStatus('Error al guardar'); storageMessage('No se pudo guardar. La nota permanece abierta para que puedas copiarla.', true); return false; }
     }
 
     async function deleteNoteAction() {
+        clearTimeout(autoTimer);
+        if (autoJob) await autoJob;
+        clearTimeout(autoTimer);
         if(!editingId) return;
         const updated = notes.filter(x => String(x.id) !== String(editingId));
         try {
@@ -1834,7 +1882,7 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
             notes = updated;
             editingId = null;
             refreshUI();
-            closeModal();
+            hideNoteModal();
         } catch (_) { storageMessage('No se pudo borrar. La nota se conserva.', true); }
     }
 

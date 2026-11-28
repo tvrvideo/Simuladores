@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v96.2.15</title>
+    <title>Ventana Pro v96.2.16</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1139,9 +1139,13 @@ body.dock-off #canvasDock{
 <meta name="apple-mobile-web-app-title" content="Ventanas Rey">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
-<link rel="manifest" href="manifest.json"></head>
+<link rel="manifest" href="manifest.json"><style>
+#vpNotesOpen{position:fixed;left:12px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:10002;width:auto;margin:0;padding:8px 12px;border-radius:12px;background:#a66516;font-size:11px;font-weight:900;box-shadow:0 2px 7px #0004;line-height:1}
+#vpNotesPanel[hidden],#vpNotesPanel [hidden]{display:none!important}#vpNotesPanel{position:fixed;inset:0;z-index:2147483000;background:#0006;display:flex;align-items:flex-start;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 8px;box-sizing:border-box;overscroll-behavior:contain}#vpNotesPanel .vp-note-sheet{width:min(100%,600px);max-height:85vh;max-height:85dvh;display:flex;flex-direction:column;background:#eaf2f9;border-radius:14px;overflow:hidden;color:#172332;box-shadow:0 8px 28px #0005}#vpNotesPanel .vp-note-head,#vpNotesPanel .vp-note-search{display:flex;align-items:center;gap:6px;padding:8px}#vpNotesPanel .vp-note-head{background:#327eaf;color:white}#vpNotesPanel .vp-note-head strong{flex:1}#vpNotesPanel button{margin:0;width:auto;font-size:14px;padding:8px;border-radius:8px}#vpNotesClose{background:#c62828}#vpNotesSearch{flex:1;min-width:0;width:100%;font-size:16px;padding:9px;border:1px solid #c5a54c;border-radius:8px;background:#fff1b8;box-sizing:border-box}#vpNotesList{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:5px 8px 10px}#vpNotesPanel .vp-note-card{display:block;width:100%;text-align:left;color:#172332;border:1px solid #aeb9c4;margin:0 0 4px;padding:8px;font-size:14px}#vpNotesPanel .vp-note-row{display:flex;justify-content:space-between;gap:8px}#vpNotesPanel .vp-note-row small{white-space:nowrap}#vpNotesPanel .vp-note-detail{padding:12px;border-radius:9px;font-size:16px;line-height:1.45;overflow-wrap:anywhere}#vpNotesPanel .vp-note-text{white-space:pre-wrap;margin-top:10px;user-select:text}#vpNotesPanel .vp-note-more{width:100%}
+</style></head>
 <body class="dock-off">
 <button id="btnEnviarDocumentos" class="btn-enviar-documentos" type="button">✓ Documentos</button>
+<button id="vpNotesOpen" class="btn-float-hide" type="button">NOTAS</button>
 <button id="btnAbrirMotorSeries" class="btn-motor-series" type="button" onclick="abrirMotorSeries()" title="Calcular precio y despiece en Motor">€ MOTOR</button>
 
 
@@ -1240,7 +1244,7 @@ body.dock-off #canvasDock{
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v96.2.15"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.15</span></div>
+<div class="top-title" aria-label="Ventana Pro v96.2.16"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.16</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -10892,4 +10896,23 @@ function volverIndexSeguro(){
 })();
 </script>
 
+<div id="vpNotesPanel" hidden role="dialog" aria-modal="true" aria-label="Consultar notas"><div class="vp-note-sheet"><div class="vp-note-head"><button id="vpNotesBack" type="button" hidden>← Lista</button><strong>Notas <small id="vpNotesCount"></small></strong><button id="vpNotesClose" type="button" aria-label="Cerrar notas">✕</button></div><div class="vp-note-search"><input id="vpNotesSearch" type="search" placeholder="Buscar nombre, teléfono o texto" autocomplete="off"><button id="vpNotesClear" type="button" aria-label="Limpiar búsqueda">×</button></div><div id="vpNotesList"></div></div></div><script>
+(()=>{
+const $=id=>document.getElementById(id), panel=$('vpNotesPanel'), list=$('vpNotesList'), search=$('vpNotesSearch'), back=$('vpNotesBack');
+let notes=[], selected=null, limit=80, generation=0, lastFocus;
+const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const digits=v=>String(v??'').replace(/\D/g,'');
+const title=n=>String(n.title||n.clientName||'').trim()||String(n.text||'').split(/\r?\n/).find(x=>x.trim())||'Nota sin texto';
+const date=n=>String(n.start||'').slice(0,10).split('-').reverse().join('/');
+function color(n){const c=String(n.color||'#ffffff');if(!/^#[0-9a-f]{6}$/i.test(c))return '#fff';if(c.toLowerCase()==='#c51622')return c;return '#'+[1,3,5].map(i=>Math.round(255*.66+parseInt(c.slice(i,i+2),16)*.34).toString(16).padStart(2,'0')).join('');}
+function el(tag,txt,cls){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e;}
+function matches(n){const fields=[n.title,n.clientName,n.clientPhone,n.clientAddress,n.text,...(Array.isArray(n.items)?n.items.map(i=>i?.text):[])];const q=norm(search.value).trim();if(!q)return true;if(/^\+?[\d\s().-]+$/.test(q)&&digits(q).length>=3)return fields.some(f=>digits(f).includes(digits(q).replace(/^34(?=\d{9}$)/,'')));return q.split(/\s+/).every(t=>norm(fields.join(' ')).includes(t));}
+function render(){selected=null;back.hidden=true;list.replaceChildren();const found=notes.filter(matches);$('vpNotesCount').textContent=found.length+' notas';for(const n of found.slice(0,limit)){const b=el('button','','vp-note-card');b.type='button';b.style.background=color(n);if(color(n)==='#c51622')b.style.color='#fff';const row=el('div','','vp-note-row');row.append(el('strong',title(n)),el('small',date(n)));b.append(row);for(const v of [n.clientPhone,n.clientAddress])if(v)b.append(el('div',v));b.onclick=()=>detail(n);list.append(b);}if(!found.length)list.append(el('p','No hay notas que coincidan.'));if(found.length>limit){const b=el('button','Ver más','vp-note-more');b.onclick=()=>{limit+=80;render();};list.append(b);}}
+function detail(n){selected=n;back.hidden=false;list.replaceChildren();const box=el('article','','vp-note-detail');box.style.background=color(n);if(color(n)==='#c51622')box.style.color='#fff';box.append(el('strong',title(n)),el('div',date(n)));for(const v of [n.clientPhone,n.clientAddress])if(v)box.append(el('div',v));box.append(el('div',String(n.text||''),'vp-note-text'));if(Array.isArray(n.items))for(const i of n.items)box.append(el('div',(i.done?'☑ ':'☐ ')+String(i.text||''),'vp-note-text'));list.append(box);list.scrollTop=0;}
+function read(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('IndexedDB no disponible'));const r=indexedDB.open('ventanas_rey_notas_v1');r.onupgradeneeded=()=>r.transaction.abort();r.onerror=()=>reject(Error('No se encuentra la base de Notas en este mismo sitio.'));r.onblocked=()=>reject(Error('Base de Notas ocupada.'));r.onsuccess=()=>{const db=r.result;try{if(!db.objectStoreNames.contains('notes_by_id'))throw Error('Abre primero la app Notas actualizada en este mismo sitio.');const tx=db.transaction('notes_by_id','readonly');const req=tx.objectStore('notes_by_id').getAll();tx.oncomplete=()=>{db.close();resolve(req.result);};tx.onabort=tx.onerror=()=>{db.close();reject(Error('No se pudieron leer las notas.'));};}catch(e){db.close();reject(e);}};});}
+async function open(){lastFocus=document.activeElement;lastFocus?.blur();panel.hidden=false;const g=++generation;list.textContent='Cargando notas…';$('vpNotesCount').textContent='';back.hidden=true;try{notes=(await read()).filter(n=>n&&typeof n==='object').sort((a,b)=>String(b.start||'').localeCompare(String(a.start||'')));if(g!==generation)return;limit=80;render();}catch(e){if(g===generation)list.textContent=e.message;}}
+function close(){generation++;panel.hidden=true;search.blur();}
+$('vpNotesOpen').onclick=open;$('vpNotesClose').onclick=close;back.onclick=render;search.oninput=()=>{limit=80;render();list.scrollTop=0;};$('vpNotesClear').onclick=()=>{search.value='';limit=80;render();};panel.addEventListener('click',e=>{if(e.target===panel)close();});
+})();
+</script>
 </body></html>
