@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Cut Máster v2.4.37</title>
-  <!-- v2.4.37: compartir solo el archivo, sin texto adjunto en iPhone. -->
+  <title>Cut Máster v2.4.38</title>
+  <!-- v2.4.38: controles de resultados compactos. -->
   <style>
     :root{
       --bg:#f3eeee;
@@ -145,15 +145,18 @@
     .export-btn.secondary{background:#d7e6f8}
     .export-status{display:none;background:#eff6ff;border:1px solid #d7e8ff;color:#1e3a8a;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13px;line-height:1.35;word-break:break-word}
     .export-status.show{display:block}
-    .cut-options{display:grid;gap:8px;margin:7px 0 13px;padding:10px;border:1px solid #d9d1ca;border-radius:12px;background:#fff}
-    .cut-options-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .cut-options-label{font-size:13px;font-weight:800;min-width:86px}
-    .cut-option-btn{border:0;border-radius:9px;padding:8px 12px;min-height:38px;font-size:13px;font-weight:800;color:#fff;background:#176b9a;line-height:1.15}
-    .cut-option-btn.waste-btn{background:#a34a18}
+    .cut-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 10px;padding:8px;border:1px solid #d9d1ca;border-radius:10px;background:#e8e1dc}
+    .cut-options-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}
+    .cut-options-label{font-size:clamp(10px,3vw,13px);font-weight:800;text-align:center;white-space:nowrap}
+    .cut-option-btn{border:0;border-radius:7px;padding:5px 2px;min-height:36px;font-size:clamp(10px,2.8vw,13px);font-weight:800;color:#fff;background:#176b9a;line-height:1.15;white-space:normal}
+    #groupSlatsBtn{background:#65519a}
+    #anclajeModeBtn{background:#38765e}
+    .cut-option-btn.waste-btn{background:#a34a18;min-width:0}
     .cut-option-btn:active{filter:brightness(.85)}
-    .cut-limit{width:84px;min-height:38px;padding:5px 8px;border:1px solid #aaa3a0;border-radius:8px;background:#fff;font-size:16px}
-    .cut-waste-total{font-size:13px;font-weight:800;color:#703a17;margin-left:auto}
-    @media(max-width:480px){.cut-waste-total{width:100%;margin-left:0}.cut-options-label{min-width:80px}}
+    .cut-limit{width:62px;min-width:0;min-height:34px;padding:3px 4px;border:1px solid #aaa3a0;border-radius:7px;background:#fff;font-size:16px;text-align:center}
+    .cut-options-row.waste-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5px 8px;border-top:1px solid #cfc5bd;padding-top:6px}
+    .waste-limit-group{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;white-space:nowrap}
+    .cut-waste-total{grid-column:1/-1;font-size:13px;font-weight:800;color:#703a17;text-align:right}
     .manual-download-link{display:none;font-size:14px;font-weight:700;margin:0 0 12px;color:#1f5fbf;text-decoration:none}
     .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
     .setting-card{background:#fff;border-radius:10px;padding:12px;border:1px solid #ece7e7}
@@ -218,7 +221,7 @@
 <div class="app">
   <div class="topbar">
     <button id="leftTopBtn" class="icon-btn nav-home-btn" aria-label="Inicio">⌂</button>
-    <div id="topTitle" class="title">Cut Máster v2.4.37</div>
+    <div id="topTitle" class="title">Cut Máster v2.4.38</div>
     <button id="rightTopBtn" class="icon-btn" aria-label="Ajustes">⚙</button>
   </div>
 
@@ -272,7 +275,7 @@
       <div class="cut-options-row"><span class="cut-options-label">Junquillos</span><button id="junquilloModeBtn" type="button" class="cut-option-btn">Pares · 2 a 2</button></div>
       <div class="cut-options-row"><span class="cut-options-label">Barras iguales</span><button id="groupSlatsBtn" type="button" class="cut-option-btn">Agrupar gráficos</button></div>
       <div class="cut-options-row"><span class="cut-options-label">Anclaje 2304</span><button id="anclajeModeBtn" type="button" class="cut-option-btn">Pares · 2 a 2</button></div>
-      <div class="cut-options-row"><label class="cut-options-label" for="wasteLimitInput">Desperdicio</label><span>Auto ≤</span><input id="wasteLimitInput" class="cut-limit" type="number" min="0" step="1" inputmode="numeric" value="1000"><span>mm</span><button id="markAllWasteBtn" type="button" class="cut-option-btn waste-btn">Marcar todas</button><strong id="wasteSummary" class="cut-waste-total"></strong></div>
+      <div class="cut-options-row waste-row"><div class="waste-limit-group"><label for="wasteLimitInput" aria-label="Desperdicio automático">Auto ≤</label><input id="wasteLimitInput" class="cut-limit" type="number" min="0" step="1" inputmode="numeric" value="1000"><span>mm</span></div><button id="markAllWasteBtn" type="button" class="cut-option-btn waste-btn">Marcar todas</button><strong id="wasteSummary" class="cut-waste-total"></strong></div>
     </div>
     <div id="diagramPanel" class="result-panel active"></div>
     <div id="listPanel" class="result-panel"></div>
@@ -467,7 +470,7 @@
   }
   function updateTopbar(){
     const project = currentProject();
-    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? project.name : (state.currentScreen === 'settingsScreen' ? 'Ajustes' : 'Cut Máster v2.4.37');
+    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? project.name : (state.currentScreen === 'settingsScreen' ? 'Ajustes' : 'Cut Máster v2.4.38');
     $('leftTopBtn').textContent = state.currentScreen === 'homeScreen' ? 'ⓘ' : '⌂'; $('leftTopBtn').style.fontWeight = state.currentScreen === 'homeScreen' ? '700' : '900';
     $('leftTopBtn').setAttribute('aria-label', state.currentScreen === 'homeScreen' ? 'Información' : 'Inicio');
   }
