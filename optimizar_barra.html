@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Cut Máster v2.4.38</title>
-  <!-- v2.4.38: controles de resultados compactos. -->
+  <title>Cut Máster v2.4.39</title>
+  <!-- v2.4.39: controles de resultados compactos. -->
   <style>
     :root{
       --bg:#f3eeee;
@@ -221,7 +221,7 @@
 <div class="app">
   <div class="topbar">
     <button id="leftTopBtn" class="icon-btn nav-home-btn" aria-label="Inicio">⌂</button>
-    <div id="topTitle" class="title">Cut Máster v2.4.38</div>
+    <div id="topTitle" class="title">Cut Máster v2.4.39</div>
     <button id="rightTopBtn" class="icon-btn" aria-label="Ajustes">⚙</button>
   </div>
 
@@ -272,7 +272,7 @@
     <div id="exportStatus" class="export-status"></div>
     <a id="manualDownloadLink" class="manual-download-link" href="#" download>Descarga manual</a>
     <div class="cut-options">
-      <div class="cut-options-row"><span class="cut-options-label">Junquillos</span><button id="junquilloModeBtn" type="button" class="cut-option-btn">Pares · 2 a 2</button></div>
+      <div class="cut-options-row"><span class="cut-options-label">Junquillos aluminio</span><button id="junquilloModeBtn" type="button" class="cut-option-btn">Pares · 2 a 2</button></div>
       <div class="cut-options-row"><span class="cut-options-label">Barras iguales</span><button id="groupSlatsBtn" type="button" class="cut-option-btn">Agrupar gráficos</button></div>
       <div class="cut-options-row"><span class="cut-options-label">Anclaje 2304</span><button id="anclajeModeBtn" type="button" class="cut-option-btn">Pares · 2 a 2</button></div>
       <div class="cut-options-row waste-row"><div class="waste-limit-group"><label for="wasteLimitInput" aria-label="Desperdicio automático">Auto ≤</label><input id="wasteLimitInput" class="cut-limit" type="number" min="0" step="1" inputmode="numeric" value="1000"><span>mm</span></div><button id="markAllWasteBtn" type="button" class="cut-option-btn waste-btn">Marcar todas</button><strong id="wasteSummary" class="cut-waste-total"></strong></div>
@@ -470,7 +470,7 @@
   }
   function updateTopbar(){
     const project = currentProject();
-    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? project.name : (state.currentScreen === 'settingsScreen' ? 'Ajustes' : 'Cut Máster v2.4.38');
+    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? project.name : (state.currentScreen === 'settingsScreen' ? 'Ajustes' : 'Cut Máster v2.4.39');
     $('leftTopBtn').textContent = state.currentScreen === 'homeScreen' ? 'ⓘ' : '⌂'; $('leftTopBtn').style.fontWeight = state.currentScreen === 'homeScreen' ? '700' : '900';
     $('leftTopBtn').setAttribute('aria-label', state.currentScreen === 'homeScreen' ? 'Información' : 'Inicio');
   }
@@ -1426,7 +1426,12 @@
     return { materials };
   }
 
+  function isPVCJunquillo(material){
+    const name=String(material.name||'');
+    return /junquill/i.test(name) && (material.corteIndividual===true || /\bpvc\b/i.test(String(material.material||'')+' '+name) || /^(a-?70|a-?84)$/i.test(String(material.serie||'')) || String(material.referencia||'')==='16041');
+  }
   function calculateMaterial(material, singlePass = false){
+    if(isPVCJunquillo(material)) singlePass=true;
     if(!singlePass && (/junquill/i.test(String(material.name || '')) || /anclaje\s*2304/i.test(String(material.name || '')))){
       const pairedPieces = [], oddPieces = [];
       const groups = new Map();
@@ -2004,6 +2009,8 @@
         name: material && material.name ? String(material.name) : 'Material 1',
         referencia: String(material && (material.referencia || material.ref) || cutPerfilRef(material && material.name) || ''),
         serie: String(material && material.serie || 'cor60'),
+        material: String(material && material.material || ''),
+        corteIndividual: !!(material && material.corteIndividual === true),
         profileFace: Math.max(1, Number(material && material.profileFace) || 40),
         pricePerMeter: Math.max(0, Number(material && material.pricePerMeter) || 0),
         collapsed: !!(material && material.collapsed),
@@ -3021,6 +3028,8 @@
         name: String(mat.name || ('Barra ' + (idx + 1))),
         referencia: String(mat.referencia || mat.ref || cutPerfilRef(mat.name) || ''),
         serie: String(mat.serie || 'cor60'),
+        material: String(mat.material || ''),
+        corteIndividual: mat.corteIndividual === true,
         pricePerMeter: Math.max(0, Number(mat.pricePerMeter) || 0),
         profileFace: Number(mat.profileFace) > 0 ? Number(mat.profileFace) : 40,
         pieces: (Array.isArray(mat.pieces) ? mat.pieces : []).map((p, pidx) => ({
