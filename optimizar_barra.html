@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Cut Máster v2.4.40</title>
-  <!-- v2.4.40: controles de resultados compactos. -->
+  <title>Cut Máster v2.4.41</title>
+  <!-- v2.4.41: controles de resultados compactos. -->
   <style>
     :root{
       --bg:#f3eeee;
@@ -156,7 +156,7 @@
     .cut-limit{width:62px;min-width:0;min-height:34px;padding:3px 4px;border:1px solid #aaa3a0;border-radius:7px;background:#fff;font-size:16px;text-align:center}
     .cut-options-row.waste-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5px 8px;border-top:1px solid #cfc5bd;padding-top:6px}
     .waste-limit-group{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;white-space:nowrap}
-    .cut-waste-total{grid-column:1/-1;font-size:13px;font-weight:800;color:#703a17;text-align:right}
+    .cut-waste-total{grid-column:2;min-width:0;font-size:13px;font-weight:800;color:#703a17;text-align:right}
     .manual-download-link{display:none;font-size:14px;font-weight:700;margin:0 0 12px;color:#1f5fbf;text-decoration:none}
     .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
     .setting-card{background:#fff;border-radius:10px;padding:12px;border:1px solid #ece7e7}
@@ -221,7 +221,7 @@
 <div class="app">
   <div class="topbar">
     <button id="leftTopBtn" class="icon-btn nav-home-btn" aria-label="Inicio">⌂</button>
-    <div id="topTitle" class="title">Cut Máster v2.4.40</div>
+    <div id="topTitle" class="title">Cut Máster v2.4.41</div>
     <button id="rightTopBtn" class="icon-btn" aria-label="Ajustes">⚙</button>
   </div>
 
@@ -269,14 +269,13 @@
       <button id="exportPngBtn" class="export-btn secondary" aria-label="Exportar PNG">PNG</button>
       <button id="exportPdfBtn" class="export-btn" aria-label="Exportar PDF editable">PDF</button>
     </div>
-    <div style="display:flex;justify-content:flex-end;margin:3px 0"><button id="printThumbMode" type="button" aria-pressed="true" style="background:#17654d;color:white;border:0;border-radius:7px;padding:5px 10px;font-weight:700;font-size:12px">Miniaturas: impresión</button></div>
     <div id="exportStatus" class="export-status"></div>
     <a id="manualDownloadLink" class="manual-download-link" href="#" download>Descarga manual</a>
     <div class="cut-options">
       <div class="cut-options-row"><span class="cut-options-label">Junquillos aluminio</span><button id="junquilloModeBtn" type="button" class="cut-option-btn">Pares · 2 a 2</button></div>
       <div class="cut-options-row"><span class="cut-options-label">Barras iguales</span><button id="groupSlatsBtn" type="button" class="cut-option-btn">Agrupar gráficos</button></div>
       <div class="cut-options-row"><span class="cut-options-label">Anclaje 2304</span><button id="anclajeModeBtn" type="button" class="cut-option-btn">Pares · 2 a 2</button></div>
-      <div class="cut-options-row waste-row"><div class="waste-limit-group"><label for="wasteLimitInput" aria-label="Desperdicio automático">Auto ≤</label><input id="wasteLimitInput" class="cut-limit" type="number" min="0" step="1" inputmode="numeric" value="1000"><span>mm</span></div><button id="markAllWasteBtn" type="button" class="cut-option-btn waste-btn">Marcar todas</button><strong id="wasteSummary" class="cut-waste-total"></strong></div>
+      <div class="cut-options-row waste-row"><div class="waste-limit-group"><label for="wasteLimitInput" aria-label="Desperdicio automático">Auto ≤</label><input id="wasteLimitInput" class="cut-limit" type="number" min="0" step="1" inputmode="numeric" value="1000"><span>mm</span></div><button id="markAllWasteBtn" type="button" class="cut-option-btn waste-btn">Marcar todas</button><button id="printThumbMode" type="button" aria-pressed="true" aria-label="Modo de miniaturas para impresión" style="background:#17654d;color:white;border:0;border-radius:7px;padding:5px 10px;font-weight:700;font-size:12px">Impresión</button><strong id="wasteSummary" class="cut-waste-total"></strong></div>
     </div>
     <div id="diagramPanel" class="result-panel active"></div>
     <div id="listPanel" class="result-panel"></div>
@@ -471,7 +470,7 @@
   }
   function updateTopbar(){
     const project = currentProject();
-    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? project.name : (state.currentScreen === 'settingsScreen' ? 'Ajustes' : 'Cut Máster v2.4.40');
+    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? project.name : (state.currentScreen === 'settingsScreen' ? 'Ajustes' : 'Cut Máster v2.4.41');
     $('leftTopBtn').textContent = state.currentScreen === 'homeScreen' ? 'ⓘ' : '⌂'; $('leftTopBtn').style.fontWeight = state.currentScreen === 'homeScreen' ? '700' : '900';
     $('leftTopBtn').setAttribute('aria-label', state.currentScreen === 'homeScreen' ? 'Información' : 'Inicio');
   }
@@ -3028,7 +3027,7 @@
   let printThumbnailMode=true;
   $('printThumbMode').addEventListener('click',function(){
     printThumbnailMode=!printThumbnailMode;
-    this.textContent='Miniaturas: '+(printThumbnailMode?'impresión':'original');
+    this.textContent=printThumbnailMode?'Impresión':'Original';
     this.setAttribute('aria-pressed',String(printThumbnailMode));
     this.style.background=printThumbnailMode?'#17654d':'#526176';
   });
