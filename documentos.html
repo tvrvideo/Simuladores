@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.70</title>
-<!-- v4.9.70: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.9.70: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.9.70: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.9.70: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.9.70: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.70: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.71</title>
+<!-- v4.9.71: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.9.71: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.9.71: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.71: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.71: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.71: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4556,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.70</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.71</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4592,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.70</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.71</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -5217,6 +5217,11 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
   }
   function money(v){ return Number(v || 0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €'; }
   function safe(v){ return String(v == null ? '' : v); }
+  function cleanClientPhone(v){
+    return String(v == null ? '' : v)
+      .replace(/[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\uFFFD?]/g, '')
+      .replace(/[\s\u00A0\u202F]+/g, ' ').trim();
+  }
   function currentBudgetYear(){ return new Date().getFullYear(); }
   function formatBudgetNumber(year, seq){
     const safeYear = String(Number(year) || currentBudgetYear()).padStart(4,'0').slice(-4);
@@ -5934,7 +5939,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.70', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.71', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5977,7 +5982,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.70',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.71',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -8257,7 +8262,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.70',
+      version:'v4.9.71',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -8533,7 +8538,7 @@ COLOCACIÓN INCLUIDA` }
       id: String(c && c.id != null ? c.id : ('cli_' + Date.now() + '_' + Math.random().toString(36).slice(2,7))),
       nombre: String(c && c.nombre != null ? c.nombre : ''),
       apodo: String(c && c.apodo != null ? c.apodo : ''),
-      telefono: String(c && c.telefono != null ? c.telefono : ''),
+      telefono: cleanClientPhone(c && c.telefono),
       direccion: String(c && c.direccion != null ? c.direccion : ''),
       cp: sharedClientPostalCode(c),
       poblacion: String(c && c.poblacion != null ? c.poblacion : (c && c.localidad != null ? c.localidad : '')),
@@ -8594,7 +8599,7 @@ COLOCACIÓN INCLUIDA` }
       municipio: String(c && c.municipio != null ? c.municipio : ''),
       provincia: String(c && c.provincia != null ? c.provincia : ''),
       pais: String(c && c.pais != null ? c.pais : 'España'),
-      telefono: String(c && c.telefono != null ? c.telefono : ''),
+      telefono: cleanClientPhone(c && c.telefono),
       createdAt: Number(c && c.createdAt) || 0,
       updatedAt: Number(c && c.updatedAt) || 0
     }));
@@ -8982,7 +8987,7 @@ COLOCACIÓN INCLUIDA` }
     return {
       nombre: String(state.clienteNombre || 'Cliente contado').trim(),
       apodo: String(state.clienteApodo || '').trim(),
-      telefono: String(state.clienteTelefono || '').trim(),
+      telefono: cleanClientPhone(state.clienteTelefono),
       direccion: String(state.clienteDireccion || '').trim(),
       cp: String(state.clienteCp || '').trim(),
       poblacion: String(state.clientePoblacion || '').trim(),
@@ -8994,14 +8999,14 @@ COLOCACIÓN INCLUIDA` }
 
   function clientHasData(c){
     if(!c) return false;
-    return !!(String(c.nombre || '').trim() || String(c.telefono || '').trim() || String(c.direccion || '').trim() || String(c.cp || '').trim() || String(c.poblacion || '').trim() || String(c.municipio || '').trim() || String(c.provincia || '').trim() || String(c.nif || '').trim());
+    return !!(String(c.nombre || '').trim() || cleanClientPhone(c.telefono) || String(c.direccion || '').trim() || String(c.cp || '').trim() || String(c.poblacion || '').trim() || String(c.municipio || '').trim() || String(c.provincia || '').trim() || String(c.nif || '').trim());
   }
 
   function applyClientToState(c){
     if(!c) return;
     state.clienteNombre = String(c.nombre || '');
     state.clienteApodo = String(c.apodo || '');
-    state.clienteTelefono = String(c.telefono || '');
+    state.clienteTelefono = cleanClientPhone(c.telefono);
     state.clienteDireccion = String(c.direccion || '');
     state.clienteCp = String(c.cp || '');
     state.clientePoblacion = String(c.poblacion || '');
@@ -9013,7 +9018,7 @@ COLOCACIÓN INCLUIDA` }
 
   function clientSummary(c){
     const parts = [
-      String(c.telefono || '').trim(),
+      cleanClientPhone(c.telefono),
       String(c.direccion || '').trim(),
       [String(c.poblacion || '').trim(), String(c.municipio || '').trim()].filter(Boolean).join(', ')
     ].filter(Boolean);
@@ -9023,6 +9028,7 @@ COLOCACIÓN INCLUIDA` }
   function normalizeLoadedState(raw){
     const base = defaultState();
     const merged = Object.assign({}, base, raw || {});
+    merged.clienteTelefono = cleanClientPhone(merged.clienteTelefono);
     merged.style = Object.assign(defaultStyle(), raw && raw.style ? raw.style : {});
     merged.items = ensureConceptList(raw && raw.items);
     migrateLegacyCutWaste(merged.items);
@@ -9193,7 +9199,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.70',
+      version:'v4.9.71',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9250,7 +9256,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.70',
+      version:'v4.9.71',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -9388,7 +9394,7 @@ COLOCACIÓN INCLUIDA` }
       loc: String(state.clientePoblacion || '').trim(),
       prov: String(state.clienteProvincia || '').trim(),
       pais: String(state.clientePais || 'España').trim() || 'España',
-      tel: String(state.clienteTelefono || '').trim(),
+      tel: cleanClientPhone(state.clienteTelefono),
       template: isSimpleBudget() ? 'sencillo' : 'visual',
       documentoTipo: getDocumentType(),
       tipoPresupuesto: state.tipoPresupuesto || 'visual',
@@ -11584,7 +11590,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.70',
+      app:'Documentos Rey', version:'v4.9.71',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11721,7 +11727,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.70',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.71',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -11904,7 +11910,7 @@ COLOCACIÓN INCLUIDA` }
     }
 
     const clienteNombre = displayClientNameForDocument(state);
-    const clienteTelefono = String(state.clienteTelefono || '').trim();
+    const clienteTelefono = cleanClientPhone(state.clienteTelefono);
     const clienteDireccion = String(state.clienteDireccion || '').trim();
     const clienteCp = String(state.clienteCp || '').trim();
     const clientePoblacion = String(state.clientePoblacion || '').trim();
@@ -13283,7 +13289,7 @@ COLOCACIÓN INCLUIDA` }
       body.innerHTML = `
         <label>Nombre completo</label><input id="editClienteNombre" value="${esc(state.clienteNombre)}">
         ${isFacturaDocument() ? '' : `<label>Apodo (presupuestos y albaranes)</label><input id="editClienteApodo" value="${esc(state.clienteApodo || '')}" placeholder="Opcional">`}
-        <label>Teléfono</label><input id="editClienteTelefono" value="${esc(state.clienteTelefono)}">
+        <label>Teléfono</label><input id="editClienteTelefono" value="${esc(cleanClientPhone(state.clienteTelefono))}">
         <label>Dirección</label><input id="editClienteDireccion" value="${esc(state.clienteDireccion)}">
         <label>Código postal</label><input id="editClienteCp" inputmode="numeric" autocomplete="postal-code" value="${esc(state.clienteCp || '')}">
         <div class="postal-hint" id="postalHint">Escribe código postal o población para autocompletar.</div>
@@ -13317,7 +13323,7 @@ COLOCACIÓN INCLUIDA` }
       $('sheetSaveClientBtn').onclick = async function(){
         const c = {
           nombre: String($('editClienteNombre').value || '').trim(),
-          telefono: String($('editClienteTelefono').value || '').trim(),
+          telefono: cleanClientPhone($('editClienteTelefono').value),
           direccion: String($('editClienteDireccion').value || '').trim(),
           cp: String(($('editClienteCp') && $('editClienteCp').value) || '').trim(),
           poblacion: String($('editClientePoblacion').value || '').trim(),
@@ -14331,7 +14337,7 @@ body.innerHTML = `
         const orderName = searchNormV4416(c.apodo || c.nombre || 'Sin nombre');
         const orderTown = searchNormV4416(c.poblacion || c.provincia || '');
         const orderAddress = searchNormV4416(c.direccion || '');
-        const phone = String(c.telefono || '').trim();
+        const phone = cleanClientPhone(c.telefono);
         const address = String(c.direccion || '').trim();
         const edited = Number(c.updatedAt || c.createdAt || 0);
         const editedLabel = edited ? 'Editado ' + new Date(edited).toLocaleDateString('es-ES') : 'Sin fecha registrada';
@@ -14456,7 +14462,7 @@ body.innerHTML = `
       const idx = Number(index);
       const c = getClients()[idx];
       if(!c){ openEdit('clients', 'Lista de clientes'); return; }
-      const phone = String(c.telefono || '').trim();
+      const phone = cleanClientPhone(c.telefono);
       const address = String(c.direccion || '').trim();
       body.innerHTML = `
         <div class="client-action-head">
@@ -14501,7 +14507,7 @@ body.innerHTML = `
       body.innerHTML = `
         <label>Nombre completo</label><input id="editSavedClientNombre" value="${esc(c.nombre || '')}">
         <label>Apodo (opcional)</label><input id="editSavedClientApodo" value="${esc(c.apodo || '')}" placeholder="Nombre corto para identificar al cliente">
-        <label>Teléfono</label><input id="editSavedClientTelefono" value="${esc(c.telefono || '')}">
+        <label>Teléfono</label><input id="editSavedClientTelefono" value="${esc(cleanClientPhone(c.telefono))}">
         <label>Dirección</label><input id="editSavedClientDireccion" value="${esc(c.direccion || '')}">
         <label>Código postal</label><input id="editClienteCp" inputmode="numeric" autocomplete="postal-code" value="${esc(c.cp || '')}">
         <div class="postal-hint" id="postalHint">Escribe código postal o población para autocompletar.</div>
@@ -14678,7 +14684,7 @@ body.innerHTML = `
     } else if(currentEdit.type === 'client'){
       state.clienteNombre = $('editClienteNombre').value;
       if($('editClienteApodo')) state.clienteApodo = $('editClienteApodo').value.trim();
-      state.clienteTelefono = $('editClienteTelefono').value;
+      state.clienteTelefono = cleanClientPhone($('editClienteTelefono').value);
       state.clienteDireccion = $('editClienteDireccion').value;
       state.clienteCp = (($('editClienteCp') && $('editClienteCp').value) || '').trim();
       state.clientePoblacion = $('editClientePoblacion').value;
@@ -14896,7 +14902,7 @@ body.innerHTML = `
         id: String(prevClient && prevClient.id ? prevClient.id : ('cli_' + Date.now() + '_' + Math.random().toString(36).slice(2,7))),
         nombre: String($('editSavedClientNombre').value || '').trim(),
         apodo: String($('editSavedClientApodo').value || '').trim(),
-        telefono: String($('editSavedClientTelefono').value || '').trim(),
+        telefono: cleanClientPhone($('editSavedClientTelefono').value),
         direccion: String($('editSavedClientDireccion').value || '').trim(),
         cp: String(($('editClienteCp') && $('editClienteCp').value) || '').trim(),
         poblacion: String(($('editClientePoblacion') && $('editClientePoblacion').value) || '').trim(),
@@ -15900,7 +15906,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.70', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.71', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16238,7 +16244,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.70',
+        version:'v4.9.71',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16409,7 +16415,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.70',
+      version: 'v4.9.71',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16496,7 +16502,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.70', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.71', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16550,7 +16556,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.70',
+        version: 'v4.9.71',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -17105,7 +17111,7 @@ $('btnExport').addEventListener('click', async function(){
         if(data.validez) state.validez = String(data.validez);
         syncFacturaVencimientoDefault();
         if(data.clienteNombre != null){ state.clienteNombre = String(data.clienteNombre || ''); state.clienteApodo = String(data.clienteApodo || ''); }
-        if(data.clienteTelefono != null) state.clienteTelefono = String(data.clienteTelefono || '');
+        if(data.clienteTelefono != null) state.clienteTelefono = cleanClientPhone(data.clienteTelefono);
         if(data.clienteDireccion != null) state.clienteDireccion = String(data.clienteDireccion || '');
         if(data.clientePoblacion != null) state.clientePoblacion = String(data.clientePoblacion || '');
         if(data.clienteProvincia != null) state.clienteProvincia = String(data.clienteProvincia || '');
@@ -18209,7 +18215,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.70',
+      version: 'v4.9.71',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
