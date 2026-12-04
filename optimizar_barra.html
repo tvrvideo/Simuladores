@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Cut Máster v2.4.41</title>
+  <title>Corte Pro v1.2.2</title>
   <!-- v2.4.41: controles de resultados compactos. -->
   <style>
     :root{
@@ -214,23 +214,196 @@
       .seg{font-size:10px}
     }
   </style>
-</head>
+
+<style id="corteProStyle">
+.cp-mode{display:flex;gap:4px;margin:6px 6px 0;position:sticky;top:38px;z-index:19;background:#d7e6d1;padding:4px;border-radius:8px}
+.cp-mode button{flex:1;min-width:0;background:#b9c9b8;padding:8px 2px;border-radius:7px;font-size:clamp(11px,3vw,14px);font-weight:800}
+.cp-mode button.active{background:#1872c7;color:white}
+.cp-mode button[data-mode="chapa"].active{background:#c07312}.cp-mode button[data-mode="conjunto"].active{background:#634caf}
+#cpSheet{display:none;margin:0 6px 120px}#cpSheet.active{display:block}#cpSheetFrame{width:100%;border:0;display:block;min-height:520px;background:#e8e4d9}
+#cpCombined{display:none;padding:5px 10px 100px}#cpCombined.active{display:block}#cpSummary{display:none!important}
+#cpCombined .paper{max-width:740px;margin:9px auto;aspect-ratio:210/297;background:white}#cpCombined .paper svg{display:block;width:100%;height:100%}
+#cpSheetResults .paper text{pointer-events:none}
+#cpSheetResults .cp-sheet-hit{touch-action:manipulation;cursor:pointer}
+#cpSheetResults .cp-sheet-hit.cp-done{fill:#2178e38c!important;stroke:#0754a8!important;stroke-width:.4!important}
+#cpSheetResults .cp-sheet-hit.cp-partly-done{fill:#2178e340!important;stroke:#0754a8!important;stroke-width:.4!important}
+.cp-stock-warning{margin:12px 0;padding:12px 14px;border:2px solid #b87516;border-radius:12px;background:#ffe7bd;color:#243f4d;font-weight:700;line-height:1.35}
+#cpSheetToast{display:none;position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:75;background:#23485d;color:white;border:2px solid #6aa9cb;border-radius:12px;padding:8px;box-shadow:0 6px 20px #0005}
+#cpSheetToast.active{display:block}#cpSheetToast .cp-touch-title{font-size:14px;font-weight:800;margin-bottom:5px}
+#cpSheetToast .cp-touch-actions{display:flex;align-items:center;gap:5px}#cpSheetToast .cp-touch-actions strong{margin-right:auto;white-space:nowrap;font-size:15px}
+#cpSheetToast button{border:0;border-radius:7px;min-width:37px;min-height:36px;background:#176d9c;color:white;font-size:14px;font-weight:800;padding:5px}
+#cpSheetToast button[data-cut-action="done"]{background:#087e4d}#cpSheetToast button[data-cut-action="undo"]{background:#b56c15}
+#cpBarTools{display:none;gap:6px;padding:7px 10px;background:#d4e5e9}#cpBarTools.active{display:flex}
+#cpBarTools button{flex:1;min-width:0;background:#536d7c;color:#fff;border-radius:8px;min-height:37px;padding:7px 6px;font-weight:800;font-size:clamp(12px,3.2vw,15px);line-height:1.15}
+#cpBarTools #cpGraphList{background:#176c9c}#cpBarTools #cpGraphList.cp-list-view{background:#6950a3}
+#cpBarTools #cpCutColors.cp-colors-on{background:#087e4d;box-shadow:inset 0 0 0 2px #8ce2b0}
+#diagramPanel.cp-ink .cut-fill{fill:#fff!important;stroke:#000!important;stroke-width:1!important;opacity:1!important}
+#diagramPanel.cp-ink .cut-fill.done{fill:url(#cpInkDoneHatch)!important}
+#diagramPanel.cp-ink .cut-fill.active{stroke:#000!important;stroke-width:2!important;stroke-dasharray:3 2}
+#diagramPanel.cp-ink .waste-fill{fill:url(#cpInkScreenHatch)!important;stroke:#000!important;stroke-width:.7!important}
+#diagramPanel.cp-ink .cut-text,#diagramPanel.cp-ink .cut-text.done,#diagramPanel.cp-ink .cut-text.active{fill:#000!important;opacity:1!important}
+#diagramPanel.cp-ink .bar-outline,#diagramPanel.cp-ink .cut-line{stroke:#000!important}
+#cpJointFocus{display:none;gap:4px;padding:4px 8px}#cpJointFocus.active{display:flex}#cpJointFocus button{flex:1;padding:7px;border-radius:7px;background:#d9e7c9;font-weight:750}#cpJointFocus button.active{background:#176ba3;color:#fff}
+#cpExportBar{display:none;position:fixed;bottom:calc(54px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:50;max-width:980px;margin:auto;background:#254558;padding:5px;gap:4px;grid-template-columns:1.55fr .7fr .7fr 1fr;height:50px}
+#cpExportBar.active{display:grid}#cpExportBar button{border:0;border-radius:7px;background:#2677bd;color:#fff;font-size:clamp(11px,2.9vw,14px);font-weight:800;white-space:nowrap;padding:3px}
+#cpExportBar button:nth-child(2){background:#a54e23}#cpExportBar button:nth-child(3){background:#7156a9}#cpExportBar button:nth-child(4){background:#465766}
+.results-export-bar{display:none!important}#resultsScreen{padding-bottom:150px}.screen{background:#f0ece4}
+.input,.num-input,.entry-name-input,.setting-input,.cut-select{background:#fff6cb!important;border-radius:5px}
+.card,.summary,.setting-card{background:#f8f3e8}.material-list-row{background:#f7f0e2}
+.cp-source{margin:4px;padding:5px 8px;border-radius:7px;background:#d9e8d2;font-size:12px;display:none}
+#cpExportModal{display:none;position:fixed;inset:0;z-index:150;background:#162837dd;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 8px 25px}
+#cpExportModal.active{display:block}#cpExportInner{max-width:770px;margin:auto;background:#e7edf0;border-radius:12px;padding:10px}
+#cpExportInner button{border:0;border-radius:7px;background:#156baa;color:white;padding:8px;margin:2px;font-weight:700}
+#cpExportInner .cp-choice{display:flex;align-items:center;background:#dae5e9;border-radius:8px;margin:6px 0;padding:5px;gap:7px}
+#cpExportInner .cp-choice img{width:72px;height:101px;object-fit:contain;background:white}
+#cpExportInner .cp-choice input{width:20px;height:20px}
+#cpExportInner .cp-choice span{flex:1}#cpExportInner a{display:inline-block;margin:7px;color:#114c92;font-weight:700}
+html,body{touch-action:pan-x pan-y pinch-zoom}
+/* Corte Pro 1.1: navegación y superficies propias, independientes de Cut Máster. */
+:root{--bg:#d6e5e8;--panel:#dcebed;--soft:#a5d6cb;--soft-2:#b1d9d4;--line:#8aaeb6;--text:#193749;--muted:#476674;--tab:#254557}
+body,.app,.screen{background:#d6e5e8!important;color:#193749}
+.topbar{height:42px!important;background:#203d50!important;border-color:#153344!important;color:#fff;z-index:28}
+.topbar .title{font-size:clamp(15px,4vw,18px)!important;font-weight:800!important}
+.topbar .nav-home-btn{margin-left:74px!important;width:30px!important;height:30px!important;background:#567588!important;color:#fff!important;font-size:20px!important;border:none!important}
+.btn-menu{top:5px!important;left:5px!important;border-radius:8px!important;padding:7px 9px!important;font-size:12px!important;box-shadow:none!important;z-index:35!important}
+#appModal{z-index:10020!important}#appModal .modal-card{background:#d9e8ea;color:#193749}
+.cp-mode{top:42px!important;z-index:27!important;margin:0!important;padding:5px 6px!important;background:#203d50!important;border-radius:0!important}
+.cp-mode button{background:#526a79!important;color:#fff!important;min-height:36px!important;border-radius:7px!important;font-size:clamp(10px,2.9vw,13px)!important}
+.cp-mode button.active{background:#147bc2!important}.cp-mode button[data-mode="chapa"].active{background:#b97214!important}.cp-mode button[data-mode="conjunto"].active{background:#6850a6!important}
+#cpModes,#cpJointFocus{display:none!important}
+#bottomTabs.cp-worknav{position:sticky!important;top:88px!important;bottom:auto!important;left:auto!important;right:auto!important;z-index:26!important;margin:0!important;height:auto!important;min-height:44px!important;padding:4px 6px!important;gap:5px!important;background:#203d50!important;border:0!important}
+#bottomTabs.cp-worknav{top:42px!important}
+#bottomTabs.cp-worknav .tab{border:0!important;border-radius:7px!important;min-height:38px!important;padding:8px 2px!important;color:#fff!important;background:#526a79!important;font-size:clamp(13px,3.8vw,16px)!important;font-weight:800!important}
+#bottomTabs.cp-worknav .tab[data-screen="piecesScreen"].active{background:#c66a15!important}
+#bottomTabs.cp-worknav .tab[data-screen="stockScreen"].active{background:#1573b6!important}
+#bottomTabs.cp-worknav .tab[data-screen="resultsScreen"].active{background:#06874b!important;box-shadow:inset 0 0 0 2px #8ce2b0!important}
+#cpProjectLabel{display:none;padding:5px 10px;background:#a6cbd2;color:#193749;font-size:13px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cpSheet{margin:0 6px 20px!important}#cpSheetTitle{margin:6px 2px;padding:8px 10px;border-radius:8px;background:#176b94;color:#fff;font-size:16px}
+#piecesScreen #cpBarNewMaterial{display:block!important;width:100%}
+#cpNewMaterial{display:none;position:fixed;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;max-width:980px;margin:auto;padding:5px 7px;background:#203d50;z-index:55;gap:6px}
+#cpNewMaterial.active{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#cpNewMaterial button{border:0;border-radius:7px;min-height:43px;padding:7px 4px;font-size:clamp(13px,3.8vw,16px);font-weight:800;color:#fff;background:#176b94}
+#cpNewMaterial button[data-new-kind="sheet"]{background:#bd7514}
+#cpNewMaterial button[data-new-kind="panel"]{background:#6950a3}
+body:has(#cpNewMaterial.active) #returnToSourceBtn{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}
+body:has(#cpNewMaterial.active) #piecesScreen{padding-bottom:85px!important}
+body:has(#cpNewMaterial.active) #cpSheet.active{margin-bottom:85px!important}
+#cpSheetFrame{min-height:0!important}
+#piecesScreen>.header-title,#stockScreen .header-title{background:#176b94;color:#fff;border-radius:8px;padding:8px;text-align:left;font-size:16px;font-weight:800;margin:3px 0 8px}
+.cp-linear-form{padding:9px!important;margin-bottom:8px}.cp-linear-profile{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.cp-linear-form[hidden]{display:none!important}.cp-add-group-cut,.cp-new-profile-bottom{display:block;width:100%;background:#176b94;color:#fff;border-radius:7px;padding:8px;margin-top:5px;font-weight:800;font-size:13px}
+.cp-linear-form.cp-existing-group .cp-linear-profile{display:none!important}
+.cp-new-profile-bottom{margin:8px 0 16px}
+.cp-linear-profile label{font-size:13px;font-weight:800;white-space:nowrap}.cp-linear-profile input{flex:1;min-width:0;padding:7px!important;height:38px}
+.cp-new-profile{padding:8px 10px;background:#176b94;color:white;border-radius:7px;font-size:13px;font-weight:800;white-space:nowrap}
+.cp-cut-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0}
+.cp-cut-type{background:#5b7382;color:white;border-radius:7px;padding:7px 2px;min-height:36px;font-size:clamp(10px,2.7vw,13px);font-weight:750;line-height:1.1}
+.cp-cut-type[aria-pressed="true"]{background:#c66a12;box-shadow:inset 0 0 0 2px #f7bd83}
+.cp-linear-entry{display:grid;grid-template-columns:1.25fr .8fr auto;gap:6px;align-items:end}
+.cp-linear-entry label{min-width:0;font-size:13px;font-weight:800}.cp-linear-entry input{width:100%;height:39px;font-size:17px!important}
+#cpBarSave{background:#087e4d;color:#fff;border-radius:8px;padding:8px 10px;height:39px;font-size:13px;font-weight:800}
+#cpBarMessage{font-size:12px;color:#a52a23;font-weight:800;margin-top:3px;min-height:0}
+.cp-cancel-edit{background:#617483;color:#fff;padding:6px;border-radius:6px;font-size:12px}
+.cp-linear-group{background:#c9dfe4;border:1px solid #91b4be;border-radius:9px;margin:6px 0;padding:6px}
+.cp-linear-group:nth-child(even){background:#d7e8d9;border-color:#a6cba8}
+.cp-linear-group-head{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.cp-linear-group-head .cp-linear-group-name{width:auto;min-width:0;height:30px;flex:1;text-align:left;background:transparent!important;border:1px solid transparent!important;color:#183748;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
+.cp-linear-group-head .cp-linear-group-name:focus{background:#fff3bd!important;border-color:#97aeb6!important}
+.cp-group-name-error{color:#a72929;font-size:12px;font-weight:800}.cp-group-name-error:empty{display:none}
+.cp-linear-group-head button{width:27px;height:28px;border-radius:7px;color:#27485b;font-size:19px;font-weight:800}
+.cp-linear-group-head button:last-child{background:#b8373b;color:white;font-size:17px}
+.cp-linear-items{display:flex;flex-direction:column;gap:5px}.cp-no-cuts{font-size:12px;color:#4f6e79;padding:4px}
+.cp-linear-item{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,34px);gap:4px;align-items:center;background:#ffddad;border:1px solid #d88a21;border-left:4px solid #cc7813;border-radius:8px;padding:5px}
+.cp-linear-item[data-cut="45-45"],.cp-linear-item[data-cut="45-recto"],.cp-linear-item[data-cut="recto-45"]{background:#e8d8f3;border-color:#a579c5}
+.cp-linear-label{text-align:left;min-width:0;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:14px;padding:2px}
+.cp-linear-label strong{white-space:nowrap}.cp-linear-label em{font-style:normal;color:#075b9c}.cp-linear-label small{font-size:11px;color:#5a4554}
+.cp-linear-item>button:not(.cp-linear-label){height:34px;border-radius:7px;color:#fff;font-size:22px;font-weight:800;line-height:1}
+.cp-minus{background:#b46b13}.cp-plus{background:#068150}.cp-delete{background:#b93740}
+#pl .item-material,#sl .item-material{color:#fff!important}
+#cpJointFocus{background:#bed9df;gap:5px}#cpJointFocus button{background:#8daeb9;color:#183748}#cpJointFocus button.active{background:#1370a9;color:#fff}
+#cpSource{background:#bfe3d2;color:#174d3f;border:1px solid #61a88d;margin:5px 8px}
+.screen{padding:9px 10px 24px!important}#resultsScreen{padding-bottom:10px!important}#resultsScreen .footer-space{height:0!important}
+.cp-cut-summary-card{background:#dce9e9;border:1px solid #a4c1c6;border-radius:8px;margin:4px 0;padding:6px 8px;color:#183748}
+.cp-cut-summary-card:nth-child(even){background:#d7e7dc;border-color:#a9cbb0}
+.cp-cut-list-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 7px;font-size:14px;line-height:1.2}
+.cp-cut-list-head strong{font-weight:850}.cp-cut-list-head small{font-size:11px;color:#4a6270;font-weight:700}
+.cp-cut-measures{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.cp-cut-measure{background:#f9e3bf;border:1px solid #d5a25e;border-radius:5px;padding:3px 6px;font-size:13px;font-weight:800;white-space:nowrap}
+.cp-cut-measure small{font-weight:700;color:#684c62;font-size:10px}
+.card,.summary,.setting-card{background:#e5f0f0!important;border:1px solid #a9c5cb!important;box-shadow:none!important}
+.material-block{padding:8px;margin:6px 0!important;border-radius:10px;border:1px solid #8eacb4;background:#cbe1e6!important}
+.material-block:nth-child(3n+2){background:#d4e5d2!important;border-color:#a6c9a9}
+.material-block:nth-child(3n){background:#e6d9ee!important;border-color:#c4abd3}
+.material-head{margin:0 0 4px!important}.material-grid-head{color:#405e6b!important}.entry-grid,.piece-row,.stock-row{min-width:0}
+.input,.num-input,.entry-name-input,.setting-input,.cut-select,.setting-select,.cut-limit{background:#fff3bd!important;color:#1b3444!important;border:1px solid #b6ba92!important;border-radius:6px!important;padding:5px!important}
+.piece-row,.stock-row{padding:4px!important}.primary-btn,.soft-btn,.section-btn{background:#8bc9c0!important;color:#133e43!important;border-radius:8px!important;min-height:36px!important;padding:8px 10px!important}
+#homeScreen{background:#c9d2d7!important;color:#203a49!important;min-height:calc(100dvh - 60px)}
+#homeScreen .project-create{background:#dce4e6;border:1px solid #a2b3ba;border-radius:10px;padding:8px;margin:2px 0 10px}
+#homeScreen #newProjectInput{background:#fff2be!important;color:#193747!important;min-height:40px;padding:8px!important}
+#homeScreen #newProjectInput::placeholder{color:#697077!important}
+#homeScreen #createProjectBtn{background:#078651!important;color:#fff!important;height:40px;min-width:48px}
+#homeScreen #loadProjectBtn{background:#5b7381!important;color:#fff!important;text-align:left;font-size:15px!important;padding:8px 11px!important}
+#homeScreen .card{background:#d8e0e3!important;border-color:#a1b3bb!important;margin-top:5px!important}
+#homeScreen .project-row{background:#e2e8e9!important;border-top:1px solid #afbec4!important;min-height:49px;padding:5px 8px}
+#homeScreen .project-row:nth-child(even){background:#d3dce0!important}
+#homeScreen .project-name{color:#203a49!important;text-align:left;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+#homeScreen .row-actions{gap:4px}#homeScreen .row-actions .icon-btn{width:34px;height:34px;color:#fff!important;background:#146f9e;border-radius:7px;font-size:19px}
+#homeScreen .row-actions .icon-btn:last-child{background:#b83740}
+.material-list-row{background:#dce9e8!important}
+.setting-card h4{color:#123d53}.cp-settings-heading{grid-column:1/-1;margin:7px 0 0;background:#234b62;color:white;border-radius:8px;padding:8px 10px;font-size:15px}
+#cpExportBar{bottom:calc(env(safe-area-inset-bottom,0px));height:52px;background:#203d50;grid-template-columns:1.55fr .68fr .68fr .85fr;z-index:55}
+#cpExportBar button{font-size:clamp(11px,3vw,15px)!important;color:white!important}
+#cpExportBar button:nth-child(2){background:#12679c!important}#cpExportBar button:nth-child(3){background:#71409c!important}#cpExportBar button:nth-child(4){background:#136887!important}
+#returnToSourceBtn{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;right:10px!important;padding:8px 10px!important;font-size:12px!important;z-index:45!important}
+body:has(#cpExportBar.active) #returnToSourceBtn{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+#cpExportModal{z-index:10000!important;background:#102e40dc!important;padding:calc(10px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px))!important}
+#cpExportInner{background:#d5e6e9!important;color:#173547;min-height:0;padding:8px!important}
+#cpExportInner .cp-modal-top{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#21475b;color:white;padding:5px;border-radius:8px;position:sticky;top:0;z-index:2}
+#cpExportInner .cp-modal-top h2{margin:0;font-size:17px}#cpExportInner #cpClose{background:#b93630!important;min-width:65px}
+#cpExportInner .cp-export-actions{position:sticky;top:44px;z-index:2;background:#d5e6e9;display:flex;gap:3px;padding:4px 0}
+#cpExportInner .cp-export-actions button{margin:0;flex:1;font-size:clamp(11px,3vw,14px);padding:8px 2px;white-space:nowrap}
+#cpExportInner .cp-choice{background:#c0dbe0!important;border:1px solid #9ebcc4;min-height:68px;margin:4px 0!important}
+#cpExportInner .cp-choice:nth-child(even){background:#d3e6dc!important}
+#cpExportInner .cp-choice img{width:53px;height:72px;border:1px solid #9db5b9;cursor:zoom-in}
+#cpExportInner .cp-choice span{font-size:13px;font-weight:700;line-height:1.15}
+#cpExportInner #cpLoading{font-size:12px;margin:6px 2px}
+#cpZoom{display:none;position:fixed;inset:0;z-index:10030;background:#092233f0;padding:8px;overflow:auto;text-align:center}
+#cpZoom.active{display:block}#cpZoom button{position:sticky;top:4px;display:block;margin:0 0 6px auto;background:#c7332e;color:white;border-radius:8px;padding:9px 12px;font-weight:800}
+#cpZoom img{display:block;width:min(100%,760px);height:auto;margin:auto;touch-action:pan-x pan-y pinch-zoom}
+@media print{.cp-mode,#bottomTabs,#cpExportBar,#cpJointFocus,.btn-menu{display:none!important}}
+</style>
+<style>#cpNewMaterial button[aria-pressed="true"]{box-shadow:inset 0 0 0 3px #fff9}#cpNewMaterial button[aria-pressed="false"]{opacity:.72}#cpSheet{min-height:0!important}</style><style>.cp-stock-item{background:#d0e6fa;border-color:#5794c3;border-left-color:#398ac0}.cp-stock-edit{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.cp-stock-edit label:first-child{grid-column:1/-1}.cp-stock-edit button{color:white;border-radius:7px;padding:8px}body:has(#cpNewMaterial.active) #stockScreen{padding-bottom:85px!important}</style><style>#applyDefaultStockBtn{display:none!important}#stockScreen .toolbar{display:block}#stockScreen .header-title{width:100%;margin-bottom:7px!important}#cpNewMaterial button{opacity:1!important;color:#fff!important;background:#0879b7!important}#cpNewMaterial button[data-new-kind="sheet"]{background:#d36a08!important}#cpNewMaterial button[data-new-kind="panel"]{background:#7845c2!important}#cpNewMaterial button[aria-pressed="true"]{box-shadow:inset 0 0 0 3px #fff!important}#stockScreen .material-block{background:#e2edf3!important;border-color:#9eb9c9!important}#stockScreen .primary-row-btns{margin-top:5px!important}#stockScreen [data-cp-stock-add]{background:#0879b7!important;color:#fff!important;font-weight:800}#stockScreen .cp-stock-item .cp-linear-label{font-weight:750}#stockScreen .material-head .ghost{color:#37566b}#stockScreen .material-head{margin-bottom:7px!important}body,.app,.screen{background:#dce7ed!important}#cpSheetFrame{background:#dce7ed!important}</style><style id="cpUnified127">#piecesScreen,#stockScreen{padding:9px 10px 85px!important}#cpSheet{margin:0 10px 85px!important;padding-top:9px}#piecesScreen>.header-title,#stockScreen .header-title,#cpSheetTitle{box-sizing:border-box;width:100%;margin:3px 0 8px!important;padding:8px 10px!important;min-height:36px;display:flex;align-items:center;justify-content:center;text-align:center!important;font-size:16px!important;font-weight:800!important;line-height:20px;background:#176b94!important;border-radius:8px}#piecesScreen #cpBarNewMaterial.cp-new-profile-bottom{display:block!important;box-sizing:border-box;width:100%;margin:7px 0 8px!important;min-height:40px;padding:8px 10px!important;background:#0879b7!important;color:#fff!important;font-size:13px!important;font-weight:800!important;border-radius:7px;line-height:20px}</style><style id="cpUnified129">#piecesScreen #cpBarNewMaterial.cp-new-profile-bottom{width:calc(100% - 10px)!important;margin:8px 5px 8px!important;height:40px!important;font-family:inherit!important}#piecesScreen #piecesContent{display:flow-root}</style></head>
 <body>
 
 <button class="btn-menu" type="button" onclick="return volverIndexSeguro()">← MENÚ</button>
 <div class="app">
   <div class="topbar">
     <button id="leftTopBtn" class="icon-btn nav-home-btn" aria-label="Inicio">⌂</button>
-    <div id="topTitle" class="title">Cut Máster v2.4.41</div>
+    <div id="topTitle" class="title">Corte Pro v1.2.2</div>
     <button id="rightTopBtn" class="icon-btn" aria-label="Ajustes">⚙</button>
   </div>
 
-  <section id="homeScreen" class="screen active">
+  
+<div class="cp-mode" id="cpModes"><button data-mode="barras">Barras y perfiles</button><button data-mode="chapa">Chapas y paneles</button><button data-mode="conjunto">Conjunto</button></div>
+  <nav id="bottomTabs" class="tabs cp-worknav" style="display:none">
+    <button class="tab active" data-screen="piecesScreen">Piezas</button>
+    <button class="tab" data-screen="stockScreen">Almacén</button>
+    <button class="tab" data-screen="resultsScreen">Optimizar</button>
+  </nav>
+<div id="cpProjectLabel" aria-live="polite"></div>
+<div class="cp-source" id="cpSource"></div>
+<div id="cpJointFocus"><button data-focus="bar">Barras y perfiles</button><button data-focus="sheet">Chapas y paneles</button></div>
+<div id="cpBarTools"><button id="cpGraphList" type="button">Lista perfiles</button><button id="cpCutColors" type="button">Colores por medida</button></div>
+<div id="cpExportBar"><button id="cpCycle">Optimización 1</button><button id="cpPDF">PDF</button><button id="cpPNG">PNG</button><button id="cpInk">Color</button></div>
+<div id="cpExportModal" role="dialog" aria-modal="true"><div id="cpExportInner"></div></div>
+<div id="cpZoom" role="dialog" aria-modal="true"><button id="cpZoomClose">Cerrar imagen</button><img id="cpZoomImage" alt="Hoja A4 ampliada"></div>
+
+<section id="homeScreen" class="screen active">
     <div class="hero">Crea un proyecto nuevo o abre uno existente.</div>
     <div class="project-create">
       <div class="field">
         
-        <input id="newProjectInput" class="input" type="text" placeholder="Nuevo proyecto" inputmode="text" />
+        <input id="newProjectInput" class="input" type="text" placeholder="Crear nuevo proyecto" inputmode="text" />
       </div>
       <button id="createProjectBtn" class="confirm-btn" aria-label="Crear proyecto">✓</button>
     </div>
@@ -244,22 +417,22 @@
   </section>
 
   <section id="piecesScreen" class="screen">
-    <div class="header-title">Introducir piezas del proyecto</div>
+    <div class="header-title">Corte lineal de perfiles</div>
     <div id="piecesContent"></div>
-    <div class="primary-row-btns">
-      <button class="primary-btn" id="addLinearBtn">Nueva barra</button>
-    </div>
+
   </section>
 
   <section id="stockScreen" class="screen">
     <div class="toolbar">
-      <div class="header-title" style="margin:0">Introducir stock</div>
-      <button class="pill" id="applyDefaultStockBtn">Aplicar stock por defecto</button>
+      <div class="header-title" style="margin:0">Almacén de perfiles</div>
+      <button class="pill" id="applyDefaultStockBtn" hidden>Aplicar stock por defecto</button>
     </div>
     <div id="stockContent"></div>
   </section>
 
-  <section id="resultsScreen" class="screen">
+  <div id="cpSheet"><h3 id="cpSheetTitle"></h3><iframe id="cpSheetFrame" title="Almacén, piezas y optimización de chapas y paneles"></iframe></div>
+<div id="cpNewMaterial" role="group" aria-label="Añadir pieza"><button type="button" data-new-kind="bar">Perfil</button><button type="button" data-new-kind="sheet">Chapa</button><button type="button" data-new-kind="panel">Panel</button></div>
+<section id="resultsScreen" class="screen">
     <div class="results-export-bar">
       <div class="results-tabs">
         <button class="results-tab active" data-result-tab="diagram">Gráfico</button>
@@ -282,7 +455,8 @@
     <div class="footer-space"></div>
   </section>
 
-  <section id="settingsScreen" class="screen">
+  <div id="cpCombined"><div class="summary" id="cpSummary"></div><div id="cpBarResults"></div><div id="cpSheetResults"></div></div>
+<section id="settingsScreen" class="screen">
     <div class="header-title">Ajustes</div>
     <div class="settings-grid">
       <div class="setting-card">
@@ -301,12 +475,12 @@
       <div class="setting-card">
         <h4>Margen al inicio</h4>
         <input id="startMarginInput" class="setting-input" type="number" min="0" step="0.1" inputmode="decimal" />
-        <div class="setting-line">Longitud reservada en cada barra. Por defecto: 50 mm.</div>
+        <div class="setting-line">Longitud reservada en cada barra. Por defecto: 20 mm.</div>
       </div>
       <div class="setting-card">
         <h4>Margen al final</h4>
         <input id="endMarginInput" class="setting-input" type="number" min="0" step="0.1" inputmode="decimal" />
-        <div class="setting-line">Longitud reservada en cada barra. Por defecto: 50 mm.</div>
+        <div class="setting-line">Longitud reservada en cada barra. Por defecto: 20 mm.</div>
       </div>
       <div class="setting-card">
         <h4>Stock por defecto</h4>
@@ -327,15 +501,12 @@
 
     </div>
     <div class="setting-save">
+      <button id="cpResetSettings" type="button" class="soft-btn" style="background:#b66b16!important;color:white!important;margin-bottom:8px">Restablecer valores predeterminados</button><div id="cpResetMessage" role="status" style="font-size:13px;margin:6px 0"></div>
       <button id="saveSettingsBtn" class="soft-btn">Guardar ajustes</button>
     </div>
   </section>
 
-  <div id="bottomTabs" class="tabs" style="display:none">
-    <button class="tab active" data-screen="piecesScreen">Piezas</button>
-    <button class="tab" data-screen="stockScreen">Stock</button>
-    <button class="tab" data-screen="resultsScreen">Resultados</button>
-  </div>
+
 </div>
 
 
@@ -357,9 +528,9 @@
 (function(){
   'use strict';
 
-  const STORAGE_KEY = 'cutmaster_projects_v10';
-  const DEFAULT_STOCK_KEY = 'cutmaster_default_stock_v10';
-  const SETTINGS_KEY = 'cutmaster_settings_v10';
+  const STORAGE_KEY = 'corte_pro_projects_v1';
+  const DEFAULT_STOCK_KEY = 'corte_pro_default_stock_v1';
+  const SETTINGS_KEY = 'corte_pro_settings_v1';
 
   const $ = (id) => document.getElementById(id);
   const state = {
@@ -376,37 +547,37 @@
 
   function uid(){ return 'p_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
   function loadProjects(){
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ return []; }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cutmaster_projects_v10') || '[]'); } catch(e){ return []; }
   }
   function saveProjects(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state.projects)); }
   function loadDefaultStock(){
     try {
-      const data = JSON.parse(localStorage.getItem(DEFAULT_STOCK_KEY) || 'null');
-      return data || [{ material:'General', stock:[{ length:6000, qty:999 }] }];
+      const data = JSON.parse(localStorage.getItem(DEFAULT_STOCK_KEY) || localStorage.getItem('cutmaster_default_stock_v10') || 'null');
+      return data || [{ material:'General', stock:[{ length:6500, qty:999 }] }];
     } catch(e){
-      return [{ material:'General', stock:[{ length:6000, qty:999 }] }];
+      return [{ material:'General', stock:[{ length:6500, qty:999 }] }];
     }
   }
   function saveDefaultStock(){ localStorage.setItem(DEFAULT_STOCK_KEY, JSON.stringify(state.defaultStock)); }
   function loadSettings(){
     try {
-      const data = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null') || {};
+      const data = JSON.parse(localStorage.getItem(SETTINGS_KEY) || localStorage.getItem('cutmaster_settings_v10') || 'null') || {};
       return {
         unit: data.unit === 'cm' ? 'cm' : 'mm',
         kerfMm: Number(data.kerfMm) >= 0 ? Number(data.kerfMm) : 4,
-        startMarginMm: Number.isFinite(Number(data.startMarginMm)) && Number(data.startMarginMm) >= 0 ? Number(data.startMarginMm) : 50,
-        endMarginMm: Number.isFinite(Number(data.endMarginMm)) && Number(data.endMarginMm) >= 0 ? Number(data.endMarginMm) : 50,
+        startMarginMm: Number.isFinite(Number(data.startMarginMm)) && Number(data.startMarginMm) >= 0 ? Number(data.startMarginMm) : 20,
+        endMarginMm: Number.isFinite(Number(data.endMarginMm)) && Number(data.endMarginMm) >= 0 ? Number(data.endMarginMm) : 20,
         colorCuts: !!data.colorCuts
       };
     } catch(e){
-      return { unit:'mm', kerfMm:4, startMarginMm:50, endMarginMm:50, colorCuts:false };
+      return { unit:'mm', kerfMm:4, startMarginMm:20, endMarginMm:20, colorCuts:false };
     }
   }
   function saveSettings(){ localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); }
   function currentUnit(){ return state.settings.unit || 'mm'; }
   function currentKerfMm(){ return Number(state.settings.kerfMm) >= 0 ? Number(state.settings.kerfMm) : 4; }
-  function currentStartMarginMm(){ return Number.isFinite(Number(state.settings.startMarginMm)) && Number(state.settings.startMarginMm) >= 0 ? Number(state.settings.startMarginMm) : 50; }
-  function currentEndMarginMm(){ return Number.isFinite(Number(state.settings.endMarginMm)) && Number(state.settings.endMarginMm) >= 0 ? Number(state.settings.endMarginMm) : 50; }
+  function currentStartMarginMm(){ return Number.isFinite(Number(state.settings.startMarginMm)) && Number(state.settings.startMarginMm) >= 0 ? Number(state.settings.startMarginMm) : 20; }
+  function currentEndMarginMm(){ return Number.isFinite(Number(state.settings.endMarginMm)) && Number(state.settings.endMarginMm) >= 0 ? Number(state.settings.endMarginMm) : 20; }
   function colorsByMeasureEnabled(){ return !!(state.settings && state.settings.colorCuts); }
   function toDisplayLength(mm){
     const n = Number(mm) || 0;
@@ -463,6 +634,7 @@
       : 'calc(54px + env(safe-area-inset-bottom, 0px) + 16px)';
     document.querySelectorAll('.tab').forEach(btn => btn.classList.toggle('active', btn.dataset.screen === id));
     updateTopbar();
+    if(window.CorteProSync) window.CorteProSync();
     if(id === 'homeScreen') renderProjects();
     if(id === 'piecesScreen') renderPieces();
     if(id === 'stockScreen') renderStock();
@@ -470,11 +642,17 @@
   }
   function updateTopbar(){
     const project = currentProject();
-    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? project.name : (state.currentScreen === 'settingsScreen' ? 'Ajustes' : 'Cut Máster v2.4.41');
-    $('leftTopBtn').textContent = state.currentScreen === 'homeScreen' ? 'ⓘ' : '⌂'; $('leftTopBtn').style.fontWeight = state.currentScreen === 'homeScreen' ? '700' : '900';
-    $('leftTopBtn').setAttribute('aria-label', state.currentScreen === 'homeScreen' ? 'Información' : 'Inicio');
+    $('topTitle').textContent = project && ['piecesScreen','stockScreen','resultsScreen'].includes(state.currentScreen) ? 'Corte Pro v1.2.2 · '+project.name : (state.currentScreen === 'settingsScreen' ? 'Corte Pro v1.2.2 · Ajustes' : 'Corte Pro v1.2.2');
+    $('leftTopBtn').textContent = state.currentScreen === 'homeScreen' ? 'ⓘ' : state.currentScreen === 'settingsScreen' ? '←' : '⌂'; $('leftTopBtn').style.fontWeight = state.currentScreen === 'homeScreen' ? '700' : '900';
+    $('leftTopBtn').setAttribute('aria-label', state.currentScreen === 'homeScreen' ? 'Información' : state.currentScreen === 'settingsScreen' ? 'Volver a la pantalla anterior' : 'Inicio');
   }
 
+  function closeSettings(){
+    const target=state.cpReturnScreen || 'homeScreen';
+    const y=state.cpReturnScroll || 0;
+    showScreen(target==='settingsScreen'?'homeScreen':target);
+    setTimeout(()=>window.scrollTo(0,y),80);
+  }
   function renderSettings(){
     if($('unitSelect')) $('unitSelect').value = currentUnit();
     if($('kerfInput')) $('kerfInput').value = formatLength(currentKerfMm());
@@ -484,7 +662,7 @@
 
   function createProject(name){
     const safeName = (name || '').trim();
-    if(!safeName){ alert('Escribe un nombre para el proyecto.'); return; }
+    if(!safeName){ setExportStatus('Escribe un nombre para el proyecto.'); return; }
     const project = {
       id: uid(),
       name: safeName,
@@ -496,6 +674,7 @@
     state.currentProjectId = project.id;
     saveProjects();
     $('newProjectInput').value = '';
+    if(window.CorteProMode && ['chapa','conjunto'].includes(window.CorteProMode())){showScreen('piecesScreen');return;}
 
     openTextModal({
       title: 'Nueva barra',
@@ -516,8 +695,8 @@
           id: uid(),
           name: safeMaterialName,
           profileFace: 40,
-          pieces: [{ id: uid(), length: 1000, qty: 1, cutType:'recto' }],
-          stock: [{ id: uid(), label:'Barra 1', length: 6600, qty: 999 }],
+          pieces: [],
+          stock: [{ id: uid(), label:safeMaterialName, length: 6500, qty: 999 }],
           collapsed: false
         });
         saveProjects();
@@ -623,42 +802,110 @@
     });
   }
 
+  // Compact linear-cut entry. The original project/material/piece model and
+  // calculateMaterial engine are unchanged.
+  function cpActiveMaterial(project){
+    let m=project.materials.find(x=>x.id===project.cpSelectedMaterialId)||project.materials[0]||null;
+    if(m)project.cpSelectedMaterialId=m.id;
+    return m;
+  }
+  function cpCutLabel(v){
+    return {recto:'Recto','45-45':'45° / 45°','45-recto':'45° / Recto','recto-45':'Recto / 45°'}[normalizeCutType(v)]||'Recto';
+  }
   function renderPieces(){
-    const project = currentProject();
-    if(!project) return showScreen('homeScreen');
+    const project=currentProject();if(!project)return showScreen('homeScreen');
     ensureProjectProgress(project);
-    const root = $('piecesContent');
-    if(!project.materials.length) project.materials.push({id:uid(), name:'Barra 1', profileFace:40, pieces:[{ id:uid(), length:1000, qty:1, cutType:'recto' }], stock:[{ id:uid(), label:'Barra 1', length:6600, qty:999 }], collapsed:false});
-    project.materials.forEach(material => { if(typeof material.collapsed !== 'boolean') material.collapsed = false; if(!material.profileFace) material.profileFace = 40; (material.pieces || []).forEach(piece => { if(!piece.cutType) piece.cutType = 'recto'; }); });
-    root.innerHTML = '';
-    project.materials.forEach(material => { if(typeof material.collapsed !== 'boolean') material.collapsed = false; if(!material.profileFace) material.profileFace = 40; (material.pieces || []).forEach(piece => { if(!piece.cutType) piece.cutType = 'recto'; }); });
-    project.materials.forEach(material => {
-      const wrap = document.createElement('div');
-      wrap.className = 'material-block';
-      wrap.innerHTML = `
-        <div class="material-head">
-          <button class="icon-btn ghost collapse-toggle" type="button" title="Mostrar u ocultar" data-toggle-material="${material.id}">${material.collapsed ? '⌄' : '⌃'}</button>
-          <div class="material-name">${escapeHtml(material.name)}</div>
-          <button class="icon-btn ghost" data-rename-material="${material.id}">✎</button>
-          <button class="icon-btn ghost" data-delete-material="${material.id}">🗑</button>
+    const root=$('piecesContent'),selected=cpActiveMaterial(project);
+    const cut=state.cpCutType||'recto';
+    root.innerHTML=`<div class="cp-linear-list"></div><div class="cp-linear-form card" hidden>
+      <div class="cp-linear-profile"><label for="cpBarMaterialName">Perfil / barra</label>
+        <input id="cpBarMaterialName" class="setting-input" list="cpBarProfiles" value="${selected?escapeHtml(selected.name):''}" placeholder="Ej.: Hoja 600" autocapitalize="words">
+        <datalist id="cpBarProfiles">${project.materials.map(m=>`<option value="${escapeHtml(m.name)}"></option>`).join('')}</datalist>
         </div>
-        <div class="material-body ${material.collapsed ? 'is-collapsed' : ''}">
-          <div class="material-grid-head">
-            <div>Longitud (${currentUnit()})</div>
-            <div>Cantidad</div>
-            <div>Corte</div>
-            <div></div>
-          </div>
-          <div class="entry-list" id="pieces-${material.id}"></div>
-        </div>`;
-      root.appendChild(wrap);
-      const list = wrap.querySelector(`#pieces-${CSS.escape(material.id)}`);
-      if(!material.pieces.length){
-        list.innerHTML = '<div class="empty">Sin piezas todavía.</div>';
-      } else {
-        material.pieces.forEach(piece => list.appendChild(buildEntryRow(material.id, piece, 'piece')));
+      <div class="cp-cut-types" role="group" aria-label="Ángulos de corte">${['recto','45-45','45-recto','recto-45'].map(v=>`<button type="button" class="cp-cut-type" data-cp-cut-type="${v}" aria-pressed="${cut===v}">${cpCutLabel(v)}</button>`).join('')}</div>
+      <div class="cp-linear-entry"><label>Longitud (${currentUnit()})<input id="cpBarLength" class="num-input" type="number" min="1" inputmode="decimal" placeholder="Medida"></label><label>Uds.<input id="cpBarQty" class="num-input" type="number" min="1" step="1" value="1" inputmode="numeric"></label><button id="cpBarSave" type="button">Guardar</button></div>
+      <div id="cpBarMessage" role="status"></div><button id="cpBarClose" type="button" class="cp-cancel-edit">Cerrar</button>
+    </div><button id="cpBarNewMaterial" type="button" class="cp-new-profile cp-new-profile-bottom">+ Nuevo material</button>`;
+    const list=root.querySelector('.cp-linear-list');
+    project.materials.forEach(material=>{
+      if(typeof material.collapsed!=='boolean')material.collapsed=false;
+      const block=document.createElement('div');block.className='cp-linear-group';
+      block.innerHTML=`<div class="cp-linear-group-head"><button type="button" data-toggle-material="${escapeHtml(material.id)}" aria-label="Mostrar u ocultar">${material.collapsed?'⌄':'⌃'}</button><input class="cp-linear-group-name" aria-label="Nombre del perfil" value="${escapeHtml(material.name)}" maxlength="80"><button type="button" data-delete-material="${escapeHtml(material.id)}" aria-label="Borrar perfil">×</button></div><div class="cp-group-name-error" role="status"></div>`;
+      const nameInput=block.querySelector('.cp-linear-group-name');
+      nameInput.addEventListener('change',()=>{
+        const old=material.name,next=nameInput.value.trim(),error=block.querySelector('.cp-group-name-error');
+        if(!next||project.materials.some(x=>x.id!==material.id&&x.name.toLocaleLowerCase('es')===next.toLocaleLowerCase('es'))){
+          error.textContent=next?'Ese perfil ya existe.':'Escribe un nombre.';nameInput.value=old;return;
+        }
+        error.textContent='';if(next===old)return;
+        material.name=next;
+        for(const entry of material.stock||[])if(entry.label===old)entry.label=next;
+        if(project.cpSelectedMaterialId===material.id){const field=$('cpBarMaterialName');if(field)field.value=next}
+        saveProjects();
+      });
+      nameInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nameInput.blur()}else if(e.key==='Escape'){nameInput.value=material.name;nameInput.blur()}});
+      if(!material.collapsed){
+        const items=document.createElement('div');items.className='cp-linear-items';
+        for(const piece of material.pieces||[]){
+          const item=document.createElement('div');item.className='cp-linear-item';item.dataset.cut=normalizeCutType(piece.cutType);
+          item.innerHTML=`<button type="button" class="cp-linear-label" data-cp-edit-piece="${escapeHtml(material.id)}:${escapeHtml(piece.id)}" aria-label="Editar corte"><strong>${escapeHtml(formatLength(piece.length))} ${currentUnit()} · <em>${escapeHtml(piece.qty)} ud.</em></strong><small>${cpCutLabel(piece.cutType)}</small></button>
+            <button type="button" class="cp-minus" data-cp-minus="${escapeHtml(material.id)}:${escapeHtml(piece.id)}" aria-label="Quitar una unidad">−</button>
+            <button type="button" class="cp-plus" data-cp-plus="${escapeHtml(material.id)}:${escapeHtml(piece.id)}" aria-label="Añadir una unidad">+</button>
+            <button type="button" class="cp-delete" data-remove-piece="${escapeHtml(material.id)}:${escapeHtml(piece.id)}" aria-label="Eliminar corte">×</button>`;
+          items.append(item);
+        }
+        if(!items.children.length)items.innerHTML='<div class="cp-no-cuts">Este perfil todavía no tiene cortes.</div>';
+        block.append(items);
+        const add=document.createElement('button');add.type='button';add.className='cp-add-group-cut';add.dataset.cpAddGroupCut=material.id;add.textContent='+ Añadir corte';block.append(add);
       }
+      list.append(block);
     });
+    const form=root.querySelector('.cp-linear-form');
+    if(state.cpEntryMaterialId&&state.cpEntryMaterialId!=='__new__'){
+      const target=[...list.children].find(x=>x.querySelector('[data-cp-add-group-cut]')?.dataset.cpAddGroupCut===state.cpEntryMaterialId);
+      if(target){target.append(form);form.hidden=false;form.classList.add('cp-existing-group')}
+      else state.cpEntryMaterialId='';
+    }else if(state.cpEntryMaterialId==='__new__'){form.hidden=false;$('cpBarMaterialName').value=''}
+  }
+  function cpSaveLinearCut(){
+    const project=currentProject();
+    const note=$('cpBarMessage');
+    const fixed=state.cpEntryMaterialId&&state.cpEntryMaterialId!=='__new__'?project.materials.find(x=>x.id===state.cpEntryMaterialId):null;
+    if(state.cpEntryMaterialId&&state.cpEntryMaterialId!=='__new__'&&!fixed){note.textContent='Ese perfil ya no existe.';return}
+    const name=fixed?fixed.name:String($('cpBarMaterialName').value||'').trim();
+    if(!name){note.textContent='Escribe el nombre del perfil.';return}
+    const length=fromDisplayLength($('cpBarLength').value),qty=Number($('cpBarQty').value),type=normalizeCutType(state.cpCutType||'recto');
+    if(!Number.isFinite(length)||length<=0||!Number.isInteger(qty)||qty<1||qty>10000){note.textContent='Revisa la medida y la cantidad.';return}
+    let material=fixed||project.materials.find(x=>x.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'));
+    if(!material){material={id:uid(),name,profileFace:40,pieces:[],stock:[{id:uid(),label:name,length:6500,qty:999}],collapsed:false};project.materials.push(material)}
+    project.cpSelectedMaterialId=material.id;
+    if(state.cpEditPieceId){
+      const source=project.materials.find(x=>x.pieces.some(p=>p.id===state.cpEditPieceId));
+      const found=source?.pieces.find(x=>x.id===state.cpEditPieceId);
+      if(found){found.length=length;found.qty=qty;found.cutType=type;if(source!==material){source.pieces=source.pieces.filter(x=>x.id!==found.id);material.pieces.push(found)}}
+      state.cpEditPieceId='';
+    }else{
+      const same=material.pieces.find(x=>Number(x.length)===length&&normalizeCutType(x.cutType)===type);
+      if(same)same.qty+=qty;
+      else material.pieces.push({id:uid(),length,qty,cutType:type});
+    }
+    state.cpEntryMaterialId='';saveProjects();renderPieces();
+  }
+  function cpEditLinearCut(token){
+    const [materialId,pieceId]=token.split(':'),project=currentProject();
+    const material=project?.materials.find(x=>x.id===materialId),piece=material?.pieces.find(x=>x.id===pieceId);
+    if(!piece)return;
+    project.cpSelectedMaterialId=materialId;state.cpEntryMaterialId=materialId;state.cpEditPieceId=pieceId;state.cpCutType=normalizeCutType(piece.cutType);
+    renderPieces();$('cpBarLength').value=formatLength(piece.length);$('cpBarQty').value=piece.qty;
+    $('cpBarSave').textContent='Guardar cambio';$('cpBarLength').focus();
+  }
+  function cpChangeLinearQty(token,delta){
+    const [materialId,pieceId]=token.split(':'),project=currentProject();
+    const material=project?.materials.find(x=>x.id===materialId),piece=material?.pieces.find(x=>x.id===pieceId);
+    if(!piece)return;
+    if(piece.qty+delta<1){material.pieces=material.pieces.filter(x=>x.id!==pieceId);if(state.cpEditPieceId===pieceId)state.cpEditPieceId=''}
+    else piece.qty=Math.min(10000,piece.qty+delta);
+    saveProjects();renderPieces();
   }
 
   function renderStock(){
@@ -679,27 +926,33 @@
           <button class="icon-btn ghost" data-delete-material="${material.id}">🗑</button>
         </div>
         <div class="material-body ${material.collapsed ? 'is-collapsed' : ''}">
-          <div class="material-grid-head">
-            <div>Nombre</div>
-            <div>Longitud (${currentUnit()})</div>
-            <div>Cantidad</div>
-            <div></div>
-          </div>
+
           <div class="entry-list" id="stock-${material.id}"></div>
           <div class="primary-row-btns" style="margin-top:18px">
-            <button class="primary-btn" data-add-stock="${material.id}">Añadir barra</button>
+            <button class="primary-btn" data-cp-stock-add="${material.id}">+ Añadir barra</button>
           </div>
         </div>`;
       root.appendChild(wrap);
       const list = wrap.querySelector(`#stock-${CSS.escape(material.id)}`);
+      wrap.querySelector('[data-cp-stock-add]').onclick=()=>editStockCard(material,null,list);
       if(!material.stock.length){
         list.innerHTML = '<div class="empty">Sin stock todavía.</div>';
       } else {
-        material.stock.forEach(stock => list.appendChild(buildEntryRow(material.id, stock, 'stock')));
+        material.stock.forEach(stock => {
+          const row=document.createElement('div');row.className='cp-linear-item cp-stock-item';
+          const label=document.createElement('button');label.className='cp-linear-label';label.textContent=formatLength(stock.length)+' '+currentUnit()+' · '+stock.qty+' ud.';label.onclick=()=>editStockCard(material,stock,list);
+          row.append(label);for(const [txt,cls,delta] of [['−','cp-minus',-1],['+','cp-plus',1],['×','cp-delete',0]]){const b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=()=>{if(!delta)removeEntry(material.id,stock.id,'stock');else{stock.qty=Math.max(1,Number(stock.qty)+delta);saveProjects();renderStock()}};row.append(b)}list.append(row);
+        });
       }
     });
   }
 
+  function editStockCard(material,entry,list){
+    document.querySelectorAll('.cp-stock-edit').forEach(x=>x.remove());
+    const form=document.createElement('form');form.className='card cp-stock-edit';form.innerHTML='<label>Nombre<input class="input" name="label"></label><label>Longitud ('+currentUnit()+')<input class="num-input" name="length" type="number" min="0.1" step="any" required></label><label>Cantidad<input class="num-input" name="qty" type="number" min="1" step="1" required></label><button class="cp-plus" type="submit">Guardar</button><button class="cp-cancel-edit" type="button">Cerrar</button>';
+    form.elements.label.value=entry?.label||material.name;form.elements.length.value=formatLength(entry?.length||6500);form.elements.qty.value=entry?.qty||1;
+    form.querySelector('[type=button]').onclick=()=>form.remove();form.onsubmit=e=>{e.preventDefault();const length=fromDisplayLength(form.elements.length.value),qty=Number(form.elements.qty.value);if(length<=0||!Number.isInteger(qty)||qty<1)return;const data={label:form.elements.label.value,length,qty};if(entry)Object.assign(entry,data);else material.stock.push({id:uid(),...data});saveProjects();renderStock()};list.append(form);
+  }
   function toggleMaterial(materialId){
     const project = currentProject();
     if(!project) return;
@@ -1396,18 +1649,19 @@
       priceRow.innerHTML=`<label style="font-weight:700">Precio perfil €/m <input data-material-price="${escapeHtml(mat.id)}" type="number" min="0" step="0.01" inputmode="decimal" value="${price || ''}" style="width:90px;min-height:34px;padding:4px" placeholder="0,00"></label>`;
       diagramPanel.appendChild(priceRow);
 
-      const listCard = document.createElement('div');
-      listCard.className = 'card';
-      let rows = '';
-      if(mat.cutSummary && mat.cutSummary.length){
-        rows += `<div class="material-list-row"><div><strong>${escapeHtml(cutPerfilTitulo(mat.name,sourceMaterial && sourceMaterial.referencia))}</strong><div class="piece-meta">Tipos de corte: ${mat.cutSummary.map(item => `<span class="cut-badge">${cutTypeLabel(item.cutType)} · ${item.qty} ud.</span>`).join(' ')}</div></div></div>`;
+      const listCard=document.createElement('div');
+      listCard.className='cp-cut-summary-card';
+      const cutGroups=new Map();
+      for(const piece of sourceMaterial?.pieces||[]){
+        const qty=Math.max(0,Number(piece.qty)||0);
+        if(!qty)continue;
+        const length=Number(piece.length),type=normalizeCutType(piece.cutType),key=length+'|'+type;
+        if(!cutGroups.has(key))cutGroups.set(key,{length,type,qty:0});
+        cutGroups.get(key).qty+=qty;
       }
-      if(!mat.stockUsage.length){
-        rows += '<div class="material-list-row"><div>No se ha podido optimizar con el stock actual.</div></div>';
-      } else {
-        rows += mat.stockUsage.map(item => `<div class="material-list-row"><div><strong>${escapeHtml(cutPerfilTitulo(mat.name,sourceMaterial && sourceMaterial.referencia))}</strong> · barra ${item.length} mm</div><div>${item.qty} ud.</div></div>`).join('');
-      }
-      listCard.innerHTML = rows;
+      const stockText=mat.stockUsage.map(item=>`${escapeHtml(item.qty)}×${escapeHtml(formatLength(item.length))}`).join(' · ');
+      const cuts=[...cutGroups.values()].map(item=>`<span class="cp-cut-measure">${escapeHtml(item.qty)}×${escapeHtml(formatLength(item.length))}${item.type==='recto'?'':` <small>${escapeHtml(cutTypeLabel(item.type))}</small>`}</span>`).join('');
+      listCard.innerHTML=`<div class="cp-cut-list-head"><strong>${escapeHtml(cutPerfilTitulo(mat.name,sourceMaterial?.referencia))}</strong><small>${stockText?'Barras: '+stockText+' '+escapeHtml(currentUnit()):'Sin barras disponibles'}</small></div><div class="cp-cut-measures">${cuts||'<span>Sin piezas</span>'}</div>`;
       listPanel.appendChild(listCard);
     });
 
@@ -1876,7 +2130,7 @@
     if(type === 'piece') {
       target.push({ id:uid(), length:1000, qty:1, cutType:'recto' });
     } else {
-      target.push({ id:uid(), label:`Barra ${target.length + 1}`, length:6000, qty:1 });
+      target.push({ id:uid(), label:material.name, length:6500, qty:1 });
     }
     saveProjects();
     type === 'piece' ? renderPieces() : renderStock();
@@ -1933,7 +2187,8 @@
       onSubmit(value){
         const safe = (value || '').trim();
         if(!safe) return true;
-        material.name = safe;
+        const oldName=material.name;material.name = safe;
+        (material.stock||[]).forEach(s=>{if(s.label===oldName||s.label==='Barra 1')s.label=safe});
         saveProjects();
         refreshProjectScreens();
       }
@@ -1942,11 +2197,6 @@
 
   function deleteMaterial(materialId){
     const project = currentProject(); if(!project) return;
-    if(project.materials.length === 1){
-      openConfirmModal({ title:'No se puede borrar', text:'Debe quedar al menos un material dentro del proyecto.', okText:'Entendido', cancelText:'', onConfirm(){}, danger:false });
-      $('modalCancelBtn').style.display = 'none';
-      return;
-    }
     const material = project.materials.find(m => m.id === materialId); if(!material) return;
     openConfirmModal({
       title: 'Borrar material',
@@ -1974,12 +2224,12 @@
   function saveCurrentAsDefaultStock(){
     const project = currentProject();
     if(!project){
-      const length = prompt('Longitud de barra por defecto en mm:', '6000');
+      const length = prompt('Longitud de barra por defecto en mm:', '6500');
       const qty = prompt('Cantidad por defecto:', '999');
       if(length === null || qty === null) return;
-      state.defaultStock = [{ material:'General', stock:[{ length:Math.max(1,parseInt(length,10)||6000), qty:Math.max(1,parseInt(qty,10)||1) }] }];
+      state.defaultStock = [{ material:'General', stock:[{ length:Math.max(1,parseInt(length,10)||6500), qty:Math.max(1,parseInt(qty,10)||1) }] }];
       saveDefaultStock();
-      alert('Stock por defecto guardado.');
+      window.CorteProNotice?.('Stock por defecto guardado.');
       return;
     }
     state.defaultStock = project.materials.map(m => ({
@@ -1987,7 +2237,7 @@
       stock: (m.stock || []).map(s => ({ length:Number(s.length)||6000, qty:Number(s.qty)||1 }))
     }));
     saveDefaultStock();
-    alert('Se ha guardado el stock por defecto a partir de este proyecto.');
+    window.CorteProNotice?.('Se ha guardado el stock por defecto a partir de este proyecto.');
   }
 
   function sanitizeImportedProjects(list){
@@ -2099,15 +2349,15 @@
             renderAll();
             renderSettings();
             setExportStatus('JSON importado correctamente.');
-            alert('Proyectos importados correctamente.');
+            window.CorteProNotice?.('Proyectos importados correctamente.');
           }
         });
       }catch(err){
-        alert('No se pudo importar el archivo JSON.');
+        window.CorteProNotice?.('No se pudo importar el archivo JSON.');
       }
     };
     reader.onerror = function(){
-      alert('No se pudo leer el archivo seleccionado.');
+      window.CorteProNotice?.('No se pudo leer el archivo seleccionado.');
     };
     reader.readAsText(file, 'utf-8');
   }
@@ -2894,6 +3144,15 @@
     if(t.id === 'createProjectBtn'){ createProject($('newProjectInput').value); return; }
     if(t.id === 'loadProjectBtn'){ const first = state.projects[0]; if(first){ state.currentProjectId = first.id; showScreen('piecesScreen'); } return; }
     if(t.id === 'addLinearBtn'){ addMaterial(); return; }
+    if(t.id==='cpBarNewMaterial'){state.cpEditPieceId='';state.cpEntryMaterialId='__new__';renderPieces();$('cpBarMaterialName').focus();return}
+    if(t.id==='cpBarClose'){state.cpEditPieceId='';state.cpEntryMaterialId='';renderPieces();return}
+    if(t.dataset.cpAddGroupCut){state.cpEditPieceId='';state.cpEntryMaterialId=t.dataset.cpAddGroupCut;const m=currentProject().materials.find(x=>x.id===t.dataset.cpAddGroupCut);if(m){m.collapsed=false;currentProject().cpSelectedMaterialId=m.id}renderPieces();$('cpBarLength').focus();return}
+    if(t.id==='cpBarCancel'){state.cpEditPieceId='';renderPieces();return}
+    if(t.id==='cpBarSave'){cpSaveLinearCut();return}
+    if(t.dataset.cpCutType){state.cpCutType=normalizeCutType(t.dataset.cpCutType);document.querySelectorAll('.cp-cut-type').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));return}
+    if(t.dataset.cpEditPiece){cpEditLinearCut(t.dataset.cpEditPiece);return}
+    if(t.dataset.cpMinus){cpChangeLinearQty(t.dataset.cpMinus,-1);return}
+    if(t.dataset.cpPlus){cpChangeLinearQty(t.dataset.cpPlus,1);return}
     if(t.id === 'applyDefaultStockBtn'){ applyDefaultStockToProject(); return; }
     if(t.id === 'defaultStockBtn'){ saveCurrentAsDefaultStock(); return; }
     if(t.id === 'exportJsonBtn'){ exportProjects(); return; }
@@ -2907,10 +3166,10 @@
       return;
     }
     if(t.id === 'leftTopBtn'){
-      showScreen('homeScreen');
+      if(state.currentScreen==='settingsScreen') closeSettings(); else showScreen('homeScreen');
       return;
     }
-    if(t.id === 'rightTopBtn'){ showScreen('settingsScreen'); return; }
+    if(t.id === 'rightTopBtn'){ if(state.currentScreen==='settingsScreen'){ closeSettings(); } else { state.cpReturnScreen=state.currentScreen; state.cpReturnScroll=window.scrollY; renderSettings(); showScreen('settingsScreen'); window.scrollTo(0,0); } return; }
     if(t.id === 'toggleColorCutsBtn'){
       state.settings.colorCuts = !colorsByMeasureEnabled();
       saveSettings();
@@ -3010,7 +3269,8 @@
     renderPieces();
     renderStock();
     if(state.currentScreen === 'resultsScreen') renderResults();
-    alert('Ajustes guardados.');
+    closeSettings();
+    window.CorteProNotice?.('Ajustes guardados.');
   });
 
   $('newProjectInput').addEventListener('keydown', function(e){
@@ -3190,6 +3450,7 @@
     document.body.appendChild(btn);
   }
 
+  window.CorteProBars={state,currentProject,showScreen,renderResults,calculateProject,buildExportDiagramSvg,integrarFotosEnSvg,shareOrDownloadBlob,saveProjects,saveDefaultStock,saveSettings,exportCurrentResultsToPdf,exportCurrentResultsToPng};
   window.__cmLoadExternalProject = importExternalProjectFromHost;
   window.addEventListener('message', function(ev){
     const msg = ev && ev.data;
@@ -3233,5 +3494,423 @@ function volverIndexSeguro(){
 }
 </script>
 
+<script id="cpEmbeddedSheet" type="application/json">"<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><title>Corte Pro v1.2.2 · Chapas<\/title><style>\n*{box-sizing:border-box}body{margin:0;background:#dce7eb;color:#183346;font:15px system-ui}header{position:sticky;top:0;background:#203e50;color:white;padding:8px;z-index:5}h1{font-size:19px;margin:0;text-align:center}button{border:0;border-radius:7px;background:#176b99;color:white;padding:10px 8px;font-weight:bold;cursor:pointer}nav,.row{display:flex;gap:5px;align-items:center}nav button{flex:1}nav{margin-top:8px}main{max-width:800px;margin:auto;padding:10px}section{display:none}section.active{display:block}.card{background:#edf4f6;border:1px solid #a9c1cc;border-radius:9px;padding:10px;margin-bottom:8px}input,select{min-width:0;width:100%;font-size:16px;padding:8px 4px;border:1px solid #9ab0bd;border-radius:6px;background:#f8fbfc}label{flex:1;min-width:0;font-size:12px;font-weight:bold}.green{background:#16804b}.red{background:#bc3439}.orange{background:#b96b16}.purple{background:#7045a0}.muted{color:#526a76;font-size:13px}.item{display:flex;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid #c4d5dd}.item span{flex:1;cursor:pointer}.item button{padding:7px 10px}svg{width:100%;height:auto;display:block;background:white}#msg{padding:8px;background:#fff0c7;display:none}h2{font-size:17px;margin:5px 0 10px}#summary{font-weight:bold;line-height:1.3;font-size:13px}#graphs h2{font-size:14px;margin:0 0 6px}#graphs p{margin:6px 0 0;font-size:11px} @media print{header,#msg,.actions{display:none!important}body{background:white}main{padding:0}section{display:none!important}#setup{display:block!important}#setup> .card:first-child{display:none!important}.card{break-inside:avoid;border:0}}\n#graphs{container-type:inline-size}.paper{width:100%;aspect-ratio:210/297;background:white;color:#183346;margin:10px 0;position:relative;overflow:hidden;padding:0;box-shadow:0 1px 5px #7895a5}.paper svg{width:100%;height:100%}.actions button{flex:1;padding:9px 3px;font-size:12px}@page{size:A4 portrait;margin:0}@media print{#summary{display:none!important}main{max-width:none!important;margin:0!important}#graphs{width:210mm}.paper{width:210mm;height:297mm;margin:0;box-shadow:none;break-after:page;page-break-after:always;break-inside:avoid}.paper:last-child{break-after:auto;page-break-after:auto}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}#exportBox[hidden]{display:none}#exportBox label{display:flex;align-items:center;gap:8px;font-size:14px;padding:7px}#exportBox input{width:auto}#exportBox a{display:inline-block;background:#176b99;color:white;padding:10px;border-radius:6px;text-decoration:none;margin:4px} @media print{#exportBox{display:none!important}}#exportBox.exportOverlay{position:fixed;inset:0;z-index:10000;background:#0009;margin:0;padding:12px;display:flex;align-items:flex-end;justify-content:center;border:0;border-radius:0}#exportBox[hidden]{display:none!important}.exportSheet{width:min(100%,650px);max-height:95%;overflow:auto;background:#edf4f6;padding:14px;border-radius:16px;overscroll-behavior:contain}.exportSheet .row button{flex:1}.exportSheet .row h2+button{flex:0 0 auto}.pdfChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pageToggle{width:100%;background:#e2e8f0;color:#183346;border:2px solid #94a3b8}.pageToggle.selected{background:#d7f8e3;border-color:#159447;color:#183346}.pngOverlay .exportSheet{background:#171717;color:white;max-height:100%;width:100%;border-radius:8px}.pngOverlay .exportPage{margin:12px 0}.pngOverlay img{display:block;width:100%;height:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;touch-action:auto}.pngOverlay .pageToggle{margin-bottom:6px}#exportGo:disabled{opacity:.5}#exportLinks{margin-top:8px}\n/* Colores de almacén y piezas; no afectan a las hojas A4. */\n#sl,#pl{padding:5px;background:#d1e0e6}#sl .item,#pl .item{border:1px solid var(--edge);border-left:4px solid var(--edge);border-radius:8px;background:var(--tint);padding:6px;margin:0 0 5px;gap:5px}#sl .item:last-child,#pl .item:last-child{margin-bottom:0}.item-sheet{--tint:#d3eaff;--edge:#438dc5}.item-offcut{--tint:#c8eed7;--edge:#32966a}.item-rect{--tint:#ffe1b9;--edge:#d88b31}.item-trap{--tint:#e7d6fa;--edge:#9460c3}.item-panel{--tint:#fff0ac;--edge:#c4a12d}.item-disabled{--tint:#e0e4e7;--edge:#9aa7af}.item .item-label{min-width:0;overflow-wrap:anywhere;line-height:1.3}.item .item-qty{color:#14549b;font-weight:800}.item .item-material{font-size:.85em;color:#405665}.item button{flex:none}#stock>.card:first-child{background:#d6e9f5;border-color:#83b0ce}#parts>.card:first-child{background:#f8e6cb;border-color:#d6a86e}#stock input:not([type=checkbox]),#stock select,#parts input:not([type=checkbox]),#parts select{background:#fffaf0}#stock .item-disabled .item-qty{color:#59636c}\nnav button[data-view]{background:#526879;color:#fff}nav button[data-view=\"stock\"][aria-pressed=\"true\"]{background:#007bca}nav button[data-view=\"parts\"][aria-pressed=\"true\"]{background:#c65c00}nav button[data-view=\"setup\"][aria-pressed=\"true\"]{background:#008b43}nav button[aria-pressed=\"true\"]{box-shadow:inset 0 0 0 2px #ffffff90}.typechoices button[aria-pressed=\"false\"]{background:#687b86!important;opacity:1}.typechoices button[aria-pressed=\"true\"]{box-shadow:inset 0 0 0 2px #fff9;opacity:1;filter:saturate(1.4)}#stock input:not([type=checkbox]),#parts input:not([type=checkbox]){background:#fff3bf}#optCycle{flex:1.6}#optCycle:disabled{opacity:.7}\n/* Barra inferior fija, exclusiva de Optimizar. */\nheader{padding-top:calc(8px + env(safe-area-inset-top, 0px))}\n#setup.active{padding-bottom:calc(65px + env(safe-area-inset-bottom, 0px))}\n#setup .actions{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:800px;z-index:20;background:#203e50;padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));box-shadow:0 -2px 8px #18334640}\n#setup .actions button{min-height:40px}\n#setup .actions #optCycle{flex:1.8;white-space:nowrap}#setup .actions #inkMode{flex:1;white-space:nowrap}@media print{#setup.active{padding-bottom:0}#setup .actions{display:none!important}}\n\nbody{background:#e8e4d9}header{display:none!important}main{padding:1px 5px 25px!important;max-width:none!important}\n#setup .actions{display:none!important}#setup.active{padding-bottom:4px!important}\n#exportBox{position:fixed;inset:0;z-index:200}input[type=number]{background:#fff6c8!important}\nbody{background:#d6e5e8!important;color:#163547!important}main .card{background:#e8f2f1!important;border:1px solid #9abac1!important;border-radius:10px!important}\n#sl,#pl{background:#c9dfe3!important}#setup .card:first-child{display:none!important}\n#parts h2,#stock h2{display:none!important}\n.cp-material-field{display:block;margin:4px 0 7px!important;font-weight:800}.cp-material-field input{width:100%;max-width:250px;background:#fff3bd!important;border:1px solid #97aeb6;border-radius:6px;padding:7px}\n.item-material{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;background:#184e70;color:white;font-size:12px!important;font-weight:800}\n#pl .item-material,#sl .item-material{display:none!important}\n#pl .cp-sheet-group,#sl .cp-sheet-group{display:block;background:#dcebef;border:1px solid #9bb9c2;border-radius:9px;padding:7px;margin:6px 0}\n#pl .cp-sheet-group:nth-child(even),#sl .cp-sheet-group:nth-child(even){background:#dce9df;border-color:#a6cba8}\n#pl .cp-sheet-group.cp-sheet-green,#sl .cp-sheet-group.cp-sheet-green{background:#d5ead9;border-color:#66ae77}\n#pl .cp-sheet-group.cp-sheet-white,#sl .cp-sheet-group.cp-sheet-white{background:#f1eee0;border-color:#c5b88a}\n#pl .cp-sheet-group.cp-sheet-black,#sl .cp-sheet-group.cp-sheet-black{background:#d3d9dc;border-color:#778d98}\n.cp-sheet-group-title{display:block;width:100%;text-align:left;background:transparent!important;border:1px solid transparent!important;color:#183748;font-size:15px;margin:1px 0 7px;font-weight:800;padding:3px}\n.cp-sheet-group-title:focus{background:#fff3bd!important;border-color:#97aeb6!important}\n.cp-sheet-name-error{display:block;color:#a72929;font-size:12px;font-weight:800}.cp-sheet-name-error:empty{display:none}\n.cp-merge-prompt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px;margin:2px 0 7px;border:1px solid #bc811b;border-radius:8px;background:#ffe8b7;color:#233f4d;font-size:13px;font-weight:700}\n.cp-merge-prompt span{flex:1 1 190px}.cp-merge-prompt button{min-height:32px;padding:5px 10px;font-size:13px}\n#pl .cp-sheet-group .item:last-child,#sl .cp-sheet-group .item:last-child{margin-bottom:0}\n#parts.active{display:flex;flex-direction:column}\n#parts>#cpSheetEntryForm{order:2;margin:8px 0;background:#e6f0ef!important}\n#parts>#pl{order:1}\n#parts>.red{order:4;align-self:flex-start;margin-top:8px}\n#cpNewSheetMaterial{order:3;margin:7px 0 8px;background:#176b94;color:white;font-size:13px;padding:8px 10px}\n#parts>#cpNewSheetMaterial{display:block!important;width:100%}\n#stock.active{display:flex;flex-direction:column}\n#stock>#sl{order:1}#stock>#cpStockEntryForm{order:2;margin:8px 0;background:#e6f0ef!important}\n#stock>#cpNewStockMaterial{order:3;margin:7px 0 8px;background:#176b94;color:white;font-size:13px;padding:8px 10px}\n#stock>.row{order:4}\n#cpStockEntryForm[hidden]{display:none!important}\n#cpStockEntryForm.cp-existing-group .cp-material-field{display:none!important}\n#cpSheetEntryForm[hidden]{display:none!important}\n#cpSheetEntryForm.cp-existing-group .cp-material-field{display:none!important}\n.cp-add-sheet-cut{display:block;width:100%;margin-top:5px;background:#176b94;color:#fff;text-align:center;padding:8px;font-size:13px}\n.cp-close-entry{background:#657988;color:#fff;padding:6px 9px;margin:2px 0 7px}\n.typechoices button[data-value]{ }\nbody.cp-panel-view #parts .typechoices{display:none!important}\n#parts>#cpNewSheetMaterial,#stock>#cpNewStockMaterial{display:block!important;flex:none;min-height:40px;background:#0879b7!important;color:#fff!important}#pl[hidden],#sl[hidden]{display:none!important}#pl .cp-sheet-group,#sl .cp-sheet-group{background:#e5eef3!important;border-color:#a6becb!important}body{background:#dce7ed!important}\n#parts>#cpNewSheetMaterial{font-family:inherit;font-size:13px!important;font-weight:800!important;line-height:20px!important;height:40px!important;padding:8px 10px!important;border-radius:7px!important;margin:7px 0 8px!important}\n<\/style><header><div class=\"row\"><button class=\"red\" onclick=\"menu()\">← Menú<\/button><h1 style=\"flex:1\">Corte Pro v1.2.2 · Chapas<\/h1><\/div><nav><button data-view=\"stock\" onclick=\"show('stock')\">Almacén<\/button><button class=\"orange\" data-view=\"parts\" onclick=\"show('parts')\">Piezas<\/button><button class=\"green\" data-view=\"setup\" onclick=\"openOptimize()\">Optimizar<\/button><\/nav><\/header><div id=\"msg\" role=\"status\"><\/div><main>\n<section id=\"stock\"><div class=\"card\" id=\"cpStockEntryForm\" hidden><h2>Chapas, paneles y recortes<\/h2><div hidden><select id=\"kind\"><option>Chapa<\/option><option>Recorte<\/option><option>Panel<\/option><\/select><\/div><label class=\"cp-material-field\">Color / material<input id=\"sm\" list=\"cpMaterials\" value=\"General\" placeholder=\"Ej.: Blanco\"><\/label><button type=\"button\" class=\"cp-close-entry\" onclick=\"cpCloseStockEntry()\">Cerrar<\/button><datalist id=\"cpMaterials\"><\/datalist><div class=\"row typechoices\" data-for=\"kind\"><button type=\"button\" data-value=\"Chapa\" style=\"background:#17688d\" onclick=\"pickType('kind',this.dataset.value)\">Chapa<\/button><button type=\"button\" data-value=\"Recorte\" style=\"background:#16804a\" onclick=\"pickType('kind',this.dataset.value)\">Recorte<\/button><button type=\"button\" data-value=\"Panel\" style=\"background:#a47b10\" onclick=\"pickType('kind',this.dataset.value)\">Panel<\/button><\/div><div class=\"row\"><label>Ancho<input id=\"sw\" type=\"number\" value=\"3000\"><\/label><label>Alto<input id=\"sh\" type=\"number\" value=\"1250\"><\/label><label>Uds. (0 = ∞)<input id=\"sq\" type=\"number\" value=\"0\"><\/label><label>€/unidad<input id=\"sprice\" type=\"number\" min=\"0\" step=\"0.01\" value=\"0\"><\/label><button class=\"green\" onclick=\"addStock()\">Guardar<\/button><\/div><\/div><div class=\"card\" id=\"sl\"><\/div><button id=\"cpNewStockMaterial\" type=\"button\" onclick=\"cpNewStockMaterial()\">+ Nuevo material<\/button><\/section>\n<section id=\"parts\"><div class=\"card\" id=\"cpSheetEntryForm\" hidden><h2>Piezas a cortar<\/h2><div hidden><select id=\"shape\" onchange=\"shapeUI()\"><option>Rectangular<\/option><option>Trapezoidal<\/option><option>Panel de puerta<\/option><\/select><\/div><label class=\"cp-material-field\">Color / material<input id=\"pmText\" list=\"cpMaterials\" value=\"General\" placeholder=\"Ej.: Blanco\"><\/label><button type=\"button\" class=\"cp-close-entry\" onclick=\"cpCloseSheetEntry()\">Cerrar<\/button><select hidden id=\"pm\"><option>General<\/option><\/select><div class=\"row typechoices\" data-for=\"shape\"><button type=\"button\" data-value=\"Rectangular\" style=\"background:#b66b14\" onclick=\"pickType('shape',this.dataset.value)\">Rectangular<\/button><button type=\"button\" data-value=\"Trapezoidal\" style=\"background:#70429a\" onclick=\"pickType('shape',this.dataset.value)\">Trapecio<\/button><button type=\"button\" data-value=\"Panel de puerta\" style=\"background:#a47b10\" onclick=\"pickType('shape',this.dataset.value)\">Panel<\/button><\/div><div class=\"row\"><label id=\"cpWidthOneLabel\">Ancho<input id=\"pw\" type=\"number\"><\/label><label id=\"extra\" hidden>Ancho 2<input id=\"pw2\" type=\"number\"><\/label><label>Alto<input id=\"ph\" type=\"number\"><\/label><label>Uds.<input id=\"pq\" type=\"number\" value=\"1\"><\/label><button class=\"green\" onclick=\"addPart()\">Guardar<\/button><\/div><label><input id=\"pr\" type=\"checkbox\" checked style=\"width:auto\"> Permitir giro<\/label><div id=\"centering\" hidden><label><input id=\"cx\" type=\"checkbox\" checked style=\"width:auto\"> Centrar ancho<\/label> <label><input id=\"cy\" type=\"checkbox\" checked style=\"width:auto\"> Centrar alto<\/label><\/div><\/div><div class=\"card\" id=\"pl\"><\/div><button id=\"cpNewSheetMaterial\" type=\"button\" onclick=\"cpNewSheetMaterial()\">+ Nuevo material<\/button><\/section>\n<section id=\"setup\"><div class=\"card\"><h2>Configuración de corte<\/h2><div class=\"row\"><label>Disco (mm)<input id=\"kerf\" type=\"number\" min=\"0\" step=\"0.1\" value=\"4\" onchange=\"changed()\"><\/label><label>Prioridad<select id=\"priority\" onchange=\"changed()\"><option value=\"reuse\">Aprovechar recortes<\/option><option value=\"area\">Menor superficie consumida<\/option><\/select><\/label><\/div><\/div>\n<div id=\"results\"><div class=\"card row\"><div id=\"summary\" style=\"flex:1\">Sin optimización.<\/div><\/div><div class=\"row actions\"><button id=\"optCycle\" class=\"green\" onclick=\"run(activeOpt%3+1)\">Optimización 1<\/button><button onclick=\"openExport('pdf')\">PDF<\/button><button class=\"purple\" onclick=\"openExport('png')\">PNG<\/button><button id=\"inkMode\" onclick=\"toggleInk()\">Color<\/button><\/div><div id=\"exportBox\" class=\"card\" hidden><\/div><div id=\"graphs\"><\/div><\/div><\/section><\/main><script>\nconst $=id=>document.getElementById(id), key='corte_pro_chapa_v2';let cpActiveSheetGroup='',cpPieceKind='sheet';let stock=[],parts=[],editS=-1,editP=-1,best=null,seed=1;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}function menu(){try{if(parent!==window){if(typeof parent.volverMenu==='function')parent.volverMenu();else parent.postMessage({type:'volverMenu',action:'volverMenu',target:'index'},'*');return}}catch(e){}location.href='index.html'}function msg(s){$('msg').textContent=s;$('msg').style.display=s?'block':'none'}function show(id){document.querySelectorAll('nav button[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===id));try{localStorage.setItem(key+'view',id)}catch(e){}}function save(){try{localStorage.setItem(key,JSON.stringify({stock,parts,kerf:$('kerf').value,priority:$('priority').value}))}catch(e){msg('No se pudo guardar en el dispositivo')}}function changed(){alternatives={};activeOpt=0;generation++;busy=false;markOpt();best=null;$('graphs').innerHTML='';$('summary').textContent='Datos modificados. Optimiza de nuevo.';save();render()}function num(id){return Number($(id).value)}function valid(w,h,q){return Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0&&Number.isInteger(q)&&q>=0&&q<=10000}function cpMaterialName(value){let name=String(value||'Blanco').trim()||'Blanco';return [...stock,...parts].map(x=>x.m).find(x=>String(x||'').toLocaleLowerCase('es')===name.toLocaleLowerCase('es'))||name}function addStock(){let w=num('sw'),h=num('sh'),q=num('sq'),kind=$('kind').value;if(!valid(w,h,q)||(kind==='Recorte'&&!q))return msg('Medidas o cantidad incorrectas');let s={w,h,q,kind,price:Math.max(0,num('sprice')||0),enabled:editS<0?true:stock[editS].enabled!==false,m:cpMaterialName($('sm').value)};$('pmText').value=s.m;cpActiveStockGroup=s.m;if(editS<0)stock.push(s);else stock[editS]=s;editS=-1;cpCloseStockEntry();msg('');changed()}function addPart(){let w=num('pw'),h=num('ph'),q=num('pq'),w2=$('shape').value==='Trapezoidal'?num('pw2'):w;if(!valid(w,h,q)||!q||!Number.isFinite(w2)||w2<=0)return msg('Revisa las medidas y cantidad');let p={w,h,w2,q,panel:$('shape').value==='Panel de puerta',cx:$('cx').checked,cy:$('cy').checked,m:cpActiveSheetGroup&&cpActiveSheetGroup!=='__new__'?cpActiveSheetGroup:cpMaterialName($('pmText').value),rot:$('pr').checked};if(editP<0)parts.push(p);else parts[editP]=p;editP=-1;cpCloseSheetEntry();let required=p.panel?'Panel':'Chapa';if(!stock.some(s=>s.m===p.m&&s.kind===required)){let templates=stock.filter(s=>(s.m==='Blanco'||s.m==='General')&&s.kind===required);if(!templates.length)templates=required==='Panel'?[{w:800,h:2000,q:0,kind:'Panel'}]:[{w:3000,h:1250,q:0,kind:'Chapa'}];templates.forEach(s=>stock.push({...s,m:p.m,q:0,enabled:true}))}$('pw').value=$('ph').value=$('pw2').value='';$('pq').value=1;msg('');changed()}function dims(p){return p.w+(p.w2!==undefined&&p.w2!==p.w?'/'+p.w2:'')+' × '+p.h}function render(){stock.forEach(s=>s.m=String(s.m||'General'));parts.forEach(p=>p.m=String(p.m||'General'));syncTypes();let sel=$('pm'),prev=sel.value;sel.replaceChildren();$('cpMaterials').replaceChildren();for(const m of new Set([...stock.map(s=>s.m),...parts.map(p=>p.m)])){let o=document.createElement('option');o.value=m;$('cpMaterials').append(o)}for(let m of new Set([...stock.map(s=>s.m),...parts.map(p=>p.m)])){let o=document.createElement('option');o.value=o.textContent=m;sel.append(o)}if([...sel.options].some(o=>o.value===prev))sel.value=prev;for(let [list,id,isS] of [[stock,'sl',true],[parts,'pl',false]]){$(id).innerHTML='';list.forEach((p,i)=>{if(isS&&(p.kind==='Panel')!==(cpPieceKind==='panel'))return;if(!isS&&!!p.panel!==(cpPieceKind==='panel'))return;let d=document.createElement('div');d.className='item '+(isS?(p.kind==='Panel'?'item-panel':p.kind==='Recorte'?'item-offcut':'item-sheet'):(p.panel?'item-panel':p.w2!==undefined&&p.w2!==p.w?'item-trap':'item-rect'))+(isS&&p.enabled===false?' item-disabled':'');let t=document.createElement('span');t.className='item-label';let measure=document.createElement('strong');measure.textContent=(isS?p.kind+' · ':p.panel?'Panel · ':'')+dims(p);let qty=document.createElement('b');qty.className='item-qty';qty.textContent=(p.q||'∞')+' ud.'+(isS&&p.price?' · '+p.price+' €/ud.':'');let material=document.createElement('small');material.className='item-material';material.textContent=p.m;t.append(measure,' · ',qty,material);t.onclick=()=>{if(isS){editS=i;$('sw').value=p.w;$('sh').value=p.h;$('sq').value=p.q;$('sprice').value=p.price||0;$('kind').value=p.kind;syncTypes();$('sm').value=p.m}else{editP=i;$('pw').value=p.w;$('pw2').value=p.w2;$('ph').value=p.h;$('pq').value=p.q;$('pm').value=p.m;$('pmText').value=p.m;$('pr').checked=p.rot;$('shape').value=p.panel?'Panel de puerta':p.w===p.w2?'Rectangular':'Trapezoidal';$('cx').checked=p.cx!==false;$('cy').checked=p.cy!==false;shapeUI()}msg('Editando: pulsa Guardar')};if(isS){let c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=p.enabled!==false;c.onchange=()=>{p.enabled=c.checked;changed()};d.append(c)}d.append(t);for(let [txt,fn,cl] of [['−',()=>{if(p.q>1)p.q--;else if(p.q===1)list.splice(i,1)},'orange'],['+',()=>{if(p.q)p.q++},'green'],['×',()=>list.splice(i,1),'red']]){let b=document.createElement('button');b.textContent=txt;b.className=cl;b.onclick=()=>{fn();editS=editP=-1;changed()};d.append(b)}$(id).append(d)});if(!list.length)$(id).textContent='Sin elementos'}}\n// Guillotine packing: each free rectangle is an independent physical fragment.\nfunction split(r,w,h,k,dir){let dx=r.w-w,dy=r.h-h, a=Math.max(0,dx-k),b=Math.max(0,dy-k),out=[];if(dir===0){if(b>0)out.push({x:r.x,y:r.y+h+k,w:r.w,h:b});if(a>0)out.push({x:r.x+w+k,y:r.y,w:a,h:h})}else{if(a>0)out.push({x:r.x+w+k,y:r.y,w:a,h:r.h});if(b>0)out.push({x:r.x,y:r.y+h+k,w:w,h:b})}return out}\nfunction pairItems(items,k,trial){if(trial%4===3)return items;let out=[],pending=new Map();for(let p of items){if(p.w===p.w2||!p.rot){out.push(p);continue}let key=JSON.stringify([p.m,p.h,p.w,p.w2]),a=pending.get(key);if(!a){pending.set(key,p);continue}pending.delete(key);let gap=k*Math.hypot(1,(a.w2-a.w)/a.h),W=a.w+a.w2+gap;out.push({...a,b:W,w:W,w2:W,pair:[a,p],gap});}return out.concat([...pending.values()])}\nfunction solve(items,k,trial,prefer){let panels=items.filter(p=>p.panel).sort((a,b)=>b.w*b.h-a.w*a.h);items=pairItems(items.filter(p=>!p.panel),k,trial);let mode=trial%8,order=Math.floor(trial/8)%6,arr=items.map(p=>({...p,noise:rnd()}));let metric=p=>[p.b*p.h,p.b,p.h,Math.max(p.b,p.h),Math.min(p.b,p.h),p.b+p.h][order];arr.sort((a,b)=>metric(b)-metric(a)+(trial>=48?(b.noise-a.noise)*Math.max(metric(a),metric(b))*.65:0));let bins=[],used=stock.map(()=>0),missing=[];for(let p of arr){let choice=null;function consider(bin,r,ri,si,fresh){for(let rot of p.rot&&p.b!==p.h?[false,true]:[false]){let w=rot?p.h:p.b,h=rot?p.b:p.h;if(w>r.w+1e-7||h>r.h+1e-7)continue;for(let dir=0;dir<2;dir++){let free=split(r,w,h,k,dir),max=Math.max(0,...free.map(f=>f.w*f.h)),dw=r.w-w,dh=r.h-h;let v=[r.w*r.h-w*h,Math.min(dw,dh)*1000+Math.max(dw,dh),Math.max(dw,dh)*1000+Math.min(dw,dh),-max,dw*1000+dh,dh*1000+dw,free.length*1e6-max,-max+Math.min(dw,dh)*100][mode];let rank=[fresh?(prefer&&stock[si].kind==='Recorte'?1:2):0,fresh?(trial%3===0?-r.w*r.h:trial%3===1?r.w*r.h:Math.abs(r.w*r.h-w*h)):0,v];if(!choice||cmp(rank,choice.rank)<0)choice={bin,r,ri,si,fresh,w,h,rot,free,rank}}}}for(let bin of bins)if(bin.m===p.m)bin.free.forEach((r,i)=>consider(bin,r,i,bin.si,false));stock.forEach((s,i)=>{if(s.enabled!==false&&s.kind!=='Panel'&&s.m===p.m&&(!s.q||used[i]<s.q))consider(null,{x:0,y:0,w:s.w,h:s.h},0,i,true)});if(!choice){missing.push(p);continue}let c=choice,bin=c.bin;if(c.fresh){let s=stock[c.si];bin={...s,si:c.si,free:[c.r],placed:[]};bins.push(bin);used[c.si]++}bin.free.splice(c.ri,1,...c.free);bin.placed.push({...p,x:c.r.x,y:c.r.y,bw:c.w,bh:c.h,turned:c.rot})}for(let p of panels){let choices=stock.map((s,i)=>({...s,i})).filter(s=>s.enabled!==false&&s.kind==='Panel'&&s.m===p.m&&(!s.q||used[s.i]<s.q)&&s.w>=p.w&&s.h>=p.h).sort((a,b)=>a.w*a.h-b.w*b.h);if(!choices.length){missing.push(p);continue}let s=choices[0];used[s.i]++;let x=p.cx===false?0:(s.w-p.w)/2,y=p.cy===false?0:(s.h-p.h)/2;bins.push({...s,si:s.i,free:[],placed:[{...p,x,y,bw:p.w,bh:p.h}],panel:true});}for(let bin of bins){bin.placed=bin.placed.flatMap(p=>{if(!p.pair)return [p];let [a,b]=p.pair,W=p.b,H=p.h,g=p.gap;let polys=[[[0,0],[a.w,0],[a.w2,H],[0,H]],[[a.w+g,0],[W,0],[W,H],[a.w2+g,H]]];return [a,b].map((v,i)=>{let poly=polys[i].map(([x,y])=>p.turned?[p.x+H-y,p.y+x]:[p.x+x,p.y+y]);let xs=poly.map(t=>t[0]),ys=poly.map(t=>t[1]);return {...v,poly,x:Math.min(...xs),y:Math.min(...ys),bw:Math.max(...xs)-Math.min(...xs),bh:Math.max(...ys)-Math.min(...ys),turned:p.turned}})});}missing=missing.flatMap(p=>p.pair||[p]);let area=bins.reduce((s,b)=>s+b.w*b.h,0),whole=bins.filter(b=>b.kind==='Chapa').reduce((s,b)=>s+b.w*b.h,0),largest=bins.reduce((s,b)=>s+Math.max(0,...b.free.map(r=>r.w*r.h)),0);return {bins,missing,rank:[missing.length,...(prefer?[whole,area]:[area,whole]),bins.length,-largest]}}\nfunction cmp(a,b){for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>1e-7)return a[i]-b[i];return 0}let generation=0,busy=false,attempt=0,alternatives={},activeOpt=0;function openOptimize(){show('setup');if(!busy&&parts.length&&stock.length)run(1)}function markOpt(){let b=$('optCycle'),n=activeOpt||1;b.textContent='Optimización '+n;b.className=['','green','orange','purple'][n];b.disabled=busy;b.setAttribute('aria-label','Optimización '+n+(activeOpt?' · pulsar para siguiente método':''))}function run(mode){if(busy)return;let keepY=window.scrollY,keepX=window.scrollX;function redrawAtPosition(){draw();if(!$('setup').classList.contains('active'))return;window.scrollTo(keepX,keepY);requestAnimationFrame(()=>{if($('setup').classList.contains('active'))window.scrollTo(keepX,keepY)})}if(alternatives[mode]){best=alternatives[mode];activeOpt=mode;markOpt();redrawAtPosition();return}let k=num('kerf'),count=parts.reduce((s,p)=>s+p.q,0);if(!stock.length||!count||!Number.isFinite(k)||k<0)return msg('Añade material y piezas; revisa el disco.');if(count>1000)return msg('Máximo 1000 piezas por trabajo en esta versión.');let items=parts.flatMap((p,i)=>Array.from({length:p.q},()=>({...p,m:p.m||'General',b:Math.max(p.w,p.w2),i})));best=null;attempt=0;seed=mode===3?739:1;busy=true;activeOpt=mode;markOpt();let token=++generation;show('setup');let end=mode===1?96:336;function score(r){if(mode!==3)return r.rank;let sheets=r.bins.filter(b=>!b.panel),fragments=sheets.reduce((n,b)=>n+b.free.length,0);return [r.rank[0],...($('priority').value==='reuse'?[r.rank[1]]:[]),sheets.length,fragments,r.rank[4],r.rank[1],r.rank[2]]}function batch(){if(token!==generation)return;let start=performance.now();while(attempt<end&&performance.now()-start<45){let r=solve(items,k,attempt+++(mode===3?336:0),$('priority').value==='reuse');if(!best||cmp(score(r),score(best))<0)best=r} $('summary').textContent='Calculando optimización '+mode+'… '+attempt+' / '+end;if(attempt<end)setTimeout(batch,0);else{busy=false;alternatives[mode]=best;markOpt();redrawAtPosition();msg('')}}batch()}\nfunction esc(s){return String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&apos;'}[c]))}function svg(b){if(b.panel)return panelSVG(b);let f=Math.max(b.w,b.h)/40;let rect=(r,fill)=>`<rect x=\"${r.x}\" y=\"${r.y}\" width=\"${r.w}\" height=\"${r.h}\" fill=\"${fill}\" stroke=\"#34495e\" stroke-width=\"${f/15}\"/>`;let label=(x,y,w,h,t)=>{let vertical=h>w*1.35,cx=x+w/2,cy=y+h/2,L=vertical?h:w,S=vertical?w:h;return `<text x=\"${cx}\" y=\"${cy}\" ${vertical?`transform=\"rotate(-90 ${cx} ${cy})\"`:''} text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"${Math.min(f,S*.55,L/(Math.max(1,t.length)*.58))}\" fill=\"#142a38\">${esc(t)}<\/text>`};let s=rect({x:0,y:0,w:b.w,h:b.h},'#d55b53');for(let r of b.free)s+=rect(r,'#c4cbd0')+label(r.x,r.y,r.w,r.h,Math.round(r.w*10)/10+'×'+Math.round(r.h*10)/10);for(let p of b.placed){let color=`hsl(${(p.i*137+35)%360},75%,66%)`;if(p.poly){s+=`<polygon points=\"${p.poly.map(a=>a.join(',')).join(' ')}\" fill=\"${color}\" stroke=\"#222\" stroke-width=\"${f/20}\"/>`;s+=label(p.x,p.y,p.bw,p.bh,dims(p));continue;}s+=rect({x:p.x,y:p.y,w:p.bw,h:p.bh},p.w===p.w2?color:'#c4cbd0');if(p.w!==p.w2){let pts=[[0,0],[p.w,0],[p.w2,p.h],[0,p.h]].map(([x,y])=>p.turned?[p.x+p.h-y,p.y+x]:[p.x+x,p.y+y]);s+=`<polygon points=\"${pts.map(a=>a.join(',')).join(' ')}\" fill=\"${color}\" stroke=\"#222\" stroke-width=\"${f/10}\"/>`; }s+=label(p.x,p.y,p.bw,p.bh,dims(p))}return `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${b.w} ${b.h}\">${s}<\/svg>`}function draw(){if(!best)return;let total=best.bins.reduce((s,b)=>s+b.w*b.h,0),net=best.bins.reduce((s,b)=>s+b.placed.reduce((a,p)=>a+(p.w+p.w2)*p.h/2,0),0);$('summary').textContent=`Optimización ${activeOpt} · ${best.bins.filter(b=>!b.panel).length} chapas/recortes · ${best.bins.filter(b=>b.panel).length} paneles · ${best.bins.reduce((s,b)=>s+b.placed.length,0)} piezas · ${total?(net/total*100).toFixed(1):0}% aprovechamiento · ${best.missing.length} sin colocar`;if(best.missing.length)$('summary').textContent+=': '+best.missing.map(dims).join(', ');renderPages();}\nfunction download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}function backup(){download('cut_chapa_v2.json',JSON.stringify({stock,parts,kerf:$('kerf').value,priority:$('priority').value}),'application/json')}function restore(el){let f=el.files[0];if(!f)return;f.text().then(t=>{let d=JSON.parse(t);if(!Array.isArray(d.stock)||!Array.isArray(d.parts)||!d.stock.every(s=>valid(s.w,s.h,s.q))||!d.parts.every(p=>valid(p.w,p.h,p.q)&&p.w2>0))throw Error();stock=d.stock;parts=d.parts;$('kerf').value=d.kerf??4;$('priority').value=d.priority||'reuse';changed();msg('Copia restaurada')}).catch(()=>msg('Copia no válida'));el.value=''}function exportSVG(){if(!best||!best.bins.length)return msg('Optimiza primero');let y=0,w=Math.max(...best.bins.map(b=>b.w)),s='';for(let b of best.bins){s+=`<g transform=\"translate(0 ${y})\">${svg(b).replace('<svg ','<svg width=\"'+b.w+'\" height=\"'+b.h+'\" ')}<\/g>`;y+=b.h+80}download('corte_chapa.svg',`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${w} ${y}\">${s}<\/svg>`,'image/svg+xml')}\nfunction syncTypes(){document.querySelectorAll('.typechoices').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===$(g.dataset.for).value))))}function pickType(id,v){$(id).value=v;if(id==='kind'){$('sq').value=v==='Recorte'?1:0;if(v==='Panel'){$('sw').value=800;$('sh').value=2000}else if(v==='Chapa'){$('sw').value=3000;$('sh').value=1250}}else shapeUI();syncTypes()}function shapeUI(){syncTypes();let v=$('shape').value;$('extra').hidden=v!=='Trapezoidal';$('centering').hidden=v!=='Panel de puerta';$('pr').parentElement.hidden=v==='Panel de puerta'}\nfunction defaults(){try{if(localStorage.getItem(key+'defaults22'))return;for(let [kind,w,h] of [['Chapa',3000,1250],['Chapa',2000,1000],['Panel',800,2000],['Panel',900,2100]]){if(!stock.some(s=>s.kind===kind&&((s.w===w&&s.h===h)||(kind==='Chapa'&&s.w===h&&s.h===w))))stock.push({kind,w,h,q:0,m:'Blanco',enabled:true})}save();localStorage.setItem(key+'defaults22','1')}catch(e){}}\nfunction panelText(b){let p=b.placed[0];return `Izquierda: ${p.x} mm · Derecha: ${b.w-p.w-p.x} mm · Superior: ${p.y} mm · Inferior: ${b.h-p.h-p.y} mm`}\nfunction panelSVG(b){let p=b.placed[0],f=Math.max(b.w,b.h)/28,m=f*2;return `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"${-m} ${-m} ${b.w+2*m} ${b.h+2*m}\"><rect width=\"${b.w}\" height=\"${b.h}\" fill=\"#e46c64\" stroke=\"#333\"/><rect x=\"${p.x}\" y=\"${p.y}\" width=\"${p.w}\" height=\"${p.h}\" fill=\"#9bd5ae\" stroke=\"#333\"/><g font-size=\"${f}\" text-anchor=\"middle\" fill=\"#183346\"><text x=\"${b.w/2}\" y=\"${-f/2}\">Superior: ${p.y}<\/text><text x=\"${b.w/2}\" y=\"${b.h+f}\">Inferior: ${b.h-p.h-p.y}<\/text><text transform=\"translate(${-f/2} ${b.h/2}) rotate(-90)\">Izq.: ${p.x}<\/text><text transform=\"translate(${b.w+f} ${b.h/2}) rotate(90)\">Der.: ${b.w-p.w-p.x}<\/text><text x=\"${b.w/2}\" y=\"${b.h/2}\">${p.w} × ${p.h}<\/text><\/g><\/svg>`}\ntry{let d=JSON.parse(localStorage.getItem(key)||localStorage.getItem('corte_pro_chapa_v1')||localStorage.getItem('cut_chapa_v2'));if(d){stock=d.stock;parts=d.parts;$('kerf').value=d.kerf;$('priority').value=d.priority}else{let old=JSON.parse(localStorage.getItem('cutting_sheets_data')||'[]'),op=JSON.parse(localStorage.getItem('cutting_pieces_data')||'[]');for(let s of old){let x=stock.find(a=>a.w===s.width&&a.h===s.height);if(x)x.q++;else stock.push({w:s.width,h:s.height,q:1,kind:'Chapa',m:'General'})}for(let p of op){let x=parts.find(a=>a.w===p.width1&&a.w2===p.width2&&a.h===p.height);if(x)x.q++;else parts.push({w:p.width1,w2:p.width2,h:p.height,q:1,m:cpActiveSheetGroup&&cpActiveSheetGroup!=='__new__'?cpActiveSheetGroup:cpMaterialName($('pmText').value),rot:true})}if(!stock.length)stock=[{w:3000,h:1250,q:0,kind:'Chapa',m:'General'}];save()}}catch(e){msg('No se pudieron leer los datos anteriores')}defaults();render();shapeUI();show('parts');\n\nfunction toggleInk(){mono=!mono;try{localStorage.setItem(\"corte_pro_ink_v1\",mono?\"1\":\"0\")}catch(e){}updateInk();if(best){let y=window.scrollY;renderPages();window.scrollTo(0,y)}}function updateInk(){$(\"inkMode\").textContent=mono?\"B&N\":\"Color\";$(\"inkMode\").style.background=mono?\"#333\":\"#17688d\";$(\"inkMode\").setAttribute(\"aria-pressed\",String(mono))}var mono=false;try{mono=(localStorage.getItem(\"corte_pro_ink_v1\")??localStorage.getItem(\"cut_chapa_ink\"))===\"1\"}catch(e){}updateInk();\nfunction renderPages(){let pages=[],blocks=[],y=23;const txt=(x,y,t,size=3.5,extra='')=>`<text x=\"${x}\" y=\"${y}\" font-size=\"${size}\" ${extra}>${esc(t)}<\/text>`;function flush(){if(blocks.length){pages.push(blocks.join(''));blocks=[];y=23}}function ensure(h){if(y+h>282)flush()}function nested(b,x,yy,w,h){return svg(b).replace('<svg ',`<svg x=\"${x}\" y=\"${yy}\" width=\"${w}\" height=\"${h}\" `)}\nlet sheets=best.bins.filter(b=>!b.panel), panels=best.bins.filter(b=>b.panel);sheets.forEach((b,i)=>{let h=Math.min(110,194*b.h/b.w);ensure(h+10);blocks.push(txt(8,y+4,`${i+1}. ${b.m||\"General\"} · ${b.kind} ${b.w} × ${b.h}`,3.8,'font-weight=\"bold\"')+nested(b,8,y+7,194,h));y+=h+10});let groups=new Map();for(let b of panels){let p=b.placed[0],k=JSON.stringify([b.w,b.h,b.m,p.w,p.h,p.x,p.y]);if(groups.has(k))groups.get(k).q++;else groups.set(k,{b,q:1})}let arr=[...groups.values()];if(arr.length)flush();for(let i=0;i<arr.length;i+=4){let batch=arr.slice(i,i+4),n=batch.length,cols=n>=3?2:n,rows=n>=3?2:1,cw=194/cols,ch=255/rows;for(let j=0;j<n;j++){let {b,q}=batch[j],p=b.placed[0],x=8+(j%cols)*cw,top=23+Math.floor(j/cols)*ch,c=x+cw/2,scale=Math.min((cw-34)/b.w,(ch-52)/b.h),w=b.w*scale,h=b.h*scale,xx=c-w/2,yy=top+26+(ch-52-h)/2,fs=11.2,fmt=v=>String(Math.round(v*1000)/1000),bold='text-anchor=\"middle\" font-weight=\"bold\"';blocks.push(txt(c,top+5,`${q} × Panel ${b.m||\"General\"} ${b.w} × ${b.h}`,Math.min(5.5,cw/14),bold+' fill=\"#176b98\"')+`<rect x=\"${xx}\" y=\"${yy}\" width=\"${w}\" height=\"${h}\" fill=\"#e46c64\" stroke=\"#34495e\" stroke-width=\".35\"/><rect x=\"${xx+p.x*scale}\" y=\"${yy+p.y*scale}\" width=\"${p.w*scale}\" height=\"${p.h*scale}\" data-cp-panel-part=\"${p.i}\" fill=\"#9bd5ae\" stroke=\"#34495e\" stroke-width=\".25\"/>` +txt(c,yy-5,fmt(p.y),fs,bold+' fill=\"#000\"')+txt(c,yy+h+11,fmt(b.h-p.h-p.y),fs,bold+' fill=\"#000\"')+txt(xx-8,yy+h/2,fmt(p.x),fs,bold+` fill=\"#000\" dominant-baseline=\"middle\" transform=\"rotate(-90 ${xx-8} ${yy+h/2})\"`)+txt(xx+w+8,yy+h/2,fmt(b.w-p.w-p.x),fs,bold+` fill=\"#000\" dominant-baseline=\"middle\" transform=\"rotate(-90 ${xx+w+8} ${yy+h/2})\"`)+txt(c,yy+h/2,`${p.w} × ${p.h}`,Math.min(fs,h/5.8,w*.75),bold+` fill=\"#000\" dominant-baseline=\"middle\" transform=\"rotate(-90 ${c} ${yy+h/2})\"`))}flush()}flush();$('graphs').innerHTML=pages.map((body,i)=>`<div class=\"paper\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 210 297\" font-family=\"Arial,sans-serif\" fill=\"#183346\"><rect width=\"210\" height=\"297\" fill=\"white\"/>${txt(8,9,'Ventanas Rey · Corte Pro v1.2.2 · Chapas',4.4,'font-weight=\"bold\"')}${txt(8,15,`${sheets.length} chapas/recortes · ${panels.length} paneles · ${best.missing.length} sin colocar`,3.4)}${body}${txt(8,289,'Gris: sobrante · Rojo: corte',3)}${txt(202,289,`${i+1}/${pages.length}`,3,'text-anchor=\"end\"')}<\/svg><\/div>`).join('');if(mono)monochromePages()}\nfunction monochromePages(){const ns='http://www.w3.org/2000/svg';document.querySelectorAll('.paper>svg').forEach((page,i)=>{let svgs=[page,...page.querySelectorAll('svg')];svgs.forEach((root,j)=>{let id='hatch_'+i+'_'+j, vb=root.viewBox.baseVal, step=j?Math.max(vb.width,vb.height)/65:2.4;let defs=document.createElementNS(ns,'defs'),pat=document.createElementNS(ns,'pattern');pat.setAttribute('id',id);pat.setAttribute('patternUnits','userSpaceOnUse');pat.setAttribute('width',step);pat.setAttribute('height',step);let bg=document.createElementNS(ns,'rect');bg.setAttribute('width',step);bg.setAttribute('height',step);bg.setAttribute('fill','white');pat.append(bg);let line=document.createElementNS(ns,'path');line.setAttribute('d',`M0 ${step} L${step} 0`);line.setAttribute('stroke','#999');line.setAttribute('stroke-width',step/15);pat.append(line);defs.append(pat);let nodes=[root,...root.querySelectorAll('[fill],[stroke]')].filter(e=>e===root||e.closest('svg')===root);nodes.forEach(e=>{let f=e.getAttribute('fill'),tag=e.localName;if(tag==='rect'||tag==='polygon'){if(f==='#c4cbd0'||f==='#e46c64'||f==='#d55b53')e.setAttribute('fill',`url(#${id})`);else if(f)e.setAttribute('fill','white')}else if(f)e.setAttribute('fill','#000');if(e.hasAttribute('stroke'))e.setAttribute('stroke','#000')});root.prepend(defs)});page.querySelectorAll('text').forEach(t=>{if(t.textContent==='Gris: sobrante · Rojo: corte')t.textContent='Blanco: pieza · Rayado: sobrante o corte'})})}\nlet exportMode='pdf', exportSources=[], exportURLs=[], exportGeneration=0, pngFiles=[];\nfunction closeExport(){exportGeneration++;for(const u of exportURLs)URL.revokeObjectURL(u);exportURLs=[];pngFiles=[];$('exportBox').hidden=true;$('exportBox').innerHTML='';document.body.style.overflow=''}\nfunction openExport(mode){closeExport();exportMode=mode;exportSources=[...document.querySelectorAll('.paper>svg')];if(!exportSources.length)return msg('Optimiza primero');let box=$('exportBox');box.hidden=false;box.className=mode==='png'?'exportOverlay pngOverlay':'exportOverlay';document.body.style.overflow='hidden';box.innerHTML=`<div class=\"exportSheet\"><div class=\"row\"><h2 style=\"flex:1\">${mode==='png'?'Hojas PNG':'PDF · Seleccionar hojas'}<\/h2><button class=\"red\" onclick=\"closeExport()\">Cerrar<\/button><\/div><div class=\"row\"><button onclick=\"markExport(true)\">Todas<\/button><button onclick=\"markExport(false)\">Ninguna<\/button><button class=\"${mode==='png'?'green':''}\" id=\"exportGo\" onclick=\"prepareExport()\">${mode==='png'?'Guardar PNG':'Crear PDF'}<\/button><\/div><p id=\"exportStatus\" role=\"status\">${mode==='png'?'Preparando imágenes…':'Selecciona las hojas que quieres incluir.'}<\/p><div id=\"exportChoices\" class=\"${mode==='png'?'pngChoices':'pdfChoices'}\">${exportSources.map((v,i)=>`<div class=\"exportPage\"><button class=\"pageToggle selected\" aria-pressed=\"true\" data-page=\"${i}\" onclick=\"toggleExport(this)\">✓ Hoja ${i+1} · ${v.textContent.includes('× Panel')?'Paneles':'Chapas'}<\/button>${mode==='png'?`<div id=\"pngPreview${i}\"><\/div>`:''}<\/div>`).join('')}<\/div><div id=\"exportLinks\"><\/div><\/div>`;if(mode==='png')loadPreviews()}\nfunction toggleExport(b){let v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);b.classList.toggle('selected',v);b.textContent=(v?'✓ ':'')+b.textContent.replace(/^✓ /,'')}\nfunction markExport(v){$('exportChoices').querySelectorAll('.pageToggle').forEach(b=>{if((b.getAttribute('aria-pressed')==='true')!==v)toggleExport(b)})}\nasync function loadPreviews(){let token=exportGeneration;$('exportGo').disabled=true;try{for(let i=0;i<exportSources.length;i++){let c=await pageCanvas(exportSources[i]);if(token!==exportGeneration)return;let data=c.toDataURL('image/png');let f=new File([canvasBytes(c,'image/png')],`corte_chapa_A4_${i+1}.png`,{type:'image/png'});pngFiles[i]=f;let im=document.createElement('img');im.src=data;im.alt='Hoja '+(i+1);$('pngPreview'+i).append(im);c.width=c.height=1}if(token===exportGeneration){$('exportStatus').textContent='Mantén pulsada una imagen para guardarla, o selecciona hojas y pulsa Guardar PNG.';$('exportGo').disabled=false}}catch(e){if(token===exportGeneration)$('exportStatus').textContent='Error: '+e.message}}\nasync function pageCanvas(svg){let copy=svg.cloneNode(true);copy.setAttribute('width','1654');copy.setAttribute('height','2339');let source=new XMLSerializer().serializeToString(copy);let im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error('No se pudo dibujar la hoja'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)});let c=document.createElement('canvas');c.width=1654;c.height=2339;let ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);return c}\nfunction canvasBytes(c,type){let raw=atob(c.toDataURL(type,.96).split(',')[1]);return Uint8Array.from(raw,x=>x.charCodeAt(0))}\nfunction makePDF(images){let enc=new TextEncoder(), chunks=[],offsets=[0],pos=0;function add(x){let b=typeof x==='string'?enc.encode(x):x;chunks.push(b);pos+=b.length}function obj(n,body,bytes){offsets[n]=pos;add(n+' 0 obj\\n'+body);if(bytes){add('\\nstream\\n');add(bytes);add('\\nendstream')}add('\\nendobj\\n')}add('%PDF-1.4\\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');images.forEach((im,i)=>{let n=3+i*3;obj(n,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /XObject << /Im0 ${n+1} 0 R >> >> /Contents ${n+2} 0 R >>`);obj(n+1,`<< /Type /XObject /Subtype /Image /Width 1654 /Height 2339 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.length} >>`,im);let cmd=enc.encode('q 595.276 0 0 841.89 0 0 cm /Im0 Do Q');obj(n+2,`<< /Length ${cmd.length} >>`,cmd)});let xref=pos;add('xref\\n0 '+offsets.length+'\\n0000000000 65535 f \\n');for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \\n');add('trailer\\n<< /Size '+offsets.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF\\n');return new Blob(chunks,{type:'application/pdf'})}\nasync function prepareExport(){let ids=[...$('exportChoices').querySelectorAll('[aria-pressed=\"true\"]')].map(e=>+e.dataset.page),status=$('exportStatus'),links=$('exportLinks'),mode=exportMode,token=exportGeneration;if(!ids.length){status.textContent='Selecciona al menos una hoja.';return}let go=$('exportGo');go.disabled=true;links.innerHTML='';try{let files=[];if(mode==='png'){files=ids.map(i=>pngFiles[i]);if(files.some(f=>!f))throw Error('Imágenes todavía no preparadas')}else{status.textContent='Creando PDF…';let images=[];for(let i of ids){let c=await pageCanvas(exportSources[i]);if(token!==exportGeneration)return;images.push(canvasBytes(c,'image/jpeg'));c.width=c.height=1}files=[new File([makePDF(images)],'corte_chapa_A4.pdf',{type:'application/pdf'})]}if(token!==exportGeneration)return;for(let f of files){let u=URL.createObjectURL(f);exportURLs.push(u);let a=document.createElement('a');a.href=u;a.download=f.name;a.textContent=mode==='pdf'?'Abrir / guardar PDF':'Guardar '+f.name;links.append(a)}let share=async()=>{try{if(navigator.share&&navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return}}catch(e){if(e.name==='AbortError'){status.textContent='Compartir cancelado. Puedes usar los enlaces de guardado.';return}}if(files.length===1)links.querySelector('a').click();else status.textContent='Guarda cada imagen o mantén pulsada la hoja.'};let retry=document.createElement('button');retry.textContent='Compartir';retry.onclick=share;links.append(retry);status.textContent='Archivo listo.';await share()}catch(e){if(token===exportGeneration)status.textContent='Error: '+e.message}finally{if(token===exportGeneration)go.disabled=false}}\n\n// Host bridge: the existing optimization functions above remain unchanged.\nwindow.CorteProSheet={\n getData:()=>({stock:structuredCloneSafe(stock),parts:structuredCloneSafe(parts),kerf:$('kerf').value,priority:$('priority').value}),\n setData:d=>{generation++;busy=false;stock=structuredCloneSafe(d.stock||[]);parts=structuredCloneSafe(d.parts||[]);$('kerf').value=d.kerf??4;$('priority').value=d.priority||'reuse';editS=editP=-1;cpActiveSheetGroup='';cpActiveStockGroup='';alternatives={};best=null;activeOpt=0;markOpt();render();$('graphs').replaceChildren();$('summary').textContent='Datos cargados. Optimiza para ver el resultado.';save()},\n show:show, run:run, optimize:openOptimize, toggleInk:toggleInk,\n pages:()=>[...document.querySelectorAll('.paper>svg')].map(x=>new XMLSerializer().serializeToString(x)),\n getStatus:()=>({busy,activeOpt,pages:document.querySelectorAll('.paper>svg').length}),\n pageCanvas:pageCanvas, makePDF:makePDF, canvasBytes:canvasBytes, openExport:openExport,\n getInk:()=>mono, setInk:v=>{if(mono!==v)toggleInk()},\n backup:backup, restore:restore\n};\nfunction structuredCloneSafe(x){return JSON.parse(JSON.stringify(x))}\nconst originalSheetSave=save;\nsave=function(){originalSheetSave();try{parent.postMessage({type:'corteProSheetSaved',data:window.CorteProSheet.getData()},'*')}catch(e){}};\n\nwindow.cpSelectPieceKind=function(k){if(k===cpPieceKind)return;cpPieceKind=k;document.body.classList.toggle('cp-panel-view',k==='panel');cpCloseSheetEntry();cpCloseStockEntry();render()};\nlet cpActiveStockGroup='';\nfunction cpOpenStockEntry(name,editing,scroll=true){\n const form=$('cpStockEntryForm'),group=[...$('sl').querySelectorAll('.cp-sheet-group')].find(x=>x.querySelector('.cp-sheet-group-title')?.value===name);\n if(!group)return;\n cpActiveStockGroup=name;if(!editing){editS=-1;$('sw').value='';$('sh').value='';$('sq').value=1;$('kind').value=cpPieceKind==='panel'?'Panel':'Chapa';syncTypes()}\n $('sm').value=name;group.append(form);form.hidden=false;form.classList.add('cp-existing-group');\n if(scroll)requestAnimationFrame(()=>form.scrollIntoView({block:'end',behavior:'smooth'}));\n}\nfunction cpCloseStockEntry(){\n editS=-1;cpActiveStockGroup='';const form=$('cpStockEntryForm');form.hidden=true;form.classList.remove('cp-existing-group');$('stock').insertBefore(form,$('sl'));\n}\nfunction cpNewStockMaterial(){\n editS=-1;cpActiveStockGroup='__new__';const form=$('cpStockEntryForm');$('stock').insertBefore(form,$('cpNewStockMaterial'));form.hidden=false;form.classList.remove('cp-existing-group');\n $('sm').value='Blanco';$('sw').value='';$('sh').value='';$('sq').value=1;$('kind').value=cpPieceKind==='panel'?'Panel':'Chapa';syncTypes();$('sm').focus();\n}\nfunction cpOpenSheetEntry(name,editing,scroll=true){\n const form=$('cpSheetEntryForm'),group=[...$('pl').querySelectorAll('.cp-sheet-group')].find(x=>x.querySelector('.cp-sheet-group-title')?.value===name);\n if(!group)return;\n cpActiveSheetGroup=name;if(!editing){editP=-1;pickType('shape',cpPieceKind==='panel'?'Panel de puerta':'Rectangular');$('pw').value=$('ph').value=$('pw2').value='';$('pq').value=1;}\n $('pmText').value=name;group.append(form);form.hidden=false;form.classList.add('cp-existing-group');\n if(scroll)requestAnimationFrame(()=>form.scrollIntoView({block:'end',behavior:'smooth'}));\n}\nfunction cpCloseSheetEntry(){\n editP=-1;cpActiveSheetGroup='';const form=$('cpSheetEntryForm');form.hidden=true;form.classList.remove('cp-existing-group');$('parts').insertBefore(form,$('pl'));\n}\nfunction cpRenameSheetName(name,heading,error){\n const next=heading.value.trim(),old=name.toLocaleLowerCase('es');\n heading.parentElement.querySelector('.cp-merge-prompt')?.remove();\n if(!next){error.textContent='Escribe un nombre.';heading.value=name;return}\n error.textContent='';if(next===name)return;\n const match=[...stock,...parts].map(x=>String(x.m||'General')).find(m=>m.toLocaleLowerCase('es')===next.toLocaleLowerCase('es')&&m.toLocaleLowerCase('es')!==old);\n if(match){\n  heading.value=name;\n  const prompt=document.createElement('div');prompt.className='cp-merge-prompt';\n  const label=document.createElement('span');label.textContent='Unir «'+name+'» con «'+match+'»? Se conservarán todas las filas, incluso las repetidas.';\n  const merge=document.createElement('button');merge.type='button';merge.textContent='Unir';merge.className='green';\n  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancelar';cancel.className='cp-close-entry';\n  merge.onclick=()=>{prompt.remove();cpApplySheetName(name,match,heading)};\n  cancel.onclick=()=>prompt.remove();prompt.append(label,merge,cancel);error.after(prompt);return;\n }\n cpApplySheetName(name,next,heading);\n}\nfunction cpApplySheetName(name,next,heading){\n const old=name.toLocaleLowerCase('es');\n for(const entry of [...stock,...parts])if(String(entry.m||'General').toLocaleLowerCase('es')===old)entry.m=next;\n try{parent.postMessage({type:'corteProSheetMaterialRenamed',oldName:name,newName:next},'*')}catch(e){}\n if(cpActiveSheetGroup.toLocaleLowerCase('es')===old)cpActiveSheetGroup=next;\n if(cpActiveStockGroup.toLocaleLowerCase('es')===old)cpActiveStockGroup=next;\n if($('pmText').value.toLocaleLowerCase('es')===old)$('pmText').value=next;\n if($('sm').value.toLocaleLowerCase('es')===old)$('sm').value=next;\n heading.dataset.materialName=next;changed();\n}\nfunction cpGroupSheetList(id){\n const root=$(id),rows=[...root.querySelectorAll(':scope > .item')];\n if(!rows.length){if(id==='pl'&&cpActiveSheetGroup!=='__new__')cpCloseSheetEntry();if(id==='pl')root.hidden=true;return}\n root.hidden=false;\n const groups=new Map();\n for(const row of rows){\n  const name=row.querySelector('.item-material')?.textContent?.trim()||'General';\n  const key=name.toLocaleLowerCase('es');\n  if(id==='pl'){\n   const label=row.querySelector('.item-label'),edit=label?.onclick;\n   if(edit)label.onclick=function(event){edit.call(this,event);cpOpenSheetEntry(row.closest('.cp-sheet-group')?.querySelector('.cp-sheet-group-title')?.value||name,true)};\n  }\n  if(id==='sl'){\n   const label=row.querySelector('.item-label'),edit=label?.onclick;\n   if(edit)label.onclick=function(event){edit.call(this,event);cpOpenStockEntry(row.closest('.cp-sheet-group')?.querySelector('.cp-sheet-group-title')?.value||name,true)};\n  }\n  if(!groups.has(key)){\n   const section=document.createElement('div');section.className='cp-sheet-group';\n   if(key.includes('verde'))section.classList.add('cp-sheet-green');\n   else if(key.includes('blanco'))section.classList.add('cp-sheet-white');\n   else if(key.includes('negro'))section.classList.add('cp-sheet-black');\n   const heading=document.createElement('input');heading.type='text';heading.className='cp-sheet-group-title';heading.value=name;heading.maxLength=80;\n   heading.setAttribute('aria-label','Nombre del color o material');\n   const error=document.createElement('small');error.className='cp-sheet-name-error';error.setAttribute('role','status');\n   heading.dataset.materialName=name;heading.onchange=()=>cpRenameSheetName(heading.dataset.materialName,heading,error);\n   heading.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();heading.blur()}else if(e.key==='Escape'){heading.value=heading.dataset.materialName;heading.blur()}};\n   const items=document.createElement('div');items.className='cp-sheet-group-items';\n   section.append(heading,error,items);groups.set(key,{section,items});\n  }\n  groups.get(key).items.append(row);\n }\n for(const [key,g] of groups){\n  const add=document.createElement('button');add.type='button';add.className='cp-add-sheet-cut';add.textContent=id==='pl'?'+ Añadir corte':'+ Añadir material';\n  add.onclick=()=>id==='pl'?cpOpenSheetEntry(g.section.querySelector('.cp-sheet-group-title').value,false):cpOpenStockEntry(g.section.querySelector('.cp-sheet-group-title').value,false);\n  g.section.append(add);\n }\n root.replaceChildren(...[...groups.values()].map(g=>g.section));\n if(id==='sl'&&cpActiveStockGroup!=='__new__'){\n  const name=[...groups.values()].map(g=>g.section.querySelector('.cp-sheet-group-title').value).find(n=>n===cpActiveStockGroup);\n  if(name)cpOpenStockEntry(name,editS>=0,false);else cpCloseStockEntry();\n }\n if(id==='pl'&&cpActiveSheetGroup!=='__new__'){\n  const name=[...groups.values()].map(g=>g.section.querySelector('.cp-sheet-group-title').value).find(n=>n===cpActiveSheetGroup);\n  if(name)cpOpenSheetEntry(name,editP>=0,false);else cpCloseSheetEntry();\n }\n}\nconst originalSheetRender=render;\nfunction cpRestrictShapes(){document.querySelectorAll('#stock .typechoices button').forEach(b=>b.style.display=(b.dataset.value==='Panel')===(cpPieceKind==='panel')?'':'none');document.querySelectorAll('#parts .typechoices button').forEach(b=>{b.style.display=(b.textContent.trim()==='Panel'&&cpPieceKind!=='panel')?'none':''})}\nrender=function(){const form=$('cpSheetEntryForm'),stockForm=$('cpStockEntryForm');if(form&&form.parentElement!==$('parts'))$('parts').insertBefore(form,$('pl'));if(stockForm&&stockForm.parentElement!==$('stock'))$('stock').insertBefore(stockForm,$('sl'));originalSheetRender();cpRestrictShapes();cpGroupSheetList('sl');cpGroupSheetList('pl')};\ncpRestrictShapes();cpGroupSheetList('sl');cpGroupSheetList('pl');\nfunction cpNewSheetMaterial(kind=cpPieceKind==='panel'?'Panel':'Chapa'){\n editP=-1;cpActiveSheetGroup='__new__';const form=$('cpSheetEntryForm');$('parts').insertBefore(form,$('cpNewSheetMaterial'));form.hidden=false;form.classList.remove('cp-existing-group');\n $('pmText').value='Blanco';$('pw').value='';$('ph').value='';$('pw2').value='';$('pq').value=1;pickType('shape',kind==='Panel'?'Panel de puerta':'Rectangular');$('pmText').focus();\n}\nconst cpOriginalShapeUI=shapeUI;\nshapeUI=function(){cpOriginalShapeUI();$('cpWidthOneLabel').firstChild.textContent=$('shape').value==='Trapezoidal'?'Ancho 1':'Ancho'};\nshapeUI();\nconst originalSheetDraw=draw;\ndraw=function(){originalSheetDraw();if(best){let cost=best.bins.reduce((sum,b)=>sum+(Number(b.price)||0),0);$('summary').textContent+=' · Coste de stock: '+cost.toFixed(2)+' €'}try{parent.postMessage({type:'corteProSheetDrawn'},'*')}catch(e){}};\nconst originalSheetShow=show;\nshow=function(id){originalSheetShow(id);try{parent.postMessage({type:'corteProSheetHeight',height:Math.ceil(document.body.getBoundingClientRect().height)+4},'*')}catch(e){}};\n// Touch targets are added to the rendered SVG after the original drawing code.\nfunction cpSheetPieceKey(p){\n return JSON.stringify([String(p.m||'General').toLocaleLowerCase('es'),!!p.panel,Number(p.w),Number(p.w2??p.w),Number(p.h)]);\n}\nfunction cpSheetCutCatalog(){\n const map=new Map();\n for(const p of parts){\n  const key=cpSheetPieceKey(p),qty=Math.max(0,Number(p.q)||0);\n  if(!map.has(key))map.set(key,{key,total:0,label:(p.panel?'Panel · ':'')+dims(p)+' · '+(p.m||'General')});\n  map.get(key).total+=qty;\n }\n return [...map.values()];\n}\nwindow.CorteProSheet.cutCatalog=cpSheetCutCatalog;\nfunction cpSheetHit(root,shape,attributes,key,count){\n const hit=document.createElementNS('http://www.w3.org/2000/svg',shape);\n for(const [name,value] of Object.entries(attributes))hit.setAttribute(name,String(value));\n hit.setAttribute('class','cp-sheet-hit');hit.setAttribute('data-cp-cut-key',key);\n hit.setAttribute('data-cp-cut-count',String(count));\n hit.setAttribute('fill','transparent');hit.setAttribute('stroke','none');hit.setAttribute('pointer-events','all');\n root.append(hit);\n}\nfunction cpAnnotateSheetPages(){\n if(!best)return;\n const pageRoots=[...document.querySelectorAll('#graphs .paper>svg')];\n const sheetBins=best.bins.filter(b=>!b.panel);\n const nested=pageRoots.flatMap(page=>[...page.querySelectorAll('svg')]);\n sheetBins.forEach((b,index)=>{\n  const root=nested[index];if(!root)return;\n  for(const p of b.placed){\n   const source=parts[p.i];if(!source)continue;\n   const key=cpSheetPieceKey(source);\n   if(p.poly){cpSheetHit(root,'polygon',{points:p.poly.map(a=>a.join(',')).join(' ')},key,1);continue}\n   if(p.w!==p.w2){\n    const points=[[0,0],[p.w,0],[p.w2,p.h],[0,p.h]].map(([x,y])=>p.turned?[p.x+p.h-y,p.y+x]:[p.x+x,p.y+y]);\n    cpSheetHit(root,'polygon',{points:points.map(a=>a.join(',')).join(' ')},key,1);\n   }else cpSheetHit(root,'rect',{x:p.x,y:p.y,width:p.bw,height:p.bh},key,1);\n  }\n });\n const panelGroups=new Map();\n for(const b of best.bins.filter(b=>b.panel)){\n  const p=b.placed[0],groupKey=JSON.stringify([b.w,b.h,b.m,p.w,p.h,p.x,p.y]);\n  if(panelGroups.has(groupKey))panelGroups.get(groupKey).qty++;\n  else panelGroups.set(groupKey,{part:parts[p.i],qty:1});\n }\n const panelRects=pageRoots.flatMap(page=>[...page.children].filter(el=>el.localName==='rect'&&el.hasAttribute('data-cp-panel-part')));\n [...panelGroups.values()].forEach((group,index)=>{\n  const rect=panelRects[index];if(!rect||!group.part)return;\n  const attrs={x:rect.getAttribute('x'),y:rect.getAttribute('y'),width:rect.getAttribute('width'),height:rect.getAttribute('height')};\n  cpSheetHit(rect.parentElement,'rect',attrs,cpSheetPieceKey(group.part),group.qty);\n });\n}\nconst cpOriginalRenderPages=renderPages;\nrenderPages=function(){cpOriginalRenderPages();cpAnnotateSheetPages()};\ncpAnnotateSheetPages();\n\nnew ResizeObserver(()=>{try{parent.postMessage({type:'corteProSheetHeight',height:Math.ceil(document.body.getBoundingClientRect().height)+4},'*')}catch(e){}}).observe(document.body);\ntry{parent.postMessage({type:'corteProSheetReady'},'*')}catch(e){}\n<\/script><\/html>"</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), BAR=()=>window.CorteProBars, FRAME=()=> $('cpSheetFrame').contentWindow.CorteProSheet;
+const PROJECT_SHEETS='corte_pro_project_sheets_v2', SHEET_DEFAULTS='corte_pro_sheet_defaults_v2', MODE='corte_pro_last_mode_v1', INK='corte_pro_ink_v1';
+let mode='conjunto', tab='piecesScreen', sheetReady=false, selectedProject='', sheets={}, loading=false, ink=localStorage.getItem(INK)==='1', exportToken=0;
+let jointFocus=localStorage.getItem('corte_pro_joint_focus_v1')||'bar';
+let profileCache=null, profileKey='', exportUrls=[];
+window.CorteProMode=()=>mode;
+try{sheets=JSON.parse(localStorage.getItem(PROJECT_SHEETS)||localStorage.getItem('corte_pro_project_sheets_v1')||'{}')||{}}catch(e){sheets={}}
+const copy=x=>JSON.parse(JSON.stringify(x));
+const status=s=>{let e=$('cpSource');e.style.display=s?'block':'none';e.textContent=s};
+window.CorteProNotice=status;
+const saveSheets=()=>{try{localStorage.setItem(PROJECT_SHEETS,JSON.stringify(sheets))}catch(e){status('Sin espacio para guardar chapas: haz una copia completa.')}};
+function current(){return BAR()&&BAR().currentProject()}
+function updateProfileTools(){
+ const list=BAR().state.resultTab==='list',colors=!!BAR().state.settings?.colorCuts;
+ $('cpGraphList').textContent=list?'Gráfico perfiles':'Lista perfiles';
+ $('cpGraphList').classList.toggle('cp-list-view',list);
+ $('cpGraphList').setAttribute('aria-pressed',String(list));
+ $('cpCutColors').classList.toggle('cp-colors-on',colors);
+ $('cpCutColors').setAttribute('aria-pressed',String(colors));
+}
+function syncProject(){
+ const p=current(); if(!p||!sheetReady)return;
+ if(selectedProject===p.id)return;
+ selectedSheetCut='';
+ selectedProject=p.id;loading=true;
+ if(!sheets[p.id]){
+  const d=FRAME().getData();
+  let stock=d.stock;try{stock=JSON.parse(localStorage.getItem(SHEET_DEFAULTS)||localStorage.getItem('corte_pro_sheet_defaults_v1'))||stock}catch(e){}
+  sheets[p.id]={stock:copy(stock).map(x=>({...x,m:x.m==='General'?'Blanco':x.m})),parts:[],kerf:4,priority:d.priority};
+  saveSheets();
+ }
+ FRAME().setData(sheets[p.id]);loading=false;profileCache=null;
+}
+window.CorteProSync=()=>setTimeout(()=>{if(['piecesScreen','stockScreen','resultsScreen'].includes(BAR().state.currentScreen))tab=BAR().state.currentScreen;syncProject();refresh()},0);
+function selectMode(next){
+ if(!['barras','chapa','conjunto'].includes(next))return;
+ mode=next;status('');localStorage.setItem(MODE,mode);syncProject();refresh();
+}
+function sheetStockDiagnostic(){
+ if(!sheetReady)return {compatible:false,message:''};
+ const {stock=[],parts=[]}=FRAME().getData();
+ const wanted=parts.filter(p=>Number(p.q)>0);
+ if(!wanted.length)return {compatible:false,message:'Añade piezas en «Piezas» para poder optimizar.'};
+ const fits=p=>stock.some(s=>{
+  if(s.enabled===false||s.m!==p.m||(p.panel?s.kind!=='Panel':s.kind!=='Chapa'&&s.kind!=='Recorte'))return false;
+  if(p.panel)return s.w>=p.w&&s.h>=p.h;
+  const width=Math.max(Number(p.w),Number(p.w2??p.w)),height=Number(p.h);
+  return s.w>=width&&s.h>=height||p.rot&&s.w>=height&&s.h>=width;
+ });
+ const missing=[...new Set(wanted.filter(p=>!fits(p)).map(p=>p.m||'General'))];
+ const compatible=wanted.some(fits);
+ return {compatible,message:missing.length?'Sin material activo compatible para '+missing.join(', ')+'. En Almacén, activa chapas o recortes del mismo color y con medidas suficientes.':''};
+}
+let cpPieceView='bar';
+function refresh(){
+ const p=current(), settings=BAR().state.currentScreen==='settingsScreen', home=!p||BAR().state.currentScreen==='homeScreen', work=!home&&!settings;
+ $('topTitle').textContent='Corte Pro v1.2.2';
+ document.querySelectorAll('#cpModes button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+ $('cpProjectLabel').style.display=work?'block':'none';$('cpProjectLabel').textContent=p?.name||'';
+ if(!p||settings||home){for(const name of ['piecesScreen','stockScreen','resultsScreen'])$(name).style.display='none';$('cpSheet').classList.remove('active');$('cpNewMaterial').classList.remove('active');$('cpCombined').classList.remove('active');$('cpExportBar').classList.remove('active');$('cpJointFocus').classList.remove('active');$('cpBarTools').classList.remove('active');$('cpSheetToast').classList.remove('active');$('bottomTabs').style.display='none';if(settings)refreshSheetSettings();return}
+ const isResult=tab==='resultsScreen'&&work;
+ const hasBars=!!p.materials?.some(m=>(m.pieces||[]).some(x=>Number(x.qty)>0));
+ const sheetVisible=work&&!isResult&&cpPieceView!=='bar';
+ const combinedVisible=mode!=='barras'&&isResult;
+ const barEntryOpen=!!BAR().state.cpEntryMaterialId;
+ const sheetParts=sheetReady?FRAME().getData().parts:[];
+ const sheetEntryForm=sheetReady?$('cpSheetFrame').contentDocument.getElementById('cpSheetEntryForm'):null;
+ const sheetEntryOpen=!!sheetEntryForm&&!sheetEntryForm.hidden;
+ const emptyBars=tab==='piecesScreen'&&!p.materials.length&&!barEntryOpen;
+ const emptySheets=tab==='piecesScreen'&&!sheetParts.length&&!sheetEntryOpen;
+ for(const name of ['piecesScreen','stockScreen','resultsScreen']){
+  $(name).style.display=work&&name===tab&&(name!=='resultsScreen'||(hasBars&&mode!=='chapa'))&&(name!=='stockScreen'||cpPieceView==='bar')&&(name!=='piecesScreen'||cpPieceView==='bar')?'block':'none';
+ }
+ $('cpJointFocus').classList.toggle('active',mode==='conjunto'&&work&&!isResult);
+ document.querySelectorAll('#cpJointFocus button').forEach(b=>b.classList.toggle('active',b.dataset.focus===jointFocus));
+ $('cpSheet').classList.toggle('active',sheetVisible);
+ $('cpNewMaterial').classList.toggle('active',tab==='piecesScreen'||tab==='stockScreen');
+ $('cpSheetTitle').textContent=tab==='stockScreen'?(cpPieceView==='panel'?'Almacén de paneles':'Almacén de chapas'):(cpPieceView==='panel'?'Corte centrado de panel':'Corte de piezas de chapa');
+ $('cpCombined').classList.toggle('active',combinedVisible);
+ $('cpExportBar').classList.toggle('active',isResult);
+ $('cpBarTools').classList.toggle('active',isResult&&hasBars&&mode!=='chapa');
+ updateProfileTools();
+ $('bottomTabs').style.display=work?'flex':'none';
+ document.querySelectorAll('#bottomTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.screen===tab));
+ $('cpCycle').textContent=mode==='barras'?'Barras · 1/1':'Optimización '+(sheetReady?(FRAME().getStatus().activeOpt||1):1)+' / 3';
+ $('cpCycle').style.background=mode==='barras'?'#208362':['#208362','#bd7415','#7251b8'][(sheetReady?(FRAME().getStatus().activeOpt||1):1)-1];
+ $('diagramPanel').classList.toggle('cp-ink',ink);
+ $('cpInk').textContent=ink?'Color':'B&N';$('cpInk').style.background=ink?'#277ba4':'#343b42';
+ $('cpInk').setAttribute('aria-label',ink?'Modo blanco y negro; cambiar a color':'Modo color; cambiar a blanco y negro');
+ document.querySelectorAll('#cpNewMaterial button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.newKind===cpPieceView)));
+ if(sheetVisible&&sheetReady){$('cpSheetFrame').contentWindow.cpSelectPieceKind(cpPieceView);FRAME().show(tab==='stockScreen'?'stock':tab==='piecesScreen'?'parts':'setup');requestAnimationFrame(()=>{const f=$('cpSheetFrame');if($('cpSheet').classList.contains('active'))f.style.height=Math.max(120,Math.ceil(f.contentDocument.body.getBoundingClientRect().height)+4)+'px'});}
+ if(isResult&&mode!=='barras'&&sheetReady){
+  let s=FRAME().getStatus();if(!s.pages&&!s.busy&&sheetStockDiagnostic().compatible)FRAME().optimize();
+ }
+ if(!isResult)$('cpSheetToast').classList.remove('active');
+ if(combinedVisible)renderCombined();
+}
+function tabTo(next){
+ if(!current()){status('Abre o crea un proyecto antes de añadir material.');return}
+ tab=next;status('');
+ if(mode==='barras'||mode==='conjunto')BAR().showScreen(next);
+ else {BAR().state.currentScreen=next;BAR().renderResults && next==='resultsScreen' && BAR().renderResults();}
+ refresh();
+ if(next==='resultsScreen')window.scrollTo(0,0);
+}
+document.querySelectorAll('#cpModes button').forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
+document.querySelectorAll('#cpJointFocus button').forEach(b=>b.onclick=()=>{jointFocus=b.dataset.focus;localStorage.setItem('corte_pro_joint_focus_v1',jointFocus);refresh()});
+document.querySelectorAll('#bottomTabs .tab').forEach(b=>b.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();tabTo(b.dataset.screen)},true));
+$('cpCycle').onclick=()=>{
+ if(mode==='barras')return;
+ const s=FRAME().getStatus();if(s.busy)return;
+ let y=scrollY, next=(s.activeOpt||1)%3+1;
+ FRAME().run(next);$('cpCycle').textContent='Optimización '+next+' / 3';
+ requestAnimationFrame(()=>scrollTo(0,y));
+};
+$('cpInk').onclick=()=>{
+ let y=scrollY;ink=!ink;localStorage.setItem(INK,ink?'1':'0');
+ if(sheetReady)FRAME().setInk(ink);
+ profileCache=null;refresh();requestAnimationFrame(()=>scrollTo(0,y));
+};
+const inkDefs=document.createElementNS('http://www.w3.org/2000/svg','svg');
+inkDefs.setAttribute('aria-hidden','true');inkDefs.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+inkDefs.innerHTML='<defs><pattern id="cpInkScreenHatch" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="white"/><path d="M0 8L8 0" stroke="#888" stroke-width=".55"/></pattern><pattern id="cpInkDoneHatch" patternUnits="userSpaceOnUse" width="7" height="7"><rect width="7" height="7" fill="white"/><path d="M0 7L7 0" stroke="#555" stroke-width=".7"/></pattern></defs>';
+document.body.append(inkDefs);
+$('cpGraphList').onclick=()=>{document.querySelector('.results-tab[data-result-tab="'+(BAR().state.resultTab==='list'?'diagram':'list')+'"]').click();updateProfileTools()};
+$('cpCutColors').onclick=()=>{$('toggleColorCutsBtn').click();updateProfileTools()};
+window.addEventListener('message',ev=>{
+ if(ev.source!==$('cpSheetFrame').contentWindow)return;
+ let m=ev.data||{};
+ if(m.type==='corteProSheetReady'){
+  sheetReady=true;FRAME().setInk(ink);
+  const d=FRAME().getData(),id='cp_legacy_sheet_v1';
+  if(!localStorage.getItem(SHEET_DEFAULTS))try{localStorage.setItem(SHEET_DEFAULTS,localStorage.getItem('corte_pro_sheet_defaults_v1')||JSON.stringify(d.stock))}catch(e){}
+  if(d.parts.length&&!Object.values(sheets).some(x=>x.parts?.length)&&!sheets[id]){
+   let b=BAR(),p=b.state.projects.find(p=>p.id===id);
+   if(!p){b.state.projects.unshift({id,name:'Corte Chapa anterior',createdAt:new Date().toISOString(),cutProgress:{},materials:[]});b.saveProjects();if(!b.currentProject())b.showScreen('homeScreen')}
+   sheets[id]=copy(d);saveSheets();
+  }
+  syncProject();refresh();
+ }
+ if(m.type==='corteProSheetHeight')$('cpSheetFrame').style.height=Math.max(120,Number(m.height)||120)+'px';
+ if(m.type==='corteProSheetSaved'&&!loading&&selectedProject){sheets[selectedProject]=m.data;saveSheets();profileCache=null;if(tab==='piecesScreen')refresh()}
+ if(m.type==='corteProSheetMaterialRenamed'&&current()){
+  const progress=sheetDoneMap(),old=String(m.oldName||'').toLocaleLowerCase('es'),next=String(m.newName||'').toLocaleLowerCase('es');
+  for(const key of Object.keys(progress))try{
+   const data=JSON.parse(key);if(!Array.isArray(data)||data[0]!==old)continue;
+   data[0]=next;const moved=JSON.stringify(data);progress[moved]=Math.max(0,Number(progress[moved])||0)+Math.max(0,Number(progress[key])||0);delete progress[key];
+  }catch(e){}
+  BAR().saveProjects();
+ }
+ if(m.type==='corteProSheetDrawn'){refresh();}
+});
+
+const source=JSON.parse($('cpEmbeddedSheet').textContent);
+$('cpSheetFrame').srcdoc=source;
+document.querySelectorAll('#cpNewMaterial [data-new-kind]').forEach(button=>button.onclick=()=>{
+ const kind=button.dataset.newKind;if(kind===cpPieceView)return;
+ if(BAR().state.cpEntryMaterialId)$('cpBarClose')?.click();
+ if(sheetReady)$('cpSheetFrame').contentWindow.cpCloseSheetEntry();
+ cpPieceView=kind;refresh();window.scrollTo(0,0);
+});
+
+function applyProfileInk(svg){
+ if(!ink)return svg;
+ const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
+ const root=doc.documentElement, ns='http://www.w3.org/2000/svg';
+ const style=doc.createElementNS(ns,'style');
+ style.textContent='.cut-fill{fill:#fff!important;stroke:#000!important;stroke-width:1!important}.waste-fill{fill:#fff!important;stroke:#000!important;stroke-width:.7!important}.cut-text,.cut-text.done,.cut-text.active{fill:#000!important;opacity:1!important}.bar-outline,.cut-line{stroke:#000!important}.cut-line{fill:none!important}';
+ const defs=doc.createElementNS(ns,'defs');
+ root.append(defs,style);
+ root.querySelectorAll('rect').forEach(el=>{let fill=el.getAttribute('fill');if(fill&&fill!=='#ffffff'&&!el.classList.contains('waste-fill')){el.setAttribute('fill','white');el.setAttribute('stroke','#000')}});
+ root.querySelectorAll('rect.waste-fill').forEach((el,i)=>{
+  const x=Number(el.getAttribute('x')),y=Number(el.getAttribute('y')),
+   w=Number(el.getAttribute('width')),h=Number(el.getAttribute('height'));
+  if(!(w>0&&h>0))return;
+  const clip=doc.createElementNS(ns,'clipPath'),id='cpWasteClip'+i;
+  clip.setAttribute('id',id);
+  const shape=doc.createElementNS(ns,'rect');
+  for(const [key,value] of Object.entries({x,y,width:w,height:h}))shape.setAttribute(key,String(value));
+  clip.append(shape);defs.append(clip);
+  const lines=doc.createElementNS(ns,'path');
+  let d='';const spacing=20;
+  for(let offset=-h;offset<w;offset+=spacing)d+='M'+(x+offset)+' '+(y+h)+'L'+(x+offset+h)+' '+y;
+  lines.setAttribute('d',d);lines.setAttribute('clip-path','url(#'+id+')');
+  lines.setAttribute('fill','none');lines.setAttribute('stroke','#777');
+  lines.setAttribute('stroke-width','.45');
+  el.parentNode.insertBefore(lines,el.nextSibling);
+ });
+ root.querySelectorAll('text').forEach(el=>el.setAttribute('fill','#000'));
+ return new XMLSerializer().serializeToString(root);
+}
+async function pages(){
+ const out=[];
+ if(mode!=='chapa'){
+  const p=current();if(p&&p.materials?.length){
+   let key=JSON.stringify([p.materials,p.junquilloMode,p.groupBarsView,p.anclajeMode,ink]);
+   if(profileKey!==key||!profileCache){
+    let pack=BAR().buildExportDiagramSvg(true,true);
+    if(pack){let svg=await BAR().integrarFotosEnSvg(pack.svg);profileCache={svg:applyProfileInk(svg),height:pack.height};profileKey=key}
+   }
+   if(profileCache){
+    let doc=new DOMParser().parseFromString(profileCache.svg,'image/svg+xml');
+    let root=doc.documentElement, height=profileCache.height, n=Math.ceil(height/1583.989);
+    for(let i=0;i<n;i++){
+     let xml='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 '+(i*1583.989)+' 1120 1583.989" width="1120" height="1583.989">'+root.innerHTML+'</svg>';
+     out.push({label:'Perfiles · hoja '+(i+1),svg:xml});
+    }
+   }
+  }
+ }
+ if(mode!=='barras'&&sheetReady)for(const [i,svg] of FRAME().pages().entries())out.push({label:'Chapas y paneles · hoja '+(i+1),svg});
+ return out;
+}
+let combinedGeneration=0;
+let selectedSheetCut='';
+const sheetToast=document.createElement('div');sheetToast.id='cpSheetToast';sheetToast.setAttribute('role','status');
+sheetToast.innerHTML='<div class="cp-touch-title"></div><div class="cp-touch-actions"><strong></strong><button type="button" data-cut-action="undo" aria-label="Desmarcar una pieza cortada">−</button><button type="button" data-cut-action="done" aria-label="Marcar una pieza cortada">+</button><button type="button" data-cut-action="reset">Reset</button><button type="button" data-cut-action="close">Cerrar</button></div>';
+document.body.append(sheetToast);
+function sheetCutInfo(){return sheetReady?FRAME().cutCatalog().find(x=>x.key===selectedSheetCut):null}
+function sheetDoneMap(){const p=current();if(!p)return {};if(!p.sheetCutProgress||typeof p.sheetCutProgress!=='object')p.sheetCutProgress={};return p.sheetCutProgress}
+function updateSheetToast(){
+ const info=sheetCutInfo();if(!info){sheetToast.classList.remove('active');return}
+ const done=Math.min(info.total,Math.max(0,Number(sheetDoneMap()[info.key])||0));
+ sheetToast.querySelector('.cp-touch-title').textContent=info.label;
+ sheetToast.querySelector('.cp-touch-actions strong').textContent=done+'/'+info.total+' cort. · '+(info.total-done)+' pend.';
+ sheetToast.classList.add('active');
+}
+function paintSheetCuts(){
+ const done=sheetDoneMap(),counts=new Map();
+ $('cpSheetResults').querySelectorAll('.cp-sheet-hit').forEach(hit=>{
+  const key=hit.getAttribute('data-cp-cut-key'),n=Math.max(1,Number(hit.getAttribute('data-cp-cut-count'))||1);
+  const before=counts.get(key)||0;counts.set(key,before+n);
+  const used=Math.max(0,Number(done[key])||0);
+  const complete=used>=before+n,partial=used>before&&used<before+n,selected=key===selectedSheetCut;
+  hit.classList.toggle('cp-done',complete);
+  hit.classList.toggle('cp-partly-done',partial);
+  hit.classList.toggle('cp-pending-selected',selected&&!complete&&!partial);
+  hit.style.setProperty('fill',complete?'rgba(26,111,225,.78)':partial?'rgba(26,111,225,.45)':selected?'rgba(255,195,58,.65)':'transparent','important');
+  hit.style.setProperty('stroke',complete||partial?'#0c4eac':selected?'#a5620c':'none','important');
+  hit.style.setProperty('stroke-width',complete||partial||selected?'.8':'0','important');
+ });
+ updateSheetToast();
+}
+function setSheetDone(delta,reset=false){
+ const info=sheetCutInfo();if(!info)return;
+ const progress=sheetDoneMap(),currentDone=Math.min(info.total,Math.max(0,Number(progress[info.key])||0));
+ const next=reset?0:Math.min(info.total,Math.max(0,currentDone+delta));
+ if(next)progress[info.key]=next;else delete progress[info.key];
+ BAR().saveProjects();paintSheetCuts();
+}
+$('cpSheetResults').addEventListener('click',e=>{
+ const hit=e.target.closest?.('.cp-sheet-hit');if(!hit)return;
+ document.getElementById('selectionToastBtn')?.click();
+ const key=hit.getAttribute('data-cp-cut-key');
+ if(key===selectedSheetCut)setSheetDone(1);else{selectedSheetCut=key;paintSheetCuts()}
+ e.preventDefault();e.stopPropagation();
+});
+$('diagramPanel').addEventListener('pointerup',()=>{selectedSheetCut='';sheetToast.classList.remove('active');paintSheetCuts()},true);
+sheetToast.addEventListener('click',e=>{
+ const action=e.target.closest?.('button[data-cut-action]')?.dataset.cutAction;
+ if(action==='done')setSheetDone(1);
+ if(action==='undo')setSheetDone(-1);
+ if(action==='reset')setSheetDone(0,true);
+ if(action==='close'){selectedSheetCut='';paintSheetCuts()}
+});
+async function renderCombined(){
+ const n=++combinedGeneration;
+ const target=$('cpCombined');if(!target.classList.contains('active'))return;
+ const keepY=window.scrollY, keepX=window.scrollX;
+ try{
+  const all=await pages();if(n!==combinedGeneration||!target.classList.contains('active'))return;
+  const plates=all.filter(x=>!x.label.startsWith('Perfiles'));
+  $('cpBarResults').innerHTML=''; // The original, interactive profile result stays above this section.
+  $('cpSheetResults').innerHTML=plates.length?'<h3>Chapas y paneles</h3>'+plates.map(x=>'<div class="paper">'+x.svg+'</div>').join(''):'';
+  const diagnostic=sheetStockDiagnostic();
+  if(diagnostic.message){
+   const notice=document.createElement('div');notice.className='cp-stock-warning';notice.setAttribute('role','status');notice.textContent=diagnostic.message;
+   $('cpSheetResults').prepend(notice);
+  }
+  paintSheetCuts();
+  window.scrollTo(keepX,keepY);
+  requestAnimationFrame(()=>{if(n===combinedGeneration)window.scrollTo(keepX,keepY)});
+ }catch(e){status('No se pudieron preparar los gráficos: '+e.message)}
+}
+async function canvasFor(svg,preview=false){
+ let doc=new DOMParser().parseFromString(svg,'image/svg+xml'),root=doc.documentElement;
+ const vb=(root.getAttribute('viewBox')||'0 0 210 297').trim().split(/[ ,]+/).map(Number);
+ const photos=[...root.querySelectorAll('image.rey-profile-pdf')].map(el=>({src:el.getAttribute('href')||el.getAttribute('xlink:href'),x:Number(el.getAttribute('x')),y:Number(el.getAttribute('y')),w:Number(el.getAttribute('width')),h:Number(el.getAttribute('height'))}));
+ root.querySelectorAll('image.rey-profile-pdf').forEach(el=>el.remove());
+ const width=preview?500:1654,height=preview?707:2339;
+ root.setAttribute('width',String(width));root.setAttribute('height',String(height));
+ let im=new Image(),src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(root));
+ await new Promise((ok,fail)=>{im.onload=ok;im.onerror=()=>fail(Error('No se pudo dibujar la hoja A4'));im.src=src});
+ let c=document.createElement('canvas');c.width=width;c.height=height;
+ let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+ for(let photo of photos){
+  if(!photo.src)continue;
+  let pic=new Image();try{await new Promise((ok,fail)=>{pic.onload=ok;pic.onerror=fail;pic.src=photo.src});
+   let ratio=Math.min(photo.w/pic.naturalWidth,photo.h/pic.naturalHeight),w=pic.naturalWidth*ratio,h=pic.naturalHeight*ratio;
+   ctx.drawImage(pic,(photo.x+(photo.w-w)/2-vb[0])*c.width/vb[2],(photo.y+(photo.h-h)/2-vb[1])*c.height/vb[3],w*c.width/vb[2],h*c.height/vb[3]);
+  }catch(e){}
+ }
+ return c;
+}
+function closeZoom(){$('cpZoom').classList.remove('active');$('cpZoomImage').removeAttribute('src')}
+function clearExport(){exportToken++;closeZoom();$('cpExportModal').classList.remove('active');$('cpExportInner').replaceChildren();document.body.style.overflow='';exportUrls.forEach(URL.revokeObjectURL);exportUrls=[]}
+$('cpZoomClose').onclick=closeZoom;
+async function openExport(kind){
+ let token=++exportToken;let box=$('cpExportInner');box.innerHTML='<div class="cp-modal-top"><h2>'+kind.toUpperCase()+' · Hojas A4</h2><button id="cpClose">Cerrar</button></div><div class="cp-export-actions"><button id="cpAll">Todas</button><button id="cpNone">Ninguna</button><button id="cpMake">'+(kind==='pdf'?'Crear PDF':'Guardar PNG')+'</button></div><p id="cpLoading">Preparando hojas…</p><div id="cpChoices"></div><div id="cpFiles"></div>';
+ $('cpExportModal').classList.add('active');document.body.style.overflow='hidden';$('cpClose').onclick=clearExport;
+ try{
+  let all=await pages();if(token!==exportToken)return;
+  if(!all.length){$('cpLoading').textContent='Añade material y piezas para generar resultados.';return}
+  let choices=$('cpChoices');
+  all.forEach((v,i)=>{let row=document.createElement('label');row.className='cp-choice';row.innerHTML='<input type="checkbox" checked><span></span><img alt="Vista previa hoja '+(i+1)+'">';row.querySelector('span').textContent=(i+1)+'. '+v.label;choices.append(row)});
+  $('cpLoading').textContent=kind==='png'?'Selecciona hojas. Mantén pulsada una imagen para guardarla.':'Selecciona las hojas para el PDF.';
+  $('cpAll').onclick=()=>choices.querySelectorAll('input').forEach(x=>x.checked=true);
+  $('cpNone').onclick=()=>choices.querySelectorAll('input').forEach(x=>x.checked=false);
+  // Actual PNG previews, rendered sequentially at limited size to avoid iPhone memory peaks.
+  for(let i=0;i<all.length;i++){
+   if(token!==exportToken)return;
+   try{let c=await canvasFor(all[i].svg,true);let img=choices.children[i].querySelector('img');img.src=c.toDataURL('image/png');img.title='Ampliar hoja';img.onclick=e=>{e.preventDefault();e.stopPropagation();$('cpZoomImage').src=img.src;$('cpZoom').classList.add('active')};c.width=c.height=1}
+   catch(e){choices.children[i].querySelector('span').textContent+=' · vista no disponible'}
+  }
+  $('cpMake').onclick=async()=>{
+   let ids=[...choices.children].flatMap((row,i)=>row.querySelector('input').checked?[i]:[]);
+   if(!ids.length){$('cpLoading').textContent='Selecciona alguna hoja.';return}
+   $('cpMake').disabled=true;$('cpLoading').textContent='Generando archivos…';
+   try{
+    let files=[],jpegs=[];for(let i of ids){
+     let c=await canvasFor(all[i].svg);if(token!==exportToken)return;
+     if(kind==='pdf')jpegs.push(FRAME().canvasBytes(c,'image/jpeg'));
+     else files.push(new File([FRAME().canvasBytes(c,'image/png')],'corte_pro_v1.2.2_hoja_'+(i+1)+'.png',{type:'image/png'}));
+     c.width=c.height=1;
+    }
+    if(kind==='pdf')files=[new File([FRAME().makePDF(jpegs)],'corte_pro_v1.2.2_'+safeName(current()?.name||'trabajo')+'.pdf',{type:'application/pdf'})];
+    let links=$('cpFiles');links.replaceChildren();
+    for(let file of files){let url=URL.createObjectURL(file);exportUrls.push(url);let a=document.createElement('a');a.href=url;a.download=file.name;a.textContent='Abrir / guardar '+file.name;links.append(a)}
+    let share=document.createElement('button');share.textContent='Compartir / imprimir';links.append(share);
+    share.onclick=async()=>{try{if(navigator.canShare?.({files}))await navigator.share({files});else links.querySelector('a').click()}catch(e){if(e.name!=='AbortError')$('cpLoading').textContent='Usa los enlaces para guardar las hojas.'}};
+    $('cpLoading').textContent='Archivos preparados.';await share.onclick();
+   }catch(e){$('cpLoading').textContent='Error: '+e.message}
+   finally{$('cpMake').disabled=false}
+  };
+ }catch(e){if(token===exportToken)$('cpLoading').textContent='Error: '+e.message}
+}
+function safeName(s){return String(s).replace(/[^a-z0-9áéíóúñ_-]+/gi,'_').slice(0,64)}
+$('cpPDF').onclick=()=>openExport('pdf');$('cpPNG').onclick=()=>openExport('png');
+
+// Complete backup contains both old stores and the new unified project store.
+const keys=['cutmaster_projects_v10','cutmaster_default_stock_v10','cutmaster_settings_v10','cut_chapa_v2','cut_chapa_v2view','cut_chapa_v2defaults22','cut_chapa_ink','cutting_sheets_data','cutting_pieces_data','corte_pro_projects_v1','corte_pro_default_stock_v1','corte_pro_settings_v1','corte_pro_chapa_v1','corte_pro_chapa_v1view','corte_pro_chapa_v1defaults22','corte_pro_project_sheets_v1','corte_pro_sheet_defaults_v1','corte_pro_chapa_v2','corte_pro_chapa_v2view','corte_pro_chapa_v2defaults22','corte_pro_ink_v1','corte_pro_joint_focus_v1',SHEET_DEFAULTS,PROJECT_SHEETS,MODE];
+let wrap=$('settingsScreen').querySelector('.settings-grid'),card=document.createElement('div');card.className='setting-card';
+const existingSettings=[...wrap.querySelectorAll('.setting-card')];
+const heading=(label)=>{let h=document.createElement('h3');h.className='cp-settings-heading';h.textContent=label;return h};
+wrap.insertBefore(heading('Barras y perfiles'),existingSettings[0]);
+const sheetHeading=heading('Chapas y paneles'),sheetCard=document.createElement('div');sheetCard.className='setting-card cp-sheet-settings';
+sheetCard.innerHTML='<label for="cpSheetKerf"><h4>Disco de chapa (mm)</h4></label><input id="cpSheetKerf" class="setting-input" type="number" min="0" step="0.1" inputmode="decimal"><label for="cpSheetPriority"><h4>Prioridad de optimización</h4></label><select id="cpSheetPriority" class="setting-select"><option value="reuse">Aprovechar recortes</option><option value="area">Menor superficie consumida</option></select><p class="setting-line">El giro y el centrado se eligen en cada pieza.</p><button id="cpSaveSheetStock" class="soft-btn">Guardar almacén actual por defecto</button>';
+wrap.insertBefore(sheetHeading,existingSettings[5]);wrap.insertBefore(sheetCard,existingSettings[5]);
+wrap.insertBefore(heading('Datos y copias'),existingSettings[5]);
+existingSettings[5].style.display='none';
+function refreshSheetSettings(){
+ if(!sheetReady)return;const d=FRAME().getData();
+ if(document.activeElement!==$('cpSheetKerf'))$('cpSheetKerf').value=d.kerf;
+ if(document.activeElement!==$('cpSheetPriority'))$('cpSheetPriority').value=d.priority;
+}
+function applySheetSettings(){
+ if(!sheetReady)return status('Espera a que terminen de cargar los ajustes de chapa.');
+ const kerf=Number($('cpSheetKerf').value);if(!Number.isFinite(kerf)||kerf<0)return status('El grosor del disco debe ser cero o mayor.');
+ let d=FRAME().getData();d.kerf=kerf;d.priority=$('cpSheetPriority').value;
+ FRAME().setData(d);status('Ajustes de chapas guardados.');
+}
+$('cpResetSettings').onclick=()=>{
+ if(!sheetReady){$('cpResetMessage').textContent='Espera a que carguen los ajustes de chapa.';return;}
+ Object.assign(BAR().state.settings,{unit:'mm',kerfMm:4,startMarginMm:20,endMarginMm:20});
+ BAR().saveSettings();
+ $('unitSelect').value='mm';$('kerfInput').value='4';$('startMarginInput').value='20';$('endMarginInput').value='20';
+ // El disco de chapa se almacena por proyecto: restablecer solo el proyecto abierto.
+ const d=FRAME().getData();d.kerf=4;FRAME().setData(d);
+ if(selectedProject){sheets[selectedProject]=FRAME().getData();saveSheets();}
+ $('cpSheetKerf').value='4';profileCache=null;
+ $('cpResetMessage').textContent='Valores predeterminados guardados. Proyectos y almacenes conservados.';
+};
+$('cpSheetKerf').onchange=applySheetSettings;$('cpSheetPriority').onchange=applySheetSettings;
+$('cpSaveSheetStock').onclick=()=>{if(!sheetReady)return;try{localStorage.setItem(SHEET_DEFAULTS,JSON.stringify(FRAME().getData().stock));status('Almacén de chapas guardado como predeterminado.')}catch(e){status('No se pudo guardar el almacén predeterminado.')}};
+card.innerHTML='<h4>Copia completa · Corte Pro</h4><p class="setting-line">Incluye barras, chapas, recortes, paneles, proyectos y ajustes.</p><button id="cpBackup" class="soft-btn">Exportar JSON</button><button id="cpRestore" class="soft-btn">Importar JSON</button><input id="cpRestoreFile" type="file" accept=".json,application/json" hidden>';
+wrap.append(card);
+$('cpBackup').onclick=()=>{
+ if(!sheetReady){status('Espera a que carguen los datos de chapa.');return;}
+ try{BAR().saveProjects(); if(selectedProject)sheets[selectedProject]=FRAME().getData(); localStorage.setItem(PROJECT_SHEETS,JSON.stringify(sheets)); localStorage.setItem('corte_pro_default_stock_v1',JSON.stringify(BAR().state.defaultStock));localStorage.setItem('corte_pro_settings_v1',JSON.stringify(BAR().state.settings));}catch(e){status('No se pudo preparar la copia: '+e.message);return;}
+ let data={app:'Corte Pro',version:1,complete:true,date:new Date().toISOString(),stores:{}};
+ keys.forEach(k=>{try{let v=localStorage.getItem(k);if(v!==null)data.stores[k]=v}catch(e){}});
+ let blob=new Blob([JSON.stringify(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='corte_pro_v1.2.2_copia_completa.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
+};
+$('cpRestore').onclick=()=>$('cpRestoreFile').click();
+$('cpRestoreFile').onchange=async e=>{
+ try{
+  let d=JSON.parse(await e.target.files[0].text());
+  if(d.app!=='Corte Pro'||d.version!==1||!d.stores||typeof d.stores!=='object')throw Error('Formato de copia incompatible');
+  let owned=keys.filter(k=>k.startsWith('corte_pro_')), incoming=owned.filter(k=>Object.hasOwn(d.stores,k)&&typeof d.stores[k]==='string');
+  if(!incoming.length)throw Error('La copia no contiene datos de Corte Pro');
+  let previous={};owned.forEach(k=>previous[k]=localStorage.getItem(k));
+  let checkpoint='corte_pro_previa_restauracion_'+Date.now();localStorage.setItem(checkpoint,JSON.stringify(previous));
+  try{if(d.complete===true)owned.filter(k=>!incoming.includes(k)).forEach(k=>localStorage.removeItem(k));incoming.forEach(k=>localStorage.setItem(k,d.stores[k]))}catch(err){owned.forEach(k=>previous[k]===null?localStorage.removeItem(k):localStorage.setItem(k,previous[k]));throw err}
+  location.reload();
+ }catch(err){status('No se restauró la copia: '+err.message)}finally{e.target.value=''}
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('#leftTopBtn,#rightTopBtn,#saveSettingsBtn'))setTimeout(()=>{let screen=BAR().state.currentScreen;if(['piecesScreen','stockScreen','resultsScreen'].includes(screen))tab=screen;refresh()},1);
+ if(e.target.closest('#loadProjectBtn,.project-row,#createProjectBtn'))setTimeout(()=>{tab=BAR().state.currentScreen==='resultsScreen'?'resultsScreen':'piecesScreen';syncProject();refresh()},100);
+},true);
+setTimeout(()=>{if(BAR().state.currentScreen==='resultsScreen')tab='resultsScreen';refresh()},150);
+})();
+
+</script>
 </body>
 </html>
