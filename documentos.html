@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.71</title>
-<!-- v4.9.71: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.9.71: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.9.71: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.9.71: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.9.71: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.71: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.72</title>
+<!-- v4.9.72: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.9.72: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.9.72: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.72: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.72: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.72: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4556,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.71</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.72</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4592,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.71</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.72</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -5939,7 +5939,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.71', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.72', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5982,7 +5982,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.71',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.72',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -7500,7 +7500,7 @@ function appendRedLineV447(html, inputId){
   }
 
   // El desperdicio es un componente del precio unitario del propio concepto.
-  // Sustituir su importe anterior evita duplicarlo al recalcular Cut Máster.
+  // Sustituir su importe anterior evita duplicarlo al recalcular Corte Pro.
   function setConceptWasteAmount(item, amount, projectId, source){
     const previous=Math.max(0,parseDecimalInputValue(item.cutWasteCost));
     const next=Math.max(0,Number(amount)||0);
@@ -8262,7 +8262,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.71',
+      version:'v4.9.72',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -9199,7 +9199,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.71',
+      version:'v4.9.72',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9256,7 +9256,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.71',
+      version:'v4.9.72',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -11590,7 +11590,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.71',
+      app:'Documentos Rey', version:'v4.9.72',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11727,7 +11727,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.71',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.72',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -15906,7 +15906,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.71', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.72', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16244,7 +16244,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.71',
+        version:'v4.9.72',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16415,7 +16415,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.71',
+      version: 'v4.9.72',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16502,7 +16502,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.71', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.72', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16556,7 +16556,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.71',
+        version: 'v4.9.72',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -18215,7 +18215,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.71',
+      version: 'v4.9.72',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
@@ -21620,7 +21620,7 @@ const mo = new MutationObserver(function(){
     <div id="fabricarTestResultado" class="fabricar-test-result"></div>
     <div class="fabricar-test-actions" style="grid-template-columns:1fr 1fr 1fr 1fr">
       <button type="button" class="all" onclick="seleccionarTodosFabricacionTest()">Todos</button>
-      <button type="button" data-cut-master-fabricacion="1" style="background:#0f766e">Cut Máster</button>
+      <button type="button" data-cut-master-fabricacion="1" style="background:#0f766e">Corte Pro</button>
       <button type="button" style="background:#7c3aed" onclick="return window.mostrarMaterialesDirecto();">Materiales</button>
       <button type="button" class="ok" onclick="confirmarFabricacionTest()">Aceptar</button>
     </div>
@@ -22051,7 +22051,7 @@ const mo = new MutationObserver(function(){
     fabSyncState();
     var estado=document.getElementById('fabricarDespieceEstado');
     function aviso(mensaje){if(estado){estado.textContent=mensaje;estado.style.color='#991b1b';estado.style.background='#fff1f2';estado.scrollIntoView({block:'nearest'});}else if(typeof toast==='function')toast(mensaje);}
-    if(!fabricarSeleccionados.length){aviso('Selecciona al menos un diseño para Cut Máster.');return false;}
+    if(!fabricarSeleccionados.length){aviso('Selecciona al menos un diseño para Corte Pro.');return false;}
     var mats={},falta=[];
     fabricarSeleccionados.forEach(function(code){
       var project=fabProyectoCutMasterDe(code); if(!project){falta.push(code);return;}
@@ -22064,17 +22064,17 @@ const mo = new MutationObserver(function(){
     });
     if(falta.length){aviso('Sin despiece Motor: '+falta.join(', ')+'. Abre cada diseño en Motor, vuelve a Documentos y repite Fabricar.');return false;}
     var materials=Object.keys(mats).map(function(k){return mats[k];}).filter(function(x){return x.pieces.length;});
-    if(!materials.length){aviso('No hay cortes de perfiles para enviar a Cut Máster.');return false;}
-    if(!state){aviso('Documentos todavía está cargando. Vuelve a pulsar Cut Máster.');return false;}
+    if(!materials.length){aviso('No hay cortes de perfiles para enviar a Corte Pro.');return false;}
+    if(!state){aviso('Documentos todavía está cargando. Vuelve a pulsar Corte Pro.');return false;}
     if(!state.documentId)state.documentId='doc_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
     var raw=JSON.stringify({project:{name:'Fabricación · '+fabricarSeleccionados.join(', '),documentId:state.documentId,sourceKey:fabricarSeleccionados.join(','),settings:{unit:'mm',kerfMm:0,colorCuts:true},materials:materials,resultTab:'diagram'}});
     try{sessionStorage.setItem('CUT_MASTER_EXTERNAL_PROJECT',raw);localStorage.setItem('CUT_MASTER_EXTERNAL_PROJECT',raw);sessionStorage.setItem('CUT_MASTER_RETURN_URL','documentos.html');localStorage.setItem('CUT_MASTER_RETURN_URL','documentos.html');}
-    catch(e){aviso('No se pudo preparar Cut Máster: almacenamiento no disponible.');return false;}
+    catch(e){aviso('No se pudo preparar Corte Pro: almacenamiento no disponible.');return false;}
     try{if(typeof window.__reyFabricacionGuardar==='function')await window.__reyFabricacionGuardar();}
-    catch(e){aviso('No se pudo guardar el presupuesto antes de abrir Cut Máster.');return false;}
+    catch(e){aviso('No se pudo guardar el presupuesto antes de abrir Corte Pro.');return false;}
     /* v4.8.6: navegación directa dentro del visor del Index.
        Evita depender de window.parent.abrir(), que puede fallar en iOS/WKWebView. */
-    window.location.href='optimizar_barra.html';return false;
+    window.location.href='corte_pro.html';return false;
   };
   // v4.8.35 - Puente de solo lectura para Materiales.
   // Se define dentro del mismo ámbito de Fabricación para acceder a su selección real.
@@ -22105,7 +22105,7 @@ const mo = new MutationObserver(function(){
       if(!project || !Array.isArray(project.materials) || !project.materials.length){falta.push(code);return;}
       var it=fabFindItemByCode(code), uds=Math.max(1,Number(it&&(it.units||it.uds)||1)||1);
 
-      // PERFILES: el proyecto Cut Máster sigue siendo la garantía del corte.
+      // PERFILES: el proyecto Corte Pro sigue siendo la garantía del corte.
       // Si Motor guardó el despiece completo, añadimos precio y referencia comercial.
       project.materials.forEach(function(mat){
         var stock=(Array.isArray(mat.stock)&&mat.stock.length)?mat.stock[0]:null;
