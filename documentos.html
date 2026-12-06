@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.73</title>
-<!-- v4.9.73: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.9.73: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.9.73: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.9.73: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.9.73: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.73: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.79</title>
+<!-- v4.9.79: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.9.79: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.9.79: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.79: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.79: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.79: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4556,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.73</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.79</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4592,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.73</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.79</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -5007,6 +5007,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
   const CIERRE_DESIGN_OPEN_KEY = 'REY_CIERRE_DESIGN_OPEN_V1';
   const CIERRE_DESIGN_RETURN_KEY = 'REY_CIERRE_DESIGN_RETURN_V1';
   let designReturnAppliedThisLaunch = false;
+  let motorPriceReturnAppliedThisLaunch = false;
   let initialDesignReturnsDone = false;
   const DESIGN_APP_URL = 'ventana.html'; // v2.86.04: Ventana Pro conectada con retorno de imagen
   const MODULES_APP_URL = 'modulos.html'; // v3.2: Módulos conectado con retorno de imagen
@@ -5939,7 +5940,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.73', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.79', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5982,7 +5983,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.73',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.79',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -8262,7 +8263,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.73',
+      version:'v4.9.79',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -9199,7 +9200,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.73',
+      version:'v4.9.79',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9256,7 +9257,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.73',
+      version:'v4.9.79',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -11590,7 +11591,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.73',
+      app:'Documentos Rey', version:'v4.9.79',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11727,7 +11728,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.73',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.79',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -12054,7 +12055,9 @@ COLOCACIÓN INCLUIDA` }
     add(root, 'rect', { x, y:y+headerH-(conceptLineWidth/2), width:w, height:conceptLineWidth, fill:conceptLineColor, stroke:'none' });
 
     if(!isSimpleBudget()){
-      addText(root, x+70, y+15, 'GRÁFICO', { fs:isFacturaDocument() ? 13 : 12, fw:'700', anchor:'middle', fill:s.titleColor });
+      const viewLabel = item.graphicView === 'interior' ? 'VISTA INTERIOR' : item.graphicView === 'exterior' ? 'VISTA EXTERIOR' : 'GRÁFICO';
+      addText(root, x+70, y+15, viewLabel, { fs:isFacturaDocument() ? 13 : 12, fw:'700', anchor:'middle', fill:s.titleColor });
+      if(getDocumentType() === 'presupuesto') hit(root, x+1, y+1, 165, headerH-2, () => openEdit('graphicView', 'Vista del gráfico ' + item.code, Number(item.code.slice(1))-1), 'Elegir vista ' + item.code);
       addText(root, x+173, y+15, 'CONCEPTO', { fs:isFacturaDocument() ? 13 : 12, fw:'700', fill:s.titleColor });
     }else{
       addText(root, x+10, y+15, 'CONCEPTO', { fs:12, fw:'700', fill:s.titleColor });
@@ -12525,6 +12528,45 @@ COLOCACIÓN INCLUIDA` }
     openEdit('conceptImage', 'Gráfico ' + code, index);
   }
 
+  function motorDirectConfigV4976(item){
+    const w=item && (item.configuracionVentana || item.alu600PriceData?.ventana);
+    if(!w || w.schema!=='rey-window-v1' || !w.serie?.nombre || !w.medidas || !w.opciones || !w.acabado) return null;
+    const g=item.ventanaProDesign?.geometry;
+    if(!g || g.fijoSuperior || g.fijoInferior || g.fijoIzquierdo || g.fijoDerecho || g.modoArco || (w.modulos||[]).length>1) return null;
+    // Los tapajuntas se restauran desde la configuración de Motor, no desde los cortes.
+    if((item.despieceFabricacion?.barras||[]).some(b=>b.categoriaCoste==='tapajuntas') && !w.opciones.tapajuntas?.config) return null;
+    return w;
+  }
+  async function openMotorDirectV4976(index){
+    const item=state.items[index], w=motorDirectConfigV4976(item);
+    if(!w){toast('Esta configuración necesita abrirse desde Ventana Pro');return;}
+    ensureStableDocumentId(state);
+    try{
+      await persistCurrent();
+      const entries={
+        REY_BUDGET_CUT_CONTEXT_V1:JSON.stringify({documentId:state.documentId,index,sourceKey:'V'+(index+1)}),
+        [DESIGN_RETURN_INDEX_KEY]:String(index),
+        REY_MOTOR_WINDOW_IN_V1:JSON.stringify(w),
+        REY_MOTOR_FROM_DOCUMENTOS_V1:'1',
+        REY_MOTOR_RETURN_URL_V1:'',
+        REY_MOTOR_DESIGN_IMG_V1:'',
+        [DESIGN_RETURN_STATE_KEY]:JSON.stringify({index,design:item.ventanaProDesign})
+      };
+      const clear=[DESIGN_OPEN_STATE_KEY,DESIGN_RETURN_IMG_KEY,'REY_FAB_RECUPERAR_V1','REY_MOTOR_DESPIECE_RETURN_V1','ALU600_PRICE_RETURN_V1','REY_MOTOR_CUT_RETURN_SNAPSHOT_V1'];
+      for(const key of clear){try{sessionStorage.removeItem(key);}catch(_){}try{localStorage.removeItem(key);}catch(_){}}
+      for(const [key,value] of Object.entries(entries)){
+        sessionStorage.setItem(key,value);
+        try{localStorage.setItem(key,value);}catch(_){try{localStorage.removeItem(key);}catch(__){}}
+      }
+      // El gráfico no se sustituye en este flujo: se conserva el diseño existente.
+      const url='motor_series.html';
+      try{
+        if(window.parent && window.parent!==window && typeof window.parent.abrir==='function'){window.parent.abrir(url);return;}
+      }catch(_){} // iframe aislado: navegar dentro del marco, igual que Rediseñar
+      window.location.href=url;
+    }catch(e){toast('No se pudo abrir Motor: '+String(e.message||e));}
+  }
+
   async function openDesignForConcept(index){
     const safeIndex = Number(index);
     if(!Number.isFinite(safeIndex) || !state.items[safeIndex]) return;
@@ -12544,7 +12586,7 @@ COLOCACIÓN INCLUIDA` }
     try{
       const design = state.items[safeIndex].ventanaProDesign;
       if(design && design.version === 1){
-        const payload = JSON.stringify({index:safeIndex, design:design});
+        const payload = JSON.stringify({index:safeIndex, design:design, motor:state.items[safeIndex].configuracionVentana || state.items[safeIndex].alu600PriceData?.ventana || null});
         sessionStorage.setItem(DESIGN_OPEN_STATE_KEY, payload);
         localStorage.setItem(DESIGN_OPEN_STATE_KEY, payload);
       }else{
@@ -13094,6 +13136,7 @@ COLOCACIÓN INCLUIDA` }
     delete it.alu600PriceData.image; delete it.alu600PriceData.design;
     if(String(payload.origen || payload.origin || '').toLowerCase()==='cierre')
       applyCierreEditableDesign(idx);
+    if(payload.ventana) it.configuracionVentana = JSON.parse(JSON.stringify(payload.ventana));
     // Fabricación: guardar dentro de la V el MISMO despiece calculado por Motor.
     if(payload.despiece && Array.isArray(payload.despiece.barras) && payload.despiece.barras.length){
       it.despieceFabricacion = JSON.parse(JSON.stringify(payload.despiece));
@@ -13133,6 +13176,8 @@ COLOCACIÓN INCLUIDA` }
     try{ sessionStorage.removeItem('ALU600_AUTODATA_V1'); }catch(_){}
     try{ localStorage.removeItem('ALU600_AUTODATA_V1'); }catch(_){}
 
+    motorPriceReturnAppliedThisLaunch = true;
+    hideDocumentsHome();
     render();
     toast('Precio 600 insertado en ' + (it.code || ('V' + (idx + 1))));
     return true;
@@ -14099,10 +14144,31 @@ body.innerHTML = `
         productImageDraft = '';
         openEdit('catalogForm', (productEditIndex != null && productEditIndex >= 0) ? 'Editar producto' : 'Nuevo producto', productEditIndex);
       };
-    } else if(type === 'conceptImage'){
+    } else if(type === 'graphicView'){
+      const idx = Number(index);
+      const item = state.items[idx];
+      if(!item) return;
+      const selected = ['interior','exterior'].includes(item.graphicView) ? item.graphicView : '';
+      body.innerHTML = `<div class="sheet-actions" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px">${[['','Gráfico'],['interior','Vista interior'],['exterior','Vista exterior']].map(([value,label],i)=>`<button type="button" id="graphicView${i}" class="btn ${selected===value?'btn-success':'btn-primary'}" style="padding:8px 3px;font-size:13px" aria-pressed="${selected===value}">${label}</button>`).join('')}</div><div class="sheet-actions"><button type="button" class="btn btn-light" id="sheetCancel">Cancelar</button></div>`;
+      ['', 'interior', 'exterior'].forEach((value,i)=>{
+        $('graphicView'+i).onclick = async function(){
+          if(state.items[idx] !== item) return;
+          if(value) item.graphicView = value; else delete item.graphicView;
+          closeSheet();
+          await render();
+        };
+      });
+    } else if(type === 'conceptImage' || type === 'conceptImageOther'){
       const idx = index == null ? -1 : Number(index);
       const item = idx >= 0 ? state.items[idx] : null;
       const currentImg = item && item.image ? String(item.image) : '';
+      if(type==='conceptImage' && getDocumentType()==='presupuesto' && motorDirectConfigV4976(item)){
+        body.innerHTML=`<div class="sheet-actions" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px"><button type="button" class="btn btn-success" id="btnDirectRedesign">Rediseñar</button><button type="button" class="btn btn-primary" id="btnDirectMotor">Motor</button><button type="button" class="btn btn-light" id="sheetCancel">Cancelar</button></div><div class="sheet-actions"><button type="button" class="btn btn-light" id="btnDirectOther">Otras opciones de gráfico</button></div>`;
+        $('btnDirectRedesign').onclick=()=>openDesignForConcept(idx);
+        $('btnDirectMotor').onclick=()=>openMotorDirectV4976(idx);
+        $('btnDirectOther').onclick=()=>openEdit('conceptImageOther','Gráfico '+item.code,idx);
+      }else{
+
       body.innerHTML = `
         <label>Gráfico del concepto</label>
         <div id="conceptImagePreviewWrap">${currentImg ? `<img class="catalog-thumb" src="${esc(currentImg)}" alt="" style="width:140px;height:110px;object-fit:contain;background:#fff">` : `<div class="saved-item template-card" style="padding:12px 14px">Sin imagen</div>`}</div>
@@ -14136,7 +14202,7 @@ body.innerHTML = `
           openEdit('conceptImage', 'Gráfico ' + state.items[idx].code, idx);
           toast('Imagen eliminada');
         }
-      };    } else if(type === 'templates'){
+      }; }   } else if(type === 'templates'){
       // v2.89.08.10.2.4 - Plantillas nacen completas: herramientas + tarjetas compactas + categorías.
       const templates = getConceptTemplates();
 
@@ -15923,7 +15989,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.73', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.79', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16261,7 +16327,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.73',
+        version:'v4.9.79',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16432,7 +16498,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.73',
+      version: 'v4.9.79',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16519,7 +16585,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.73', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.79', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16573,7 +16639,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.73',
+        version: 'v4.9.79',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -17202,9 +17268,9 @@ $('btnExport').addEventListener('click', async function(){
     handleStartFromFacturacion();
     const budgetReturnV458 = new URLSearchParams(location.search || '').get('budget_return') === '1';
     const catalogBackV468 = new URLSearchParams(location.search || '').get('catalog_back') === '1';
-    if(designReturnAppliedThisLaunch || cierreReturnAppliedV462 || externalReturnAppliedV458 || budgetReturnV458 || catalogBackV468 || launchedFromFacturacion || $('editSheet').classList.contains('show')) hideDocumentsHome();
+    if(motorPriceReturnAppliedThisLaunch || designReturnAppliedThisLaunch || cierreReturnAppliedV462 || externalReturnAppliedV458 || budgetReturnV458 || catalogBackV468 || launchedFromFacturacion || $('editSheet').classList.contains('show')) hideDocumentsHome();
     else showDocumentsHome();
-    if(budgetReturnV458 && !designReturnAppliedThisLaunch && !cierreReturnAppliedV462 && !externalReturnAppliedV458) toast('No se recibió el gráfico; prueba a añadirlo de nuevo');
+    if(budgetReturnV458 && !motorPriceReturnAppliedThisLaunch && !designReturnAppliedThisLaunch && !cierreReturnAppliedV462 && !externalReturnAppliedV458) toast('No se recibió el gráfico; prueba a añadirlo de nuevo');
     scheduleSavedListWarmup();
 
   /* v2.86.04 - IVA conectado al motor principal */
@@ -18232,7 +18298,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.73',
+      version: 'v4.9.79',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',

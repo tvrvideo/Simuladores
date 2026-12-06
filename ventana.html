@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v96.2.17</title>
+    <title>Ventana Pro v96.2.21</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1244,7 +1244,7 @@ body.dock-off #canvasDock{
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v96.2.17"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.17</span></div>
+<div class="top-title" aria-label="Ventana Pro v96.2.21"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.21</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -2662,6 +2662,13 @@ function aplicarRellenoMarco(ctx){
         generarDespieceCOR2300();
     }
     
+    function seleccionarTipoManilla(i,t) {
+        const m=hojasData[i].manilla;
+        m.enabled=t!=='none';
+        if(m.enabled) m.type=t;
+        document.getElementById(`manillaCheck${i}`).checked=m.enabled;
+        toggleManillaVisibility(i); actualizarVista();
+    }
     function toggleManilla(hojaIndex) {
         hojasData[hojaIndex].manilla.enabled = !hojasData[hojaIndex].manilla.enabled;
         toggleManillaVisibility(hojaIndex);
@@ -4335,8 +4342,12 @@ function cambiarColorMarco(c) {
                     <input type="number" id="anchoHoja${i}" value="${hojasData[i].savedAncho || Math.round(anchoDisponible / n)}" onchange="ajustarAnchos(${i}); actualizarVista();">
                     
                     <div class="option-group" id="manillaGroup${i}" style="display:${manillaDisplay}">
-                        <input type="checkbox" id="manillaCheck${i}" ${manillaChecked} onchange="toggleManilla(${i});">
-                        <label for="manillaCheck${i}">Manilla</label>
+                        <input type="checkbox" id="manillaCheck${i}" ${manillaChecked} hidden>
+                        <select aria-label="Tipo de manilla" onchange="seleccionarTipoManilla(${i},this.value)">
+                          <option value="none" ${!hojasData[i].manilla.enabled?'selected':''}>Sin manilla</option>
+                          <option value="window" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type!=='door'?'selected':''}>Ventana</option>
+                          <option value="door" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='door'?'selected':''}>Puerta</option>
+                        </select>
                         <span class="color-selector ${manillaColorBlackSelected}" style="background:black" onclick="cambiarColorManillaHoja(${i}, 'black');"></span>
                         <span class="color-selector ${manillaColorWhiteSelected}" style="background:white" onclick="cambiarColorManillaHoja(${i}, 'white');"></span>
                         <div id="corredera-manilla-side${i}" style="display: ${aperturaSeleccionada === 'corredera' && hojasData[i].manilla.enabled ? 'flex' : 'none'};">
@@ -5355,6 +5366,13 @@ function cambiarColorMarco(c) {
         return 2 * radio * Math.asin(Math.min(1, mitad / radio));
     }
 
+    function dibujarManillaPuerta(ctx,x,y,color,dir) {
+        ctx.save(); ctx.translate(x,y); ctx.scale(esc,esc);
+        ctx.fillStyle=color; ctx.strokeStyle=color==='white'?'#555':'#ddd'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(-17.5,-117.5); ctx.quadraticCurveTo(-17.5,-135,0,-135); ctx.quadraticCurveTo(17.5,-135,17.5,-117.5); ctx.lineTo(17.5,117.5); ctx.quadraticCurveTo(17.5,135,0,135); ctx.quadraticCurveTo(-17.5,135,-17.5,117.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,-55); ctx.quadraticCurveTo(dir*75,-70,dir*145,-45); ctx.lineTo(dir*145,-25); ctx.quadraticCurveTo(dir*75,-43,0,-28); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=color==='white'?'#555':'#ddd'; ctx.beginPath(); ctx.arc(0,55,6,0,Math.PI*2); ctx.fill(); ctx.fillRect(-3,55,6,13); ctx.restore();
+    }
     function dibujarManilla(ctx, manillaX, manillaY, color, verticalManilla, isSliding) {
         ctx.fillStyle = color;
         ctx.strokeStyle = color === 'white' ? 'black' : 'white';
@@ -6327,7 +6345,9 @@ function cambiarColorMarco(c) {
                         }
                     }
                     if (manillaX && manillaY) {
-                        dibujarManilla(ctx, manillaX, manillaY, manillaColor, verticalManilla, isSlidingManilla);
+                        if (hojasData[i].manilla.type==='door' && verticalManilla && !isSlidingManilla) {
+                            dibujarManillaPuerta(ctx,manillaX,manillaY,manillaColor,manillaX < (xHojaLeft+xHojaRight)/2 ? 1 : -1);
+                        } else dibujarManilla(ctx, manillaX, manillaY, manillaColor, verticalManilla, isSlidingManilla);
                     }
                 }
                 
@@ -9848,6 +9868,8 @@ function volverIndexSeguro(){
     // Se aplica después de la restauración global y de los controles de carga.
     setTimeout(function(){
       if(applyFullDesign(payload && payload.design)){
+        window.__reySavedMotorConfig = payload.motor || null;
+        window.__reySavedDesignSeries = document.getElementById('presetSerie').value;
         try{ sessionStorage.removeItem(DESIGN_OPEN_KEY); }catch(e){}
         try{ localStorage.removeItem(DESIGN_OPEN_KEY); }catch(e){}
       }
@@ -10373,12 +10395,24 @@ function volverIndexSeguro(){
     try{
       const res=resolverSerieMotor();
       if(!res.ok){alert(res.mensaje);return;}
-      let serieMotor=res.motor;
-      if(res.requiereEleccion){serieMotor=await elegirSerieCEMotor(res.familia,res.idVentana);if(!serieMotor)return;}
+      const original=window.__reySavedMotorConfig;
+      const sameDesignSeries=window.__reySavedDesignSeries===document.getElementById('presetSerie').value;
+      let serieMotor=(sameDesignSeries && original?.serie?.nombre && serieMotorExiste(original.serie.nombre))?original.serie.nombre:res.motor;
+      if(res.requiereEleccion && !serieMotor){serieMotor=await elegirSerieCEMotor(res.familia,res.idVentana);if(!serieMotor)return;}
       /* En Puerta CE, COR-2300 usa la configuración específica Puerta 2300 existente en Motor. */
       const serieSel=document.getElementById('presetSerie');
       if(serieSel&&serieSel.value==='puertace'&&serieMotor==='COR-2300') serieMotor='Puerta 2300';
-      const data=window.obtenerVentanaParaMotor(serieMotor); const raw=JSON.stringify(data);
+      const data=window.obtenerVentanaParaMotor(serieMotor);
+      const saved=window.__reySavedMotorConfig;
+      if(saved && saved.serie && String(saved.serie.nombre||saved.serie.motor||'').toLowerCase()===String(serieMotor||'').toLowerCase()){
+        if(saved.acabado) data.acabado=JSON.parse(JSON.stringify(saved.acabado));
+        if(saved.opciones){
+          const persianaActiva=data.opciones.persiana.activo;
+          data.opciones={...data.opciones,...JSON.parse(JSON.stringify(saved.opciones))};
+          data.opciones.persiana={...data.opciones.persiana,activo:persianaActiva};
+        }
+      }
+      const raw=JSON.stringify(data);
       /* v95.9: conserva el origen Documentos y el gráfico para retorno directo desde Motor. */
       try{
         const IDX='presupuesto_visual_design_target_index_v1';
