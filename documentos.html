@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.79</title>
-<!-- v4.9.79: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.9.79: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.9.79: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.9.79: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.9.79: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.79: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.80</title>
+<!-- v4.9.80: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.9.80: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.9.80: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.80: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.80: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.80: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4556,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.79</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.80</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4592,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.79</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.80</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -5940,7 +5940,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.79', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.80', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5983,7 +5983,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.79',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.80',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -8263,7 +8263,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.79',
+      version:'v4.9.80',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -9200,7 +9200,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.79',
+      version:'v4.9.80',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9257,7 +9257,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.79',
+      version:'v4.9.80',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -10644,6 +10644,7 @@ COLOCACIÓN INCLUIDA` }
         svg.appendChild(fabSvgEl('rect',{x:imgX,y:imgY,width:imgW,height:imgH,fill:'#ffffff',stroke:graphStroke,'stroke-width':graphStrokeW}));
         var pad = modoNotas ? 0 : 4;
         var im = fabSvgEl('image',{x:imgX+pad,y:imgY+pad,width:imgW-pad*2,height:imgH-pad*2,preserveAspectRatio:'xMidYMid meet'});
+        im.setAttribute('data-rey-preview', '1');
         im.setAttribute('href', src);
         im.setAttributeNS('http://www.w3.org/1999/xlink','href', src);
         svg.appendChild(im);
@@ -11591,7 +11592,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.79',
+      app:'Documentos Rey', version:'v4.9.80',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11728,7 +11729,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.79',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.80',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -15989,7 +15990,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.79', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.80', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16327,7 +16328,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.79',
+        version:'v4.9.80',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16498,7 +16499,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.79',
+      version: 'v4.9.80',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16585,7 +16586,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.79', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.80', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16639,7 +16640,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.79',
+        version: 'v4.9.80',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -18298,7 +18299,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.79',
+      version: 'v4.9.80',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
@@ -23528,6 +23529,49 @@ function read(){return new Promise((resolve,reject)=>{if(!window.indexedDB)retur
 async function open(){lastFocus=document.activeElement;lastFocus?.blur();panel.hidden=false;const g=++generation;list.textContent='Cargando notas…';$('vpNotesCount').textContent='';back.hidden=true;try{notes=(await read()).filter(n=>n&&typeof n==='object').sort((a,b)=>String(b.start||'').localeCompare(String(a.start||'')));if(g!==generation)return;limit=80;render();}catch(e){if(g===generation)list.textContent=e.message;}}
 function close(){generation++;panel.hidden=true;search.blur();}
 $('btnHomeNotes').onclick=open;$('vpNotesOpen').onclick=open;$('vpNotesEditOpen').onclick=open;$('vpNotesClose').onclick=close;back.onclick=render;search.oninput=()=>{limit=80;render();list.scrollTop=0;};$('vpNotesClear').onclick=()=>{search.value='';limit=80;render();};panel.addEventListener('click',e=>{if(e.target===panel)close();});
+})();
+</script>
+
+
+<style>
+#reyImageViewer{position:fixed;inset:0;z-index:2147483647;background:#243440;color:#fff;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px;overscroll-behavior:contain}
+#reyImageViewer[hidden]{display:none!important}
+#reyImageViewer .rey-image-area{flex:1;min-height:0;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
+#reyImageViewer img{max-width:100%;max-height:100%;object-fit:contain;display:block;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#reyImageViewer footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#reyImageViewer button{border:0;border-radius:12px;min-height:44px;color:white;font-weight:800;background:#2378a5}
+#reyImageClose{background:#c83b35!important}
+#reyImageStatus{font-size:12px;text-align:center;min-height:16px}
+img.catalog-thumb,[data-rey-preview]{cursor:zoom-in}
+@media print{#reyImageViewer{display:none!important}}
+</style>
+<section id="reyImageViewer" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+<strong id="reyImageTitle">Imagen ampliada</strong><div class="rey-image-area"><img id="reyImageFull" alt="Imagen ampliada"></div><div id="reyImageStatus" role="status">Mantén pulsada la imagen para guardarla.</div><footer><button type="button" id="reyImageClose">Cerrar</button><button type="button" id="reyImageExport">PNG</button></footer></section>
+<script>
+(function(){
+ const viewer=document.getElementById('reyImageViewer'), img=document.getElementById('reyImageFull'), status=document.getElementById('reyImageStatus'), exportBtn=document.getElementById('reyImageExport');
+ let generation=0, oldOverflow='', oldFocus=null, png=null, filename='imagen.png';
+ function close(){generation++;viewer.hidden=true;img.removeAttribute('src');png=null;document.body.style.overflow=oldOverflow;if(oldFocus&&oldFocus.isConnected){try{oldFocus.focus({preventScroll:true});}catch(e){}}}
+ function open(target){
+  const card=target.closest('.catalog-card-media,.catalog-product-action-head');
+  const name=card&&card.querySelector('.catalog-name,.catalog-product-action-title');
+  const title=name?name.textContent.trim():'Imagen ampliada';
+  filename=(name?title.replace(/[^a-zA-Z0-9áéíóúñ _-]/gi,'_').slice(0,100):'imagen')+'.png';
+  document.getElementById('reyImageTitle').textContent=title;
+  let candidates=[];try{candidates=JSON.parse(target.getAttribute('data-catalog-image')||'[]');}catch(e){}
+  const src=target.currentSrc||target.getAttribute('src')||target.getAttribute('href')||target.getAttributeNS('http://www.w3.org/1999/xlink','href');
+  candidates=Array.from(new Set([...(Array.isArray(candidates)?candidates:[]),src].filter(Boolean)));
+  if(!candidates.length)return;
+  oldFocus=document.activeElement;oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';viewer.hidden=false;png=null;exportBtn.disabled=true;status.textContent='Cargando imagen…';const g=++generation;
+  let i=0;
+  img.onerror=function(){if(g!==generation)return;if(++i<candidates.length)img.src=candidates[i];else status.textContent='No se pudo cargar la imagen.';};
+  img.onload=function(){if(g!==generation)return;status.textContent='Mantén pulsada la imagen para guardarla.';try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);c.toBlob(function(b){if(g!==generation)return;png=b;exportBtn.disabled=!b;if(!b)status.textContent='PNG no disponible. Mantén pulsada la imagen.';},'image/png');}catch(e){status.textContent='PNG no disponible para esta imagen externa. Mantén pulsada la imagen.';}};
+  img.src=candidates[0];
+ }
+ document.addEventListener('click',function(e){const t=e.target.closest&&e.target.closest('img.catalog-thumb, image[data-rey-preview]');if(!t||viewer.contains(t))return;e.preventDefault();e.stopImmediatePropagation();open(t);},true);
+ document.getElementById('reyImageClose').onclick=close;
+ document.addEventListener('keydown',function(e){if(!viewer.hidden&&e.key==='Escape'){e.preventDefault();close();}});
+ exportBtn.onclick=async function(){if(!png)return;const b=png;try{const f=new File([b],filename,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e.name==='AbortError')return;}const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);};
 })();
 </script>
 
