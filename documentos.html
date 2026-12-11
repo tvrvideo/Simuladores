@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.90</title>
-<!-- v4.9.90: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.9.90: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.9.90: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.9.90: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.9.90: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.90: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.91</title>
+<!-- v4.9.91: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.9.91: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.9.91: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.91: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.91: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.91: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4556,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.90</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.91</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4592,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.90</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.91</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -5940,7 +5940,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.90', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.91', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5983,7 +5983,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.90',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.91',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -7725,6 +7725,12 @@ function appendRedLineV447(html, inputId){
       return true;
     }
 
+    // CP: modo exclusivo IndexedDB activado expresamente tras verificar compatibilidad.
+    if(key === 'documentos_rey_codigos_postales_v1' && lsGet('documentos_rey_codigos_postales_v1_solo_idb') === '1'){
+      if(!idbOk){ showStorageFailure(); return false; }
+      clearStorageFailure(); return true;
+    }
+
     // Mantiene compatibilidad antigua solo si el dato no es demasiado grande.
     // Los documentos pesados con imágenes quedan completos en IndexedDB.
     if(raw.length <= maxLocalStorageMirror){
@@ -7794,8 +7800,7 @@ function appendRedLineV447(html, inputId){
 
   async function savePostalCodesDatabase(data){
     try{
-      await storageSetJSON(CP_DB_KEY, Array.isArray(data) ? data : []);
-      return true;
+      return await storageSetJSON(CP_DB_KEY, Array.isArray(data) ? data : []);
     }catch(_){
       return false;
     }
@@ -7949,7 +7954,7 @@ function appendRedLineV447(html, inputId){
       return false;
     }
 
-    await savePostalCodesDatabase(normalized);
+    if(!await savePostalCodesDatabase(normalized)){ toast("No se pudo guardar la base CP"); return false; }
     try{ localStorage.setItem('documentos_rey_codigos_postales_count_v1', String(normalized.length)); }catch(_){}
     toast('Códigos postales cargados: ' + normalized.length + ' registros');
     return true;
@@ -8149,7 +8154,7 @@ function appendRedLineV447(html, inputId){
       if(idx >= 0) arr[idx] = Object.assign({}, arr[idx], rec);
       else arr.push(rec);
 
-      await savePostalCodesDatabase(arr);
+      if(!await savePostalCodesDatabase(arr)) return false;
       try{ localStorage.setItem('documentos_rey_codigos_postales_count_v1', String(arr.length)); }catch(_){}
       toast('Base CP actualizada: ' + cp);
       return true;
@@ -8263,7 +8268,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.90',
+      version:'v4.9.91',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -9210,7 +9215,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.90',
+      version:'v4.9.91',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9267,7 +9272,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.90',
+      version:'v4.9.91',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -11602,7 +11607,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.90',
+      app:'Documentos Rey', version:'v4.9.91',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11739,7 +11744,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.90',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.91',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -16060,7 +16065,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.90', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.91', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16398,7 +16403,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.90',
+        version:'v4.9.91',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16569,7 +16574,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.90',
+      version: 'v4.9.91',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16656,7 +16661,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.90', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.91', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16710,7 +16715,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.90',
+        version: 'v4.9.91',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -18373,7 +18378,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.90',
+      version: 'v4.9.91',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
@@ -20602,6 +20607,14 @@ const mo = new MutationObserver(function(){
       <button type="button" class="btn" id="cpIdExportBtn">Exportar CSV</button>
     </div>
 
+    <details style="margin:8px 0;font-size:13px">
+      <summary style="font-weight:800;cursor:pointer">Almacenamiento de códigos postales</summary>
+      <p>La copia antigua se conserva por compatibilidad. Libérala únicamente cuando las demás aplicaciones que usan CP estén preparadas para IndexedDB. Exporta antes una copia CSV.</p>
+      <button type="button" class="btn" id="cpStorageCheck" style="width:100%;margin-bottom:5px">Comprobar copias CP</button>
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="cpStorageConfirm" style="width:auto"> He comprobado las otras aplicaciones y exportado una copia.</label>
+      <button type="button" class="btn btn-primary" id="cpStorageRelease" style="width:100%;margin-top:5px">Liberar copia de LocalStorage</button>
+      <div id="cpStorageResult" role="status" style="white-space:pre-line;margin-top:8px"></div>
+    </details>
     <div id="cpIdStatus" class="cp-id-status">Editor CP por ID interno.</div>
     <div id="cpIdResults" class="cp-id-results"></div>
 
@@ -20825,7 +20838,7 @@ const mo = new MutationObserver(function(){
       }));
     }catch(_){}
     try{ localStorage.setItem('documentos_rey_codigos_postales_count_v1', String(clean.length)); }catch(_){}
-    try{ localStorage.setItem(KEY, raw); }catch(_){}
+    try{ if(localStorage.getItem('documentos_rey_codigos_postales_v1_solo_idb') !== '1') localStorage.setItem(KEY, raw); }catch(_){}
 
     const verifyRaw = await readRaw();
     const verify = Array.isArray(verifyRaw) ? verifyRaw : [];
@@ -23713,6 +23726,37 @@ img.catalog-thumb,[data-rey-preview]{cursor:zoom-in}
 })();
 </script>
 
+<script>
+(function(){
+  var key='documentos_rey_codigos_postales_v1', flag='documentos_rey_codigos_postales_v1_solo_idb';
+  var check=document.getElementById('cpStorageCheck'), release=document.getElementById('cpStorageRelease'), out=document.getElementById('cpStorageResult');
+  if(!check||!release||!out)return;
+  function read(){return new Promise(function(resolve,reject){
+    var r=indexedDB.open('presupuesto_directo_pdf_db',1);
+    r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv');};
+    r.onerror=function(){reject(r.error);};
+    r.onsuccess=function(){var db=r.result;try{var tx=db.transaction('kv','readonly'), q=tx.objectStore('kv').get(key);var value; q.onsuccess=function(){value=q.result;};tx.oncomplete=function(){db.close();resolve(value);};tx.onabort=tx.onerror=function(){db.close();reject(tx.error||new Error('Lectura fallida'));};}catch(e){db.close();reject(e);}};
+  });}
+  function array(raw){if(raw==null)return null;var a=typeof raw==='string'?JSON.parse(raw):raw;if(!Array.isArray(a))throw new Error('Formato CP no válido');return a;}
+  async function run(remove){
+    check.disabled=release.disabled=true;
+    try{
+      var old=localStorage.getItem(key), a=array(old), b=array(await read());
+      var equal=!!(a&&b&&b.length&&JSON.stringify(a)===JSON.stringify(b));
+      out.textContent='LocalStorage: '+(a?a.length+' registros':'sin copia')+' · IndexedDB: '+(b?b.length+' registros':'sin copia')+'\n'+(equal?'Copias idénticas.':a?'Las copias no coinciden o falta IndexedDB. No se eliminará nada.':'No hay copia antigua que liberar.');
+      if(!remove)return;
+      if(!document.getElementById('cpStorageConfirm').checked){out.textContent+='\nMarca la comprobación antes de liberar.';return;}
+      if(!equal)return;
+      if(localStorage.getItem(key)!==old)throw new Error('La copia ha cambiado; repite la comprobación');
+      localStorage.setItem(flag,'1');
+      localStorage.removeItem(key);
+      out.textContent='Copia antigua liberada. '+b.length+' registros conservados en IndexedDB. Ahorro estimado: '+(old.length*2/1048576).toFixed(2)+' MB.';
+    }catch(e){out.textContent='No se ha podido completar: '+(e.message||e);}
+    finally{check.disabled=release.disabled=false;}
+  }
+  check.onclick=function(){run(false);};release.onclick=function(){run(true);};
+})();
+</script>
 </body>
 </html>
 <!-- v4.5.2: textarea nativo en conceptos + compatibilidad Android -->
