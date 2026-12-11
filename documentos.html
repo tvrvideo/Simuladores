@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.84</title>
-<!-- v4.9.84: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.9.84: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.9.84: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.9.84: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.9.84: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.84: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.88</title>
+<!-- v4.9.88: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.9.88: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.9.88: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.88: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.88: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.88: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4556,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.84</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.88</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4592,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.84</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.88</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -5940,7 +5940,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.84', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.88', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5983,7 +5983,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.84',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.88',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -8263,7 +8263,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.84',
+      version:'v4.9.88',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -8904,7 +8904,7 @@ COLOCACIÓN INCLUIDA` }
     if(!raw) return false;
     let product = null;
     try{ product = JSON.parse(raw); }catch(_){ product = null; }
-    if(product && String(product.origen||'').toLowerCase()==='tejados' &&
+    if(product && ['tejados','rejilla'].includes(String(product.origen||'').toLowerCase()) &&
       String(product.documentId||'')!==String(state.documentId)) return false;
     try{ sessionStorage.removeItem(EXTERNAL_PRODUCT_KEY_V42); }catch(_){ }
     try{ localStorage.removeItem(EXTERNAL_PRODUCT_KEY_V42); }catch(_){ }
@@ -8955,7 +8955,8 @@ COLOCACIÓN INCLUIDA` }
       if(product.despieceFabricacion && Array.isArray(product.despieceFabricacion.barras) && product.despieceFabricacion.barras.length) item.despieceFabricacion=product.despieceFabricacion;
       if(product.configuracionPasamanos) item.configuracionPasamanos=product.configuracionPasamanos;
     }
-    if(item.externalProduct.origen.toLowerCase()==='tejados'){
+    if(['tejados','rejilla'].includes(item.externalProduct.origen.toLowerCase())){
+      if(product.rejillaDesign) item.rejillaDesign=product.rejillaDesign;
       if(product.tejadosDesign) item.tejadosDesign=product.tejadosDesign;
       if(product.despieceFabricacion && Array.isArray(product.despieceFabricacion.barras))
         item.despieceFabricacion=product.despieceFabricacion;
@@ -9209,7 +9210,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.84',
+      version:'v4.9.88',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9266,7 +9267,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.84',
+      version:'v4.9.88',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -11601,7 +11602,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.84',
+      app:'Documentos Rey', version:'v4.9.88',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11738,7 +11739,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.84',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.88',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -12668,6 +12669,31 @@ COLOCACIÓN INCLUIDA` }
     }catch(_){}
     window.location.href=url;
   }
+  async function openRejillaForConcept(index){
+    const idx=Number(index);
+    if(!Number.isInteger(idx)||!state.items[idx])return;
+    ensureStableDocumentId(state);
+    try{await persistCurrent();}catch(_){}
+    const ctx={documentId:String(state.documentId),index:idx,page:Math.floor(idx/CONCEPTS_PER_PAGE),
+      sourceKey:'V'+(idx+1),returnTo:currentDocumentsFileV458()};
+    const raw=JSON.stringify(ctx);
+    for(const storage of [sessionStorage,localStorage]){
+      try{storage.setItem('REY_FREE_CONTEXT_V1',raw);storage.setItem(DESIGN_RETURN_INDEX_KEY,String(idx));}catch(_){}
+    }
+    const design=state.items[idx].rejillaDesign;
+    for(const storage of [sessionStorage,localStorage]){
+      try{if(design)storage.setItem('REY_REJILLA_EDIT_V1',JSON.stringify({context:ctx,design}));
+        else storage.removeItem('REY_REJILLA_EDIT_V1');}catch(_){}
+    }
+    const url='rejilla.html?from_budget=1&target='+encodeURIComponent(String(idx))+
+      '&return_to='+encodeURIComponent(ctx.returnTo)+'&ctx='+encodeURIComponent(raw);
+    try{
+      if(window.parent&&window.parent!==window&&typeof window.parent.abrir==='function'){
+        window.parent.abrir(url);return;
+      }
+    }catch(_){}
+    window.location.href=url;
+  }
   async function openPasamanosForConcept(index){
     const safeIndex = Number(index);
     if(!Number.isFinite(safeIndex) || !state.items[safeIndex]) return;
@@ -12800,7 +12826,7 @@ COLOCACIÓN INCLUIDA` }
   function limpiarFabricacionDiseno(it){
     if(!it) return;
     if(it.cutWasteCost) setConceptWasteAmount(it,0);
-    for(const k of ['despieceFabricacion','configuracionPasamanos','configuracionVentana','ventanaProDesign','cierreDesign','tapajuntasDesign','tejadosDesign','pvcData','alu600PriceData','externalProduct','cutWasteCost','cutWasteProjectId','cutWasteSourceKey']) delete it[k];
+    for(const k of ['despieceFabricacion','configuracionPasamanos','configuracionVentana','ventanaProDesign','cierreDesign','tapajuntasDesign','tejadosDesign','rejillaDesign','pvcData','alu600PriceData','externalProduct','cutWasteCost','cutWasteProjectId','cutWasteSourceKey']) delete it[k];
   }
   async function applyDesignImageToConcept(img, idxRaw){
     if(!img || idxRaw == null) return false;
@@ -13750,7 +13776,7 @@ body.innerHTML = `
         </div>
         <div class="external-catalog-note-v42">Solo gráfico</div>
         <div class="direct-graphic-grid-v466">
-          <button type="button" class="btn btn-modulos direct-graphic-btn-v466" id="btnDirectPasamanosGraphic">Pasamanos</button><button type="button" class="btn btn-modulos direct-graphic-btn-v466" id="btnDirectTejadosGraphic">Tejados</button>
+          <button type="button" class="btn btn-modulos direct-graphic-btn-v466" id="btnDirectPasamanosGraphic">Pasamanos</button><button type="button" class="btn btn-modulos direct-graphic-btn-v466" id="btnDirectTejadosGraphic">Tejados</button><button type="button" class="btn btn-modulos direct-graphic-btn-v466" id="btnDirectRejillaGraphic">Rejilla</button>
           <button type="button" class="btn btn-modulos direct-graphic-btn-v466" id="btnDirectTelefonilloGraphic">Telefonillo</button>
           <button type="button" class="btn btn-modulos direct-graphic-btn-v466" id="btnDirectCierreGraphic">Cierre</button>
         </div>
@@ -13785,6 +13811,7 @@ body.innerHTML = `
       $('sheetImageBtn').onclick = () => { saveConceptTextDraftV4413(); openConceptImage(it.code); };
       $('btnDirectPasamanosGraphic').onclick = () => { saveConceptTextDraftV4413(); openPasamanosForConcept(index); };
       $('btnDirectTejadosGraphic').onclick = () => { saveConceptTextDraftV4413(); openTejadosForConcept(index); };
+      $('btnDirectRejillaGraphic').onclick = () => { saveConceptTextDraftV4413(); openRejillaForConcept(index); };
       $('btnDirectTelefonilloGraphic').onclick = () => { saveConceptTextDraftV4413(); openTelefonilloForConcept(index); };
       $('btnDirectCierreGraphic').onclick = () => { saveConceptTextDraftV4413(); openCierreForConcept(index); };
     } else if(type === 'simpleLine'){
@@ -14216,7 +14243,7 @@ body.innerHTML = `
         <div class="concept-image-choices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
           <button type="button" class="btn btn-success" id="btnConceptImageDesign">Ventana</button>
           <button type="button" class="btn btn-modulos" id="btnConceptImageModules">Módulos</button>
-          <button type="button" class="btn btn-modulos" id="btnConceptImagePasamanos">Pasamanos</button><button type="button" class="btn btn-modulos" id="btnConceptImageTejados">Tejados</button>
+          <button type="button" class="btn btn-modulos" id="btnConceptImagePasamanos">Pasamanos</button><button type="button" class="btn btn-modulos" id="btnConceptImageTejados">Tejados</button><button type="button" class="btn btn-modulos" id="btnConceptImageRejilla">Rejilla</button>
           <button type="button" class="btn btn-modulos" id="btnConceptImageTelefonillo">Telefonillo / Nicho</button>
           <button type="button" class="btn btn-modulos" id="btnConceptImageCierre">Cierre</button>
         </div>
@@ -14233,6 +14260,7 @@ body.innerHTML = `
       $('btnConceptImageModules').onclick = function(){ openModulesForConcept(idx); };
       $('btnConceptImagePasamanos').onclick = function(){ openPasamanosForConcept(idx); };
       $('btnConceptImageTejados').onclick = function(){ openTejadosForConcept(idx); };
+      $('btnConceptImageRejilla').onclick = function(){ openRejillaForConcept(idx); };
       $('btnConceptImageTelefonillo').onclick = function(){ openTelefonilloForConcept(idx); };
       $('btnConceptImageCierre').onclick = function(){ openCierreForConcept(idx); };
       $('btnConceptImageRemove').onclick = async function(){
@@ -16030,7 +16058,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.84', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.88', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16368,7 +16396,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.84',
+        version:'v4.9.88',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16539,7 +16567,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.84',
+      version: 'v4.9.88',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16626,7 +16654,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.84', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.88', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16680,7 +16708,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.84',
+        version: 'v4.9.88',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -17294,8 +17322,9 @@ $('btnExport').addEventListener('click', async function(){
       window.visualViewport.addEventListener('scroll', setViewportVars, { passive:true });
     }
     let externalReturnAppliedV458 = false;
-    try{const raw=sessionStorage.getItem('REY_TAP_DOC_RETURN')||localStorage.getItem('REY_TAP_DOC_RETURN');if(raw){const p=JSON.parse(raw);if(String(p.documentId)===String(state.documentId)&&state.items[p.index]){const it=state.items[p.index];limpiarFabricacionDiseno(it);it.tapajuntasDesign=p.list;it.despieceFabricacion=p.despiece;it.text=p.text;it.image=isSimpleBudget()?'':p.image;it.units='1';it.costPrice=it.basePrice=it.price=Number(p.price).toFixed(2);delete it.gain;delete it.gainAmount;delete it.margin;delete it.discount;delete it.dto;delete it.cutWasteCost;await persistCurrent();sessionStorage.removeItem('REY_TAP_DOC_RETURN');localStorage.removeItem('REY_TAP_DOC_RETURN');externalReturnAppliedV458=true;toast('Tapajuntas incorporados');}}}catch(e){toast('No se pudo recibir Tapajuntas: '+e.message)}
+    try{const raw=sessionStorage.getItem('REY_TAP_DOC_RETURN')||localStorage.getItem('REY_TAP_DOC_RETURN');if(raw){const p=JSON.parse(raw);if(String(p.documentId)===String(state.documentId)&&state.items[p.index]){const it=state.items[p.index];limpiarFabricacionDiseno(it);it.tapajuntasDesign=JSON.parse(JSON.stringify(p.list));it.despieceFabricacion=JSON.parse(JSON.stringify(p.despiece));it.text=p.text;it.image=isSimpleBudget()?'':p.image;it.units='1';it.costPrice=it.basePrice=it.price=Number(p.price).toFixed(2);delete it.gain;delete it.gainAmount;delete it.margin;delete it.discount;delete it.dto;delete it.cutWasteCost;await persistCurrent();sessionStorage.removeItem('REY_TAP_DOC_RETURN');localStorage.removeItem('REY_TAP_DOC_RETURN');externalReturnAppliedV458=true;toast('Tapajuntas incorporados');}}}catch(e){toast('No se pudo recibir Tapajuntas: '+e.message)}
 
+    try{const raw=sessionStorage.getItem('REY_TAP_FAB_RETURN')||localStorage.getItem('REY_TAP_FAB_RETURN');if(raw){const p=JSON.parse(raw);if(String(p.documentId)===String(state.documentId)&&state.items?.[p.index]&&p.despiece?.barras){state.items[p.index].fabricacionMolduras={list:p.list,despiece:p.despiece,width:p.width,height:p.height};await persistCurrent();sessionStorage.removeItem('REY_TAP_FAB_RETURN');localStorage.removeItem('REY_TAP_FAB_RETURN');toast('Molduras de fabricación guardadas · '+p.code);setTimeout(()=>window.abrirFabricacionTest?.(),200);}}}catch(e){toast('No se pudieron recibir molduras: '+e.message)}
     try{ externalReturnAppliedV458 = (await applyExternalProductReturnV42()) || externalReturnAppliedV458; }catch(_){ }
     initialDesignReturnsDone = true;
     try{ await applyMotorDespieceReturnV1(); }catch(_){ }
@@ -18339,7 +18368,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.84',
+      version: 'v4.9.88',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
@@ -21660,7 +21689,7 @@ const mo = new MutationObserver(function(){
 .fabricar-test-grid button.active{background:linear-gradient(180deg,#22c55e 0%,#16a34a 100%);border-color:#16a34a;color:#fff;}
 .fabricar-v-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
 .fabricar-v-list button{min-height:38px;border-radius:13px;border:1px solid #d4dde9;background:#f8fafc;color:#0f172a;font-weight:900;font-size:16px;}
-.fabricar-v-list button.active{background:linear-gradient(180deg,#22c55e 0%,#16a34a 100%);border-color:#16a34a;color:#fff;}
+.fabricar-corte-opciones{display:grid;gap:4px;margin:6px 0}.fabricar-corte-opciones .fila{display:flex;align-items:center;gap:5px;background:#eef3f6;border:1px solid #c6d3db;border-radius:8px;padding:4px 5px;color:#173042;font-size:12px}.fabricar-corte-opciones .fila strong{min-width:28px}.fabricar-corte-opciones select{flex:1;min-width:0;background:#fff2c4;color:#173042;border:1px solid #c3ad76;border-radius:6px;padding:6px;font-size:13px}.fabricar-corte-opciones button{background:#087767;color:#fff;border:0;border-radius:6px;padding:7px 5px;font-size:12px;font-weight:700;white-space:nowrap}.fabricar-v-list button.active{background:linear-gradient(180deg,#22c55e 0%,#16a34a 100%);border-color:#16a34a;color:#fff;}
 .fabricar-test-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
 .fabricar-test-actions button{min-height:46px;border-radius:15px;border:0;color:#fff;font-weight:900;}
 .fabricar-test-actions .ok{background:linear-gradient(180deg,#3b82f6 0%,#2563eb 100%);}
@@ -21718,7 +21747,7 @@ const mo = new MutationObserver(function(){
     <p class="fabricar-test-text">Selecciona los diseños a fabricar</p>
 
     <div class="fabricar-test-section-title">Diseños del documento</div>
-    <div class="fabricar-v-list" id="fabricarVLista"></div>
+    <div class="fabricar-v-list" id="fabricarVLista"></div><div id="fabricarCorteOpciones" class="fabricar-corte-opciones"></div>
 
     <div class="fabricar-ref-row"><span>Referencia</span><input id="fabricarReferencia" type="text" placeholder=""></div>
 
@@ -21780,6 +21809,7 @@ const mo = new MutationObserver(function(){
   function fabNormTxt(v){return String(v==null?'':v).replace(/\s+/g,' ').trim();}
   var fabricarPorHojaTest = 3;
   var fabricarSeleccionados = [];
+  var fabricarCorteModos = {};
   var fabricarCodigos = [];
   var fabricarPreviewBlob = null;
   var fabricarPreviewFilename = 'Fabricacion.pdf';
@@ -22031,6 +22061,20 @@ const mo = new MutationObserver(function(){
       b.className = fabricarSeleccionados.indexOf(code)>=0 ? 'active' : '';
       root.appendChild(b);
     });
+    var modes=document.getElementById('fabricarCorteOpciones');if(!modes)return;
+    modes.replaceChildren();
+    fabricarSeleccionados.forEach(function(code){
+      var item=fabFindItemByCode(code),taps=(item?.fabricacionMolduras?.despiece?.barras||[]).length+
+        (item?.despieceFabricacion?.barras||[]).filter(function(x){return x.categoriaCoste==='tapajuntas'}).length;
+      if(!fabricarCorteModos[code])fabricarCorteModos[code]=taps?'ambos':'ventana';
+      var row=document.createElement('div');row.className='fila';
+      var name=document.createElement('strong');name.textContent=code;
+      var sel=document.createElement('select');sel.dataset.fabCutMode=code;
+      [['ambos','Ventana + moldura'],['ventana','Solo ventana'],['moldura','Solo moldura']].forEach(function(pair){var o=new Option(pair[1],pair[0]);sel.add(o)});
+      sel.value=fabricarCorteModos[code];
+      var btn=document.createElement('button');btn.type='button';btn.dataset.fabTap=code;btn.textContent=taps?'Editar moldura':'Configurar moldura';
+      row.append(name,sel,btn);modes.append(row);
+    });
   }
   window.actualizarFabricacionTestOpciones = function(){
     var root=document.getElementById('fabricarTestOpciones');
@@ -22096,24 +22140,67 @@ const mo = new MutationObserver(function(){
     }catch(_){ }
     return null;
   }
+  function fabMedidasMoldura(item){
+    // Leer exclusivamente del concepto seleccionado. Los presupuestos anteriores
+    // guardan las medidas en distintos formatos según la app que creó la ventana.
+    function pair(o){
+      if(!o || typeof o!=='object')return null;
+      var w=Number(o.ancho??o.width),h=Number(o.alto??o.height);
+      return Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0?{width:w,height:h}:null;
+    }
+    var sources=[item?.configuracionVentana?.medidas,item?.configuracionVentana,
+      item?.alu600PriceData?.ventana?.medidas,item?.alu600PriceData?.ventana,
+      item?.ventanaProDesign?.geometry,item?.ventanaProDesign?.medidas,
+      item?.pvcData,item?.alu600PriceData];
+    for(var source of sources){var result=pair(source);if(result)return result;}
+    // En conceptos antiguos puede conservarse solo la descripción comercial.
+    // Exigir etiquetas explícitas para no confundir vidrio o cortes con el hueco.
+    var text=fabTextoVisible(item?.text||item?.concepto||item?.descripcion||'');
+    var width=/\bANCHO\s*[:=]?\s*((?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?))\s*(?:mm)?\b/i.exec(text);
+    var height=/\bALTO\s*[:=]?\s*((?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?))\s*(?:mm)?\b/i.exec(text);
+    function mm(s){return Number(s.replace(/\.(?=\d{3}(?:[.,]|$))/g,'').replace(',','.'));}
+    return width&&height?pair({ancho:mm(width[1]),alto:mm(height[1])})||{width:0,height:0}:{width:0,height:0};
+  }
+  window.abrirMolduraFabricacion=async function(code){
+    fabSyncState();var item=fabFindItemByCode(code),index=state?.items?.indexOf(item);
+    if(index<0||!item)return;
+    var size=fabMedidasMoldura(item),list=item.fabricacionMolduras?.list||[];
+    if(!(size.width>0&&size.height>0)&&!list.length){
+      var estado=document.getElementById('fabricarDespieceEstado');
+      if(estado)estado.textContent='No hay medidas de '+code+' guardadas en este concepto. Abre su diseño o escribe ANCHO y ALTO en la descripción.';
+      return;
+    }
+    var ctx={documentId:state.documentId,index,code,width:size.width,height:size.height,
+      units:Math.max(1,Number(item.units||1)||1),list,returnUrl:'documentos.html'};
+    try{
+      var raw=JSON.stringify(ctx),ok=false;
+      for(var area of [sessionStorage,localStorage])try{area.setItem('REY_TAP_DOC_CTX',raw);ok=true}catch(_){}
+      if(!ok)throw Error('No se pudo guardar el contexto');
+      if(typeof window.__reyFabricacionGuardar==='function')await window.__reyFabricacionGuardar();
+      location.href='motor_series.html?tap_fab=1';
+    }catch(e){var out=document.getElementById('fabricarDespieceEstado');if(out)out.textContent='No se pudieron abrir molduras: '+e.message;}
+  };
   function fabEntradaMotorDe(code){
     code=String(code||'').toUpperCase();
     try{
       // El despiece del concepto pertenece al documento actual. El mapa global
       // V1/V2 puede corresponder a otro presupuesto y no debe sustituirlo.
       var item=fabFindItemByCode(code), d=item&&item.despieceFabricacion;
-      if(d&&Array.isArray(d.barras)&&d.barras.length){
+      var extra=item?.fabricacionMolduras?.despiece?.barras||[];
+      var piezas=(d?.barras||[]).concat(extra.map(function(c){return {...c,fabricacionExtra:true}}));
+      if(piezas.length){
         var grupos={};
-        d.barras.forEach(function(c){
+        piezas.forEach(function(c){
           var len=Number(c.longitud)||0, qty=Number(c.cantidad)||0;
           if(!(len>0&&qty>0))return;
           var ref=(c.referencia&&!/^b\d{8,}$/i.test(String(c.referencia)))?String(c.referencia):'';
-          var key=[ref||c.nombre||'Perfil',c.acabado||d.acabado||''].join('|');
-          if(!grupos[key])grupos[key]={name:(ref?ref+' · ':'')+(c.nombre||'Perfil')+(c.acabado?' · '+c.acabado:''),referencia:ref,imagen:c.imagen||'',serie:String((String(c.imagen||'').match(/perfiles\/([^/]+)\//i)||[])[1]||c.serieImagen||'').toLowerCase().replace(/[^a-z0-9]/g,''),material:c.material||'',corteIndividual:c.corteIndividual===true||(/junquill/i.test(c.nombre||'')&&/PVC/i.test(c.material||c.nombre||'')),profileFace:Number(c.profileFace)||40,pricePerMeter:Number(c.precioUnidad)||0,pieces:[],stock:[{label:'Barra',length:Number(c.largoBarra)||6500,qty:999}]};
+          var tipo=c.categoriaCoste==='tapajuntas'?'moldura':'ventana';
+          var key=[ref||c.nombre||'Perfil',c.acabado||d?.acabado||'',tipo,!!c.fabricacionExtra].join('|');
+          if(!grupos[key])grupos[key]={tipo:tipo,fabricacionExtra:!!c.fabricacionExtra,name:(ref?ref+' · ':'')+(c.nombre||'Perfil')+(c.acabado?' · '+c.acabado:''),referencia:ref,imagen:c.imagen||'',serie:String((String(c.imagen||'').match(/perfiles\/([^/]+)\//i)||[])[1]||c.serieImagen||'').toLowerCase().replace(/[^a-z0-9]/g,''),material:c.material||'',corteIndividual:c.corteIndividual===true||(/junquill/i.test(c.nombre||'')&&/PVC/i.test(c.material||c.nombre||'')),profileFace:Number(c.profileFace)||40,pricePerMeter:Number(c.precioUnidad)||0,pieces:[],stock:[{label:'Barra',length:Number(c.largoBarra)||6500,qty:999}]};
           grupos[key].pieces.push({label:code+' · '+(c.modulo?c.modulo+' · ':'')+(c.nombre||'Pieza'),length:len,qty:qty,cutType:String(c.corte||'recto')});
         });
         var materials=Object.keys(grupos).map(function(k){return grupos[k]});
-        if(materials.length)return {despiece:d,project:{name:'Fabricación · '+code,materials:materials}};
+        if(materials.length)return {despiece:d||{serie:'Molduras de fabricación',barras:extra},project:{name:'Fabricación · '+code,materials:materials}};
       }
       if(item)return null;
       var raw=''; try{raw=sessionStorage.getItem('REY_CUTMASTER_POR_V_V1')||'';}catch(_){}
@@ -22181,14 +22268,16 @@ const mo = new MutationObserver(function(){
       var project=fabProyectoCutMasterDe(code); if(!project){falta.push(code);return;}
       var it=fabFindItemByCode(code), uds=Math.max(1,Number(it&&(it.units||it.uds)||1)||1);
       project.materials.forEach(function(mat){
+        var mode=fabricarCorteModos[code]||'ambos';
+        if(mode==='ventana'&&mat.tipo==='moldura'||mode==='moldura'&&mat.tipo!=='moldura')return;
         var key=JSON.stringify([mat.name||'Perfil',mat.referencia||'',mat.serie||'',mat.imagen||'',mat.material||'',mat.corteIndividual===true]);
         if(!mats[key])mats[key]={name:mat.name||'Perfil',referencia:mat.referencia||'',serie:mat.serie||'',imagen:mat.imagen||'',material:mat.material||'',corteIndividual:mat.corteIndividual===true,profileFace:Number(mat.profileFace)||40,pricePerMeter:Number(mat.pricePerMeter)||0,pieces:[],stock:Array.isArray(mat.stock)?JSON.parse(JSON.stringify(mat.stock)):[{label:'Barra',length:6500,qty:999}]};
-        (mat.pieces||[]).forEach(function(pc){mats[key].pieces.push({label:String(pc.label||code+' · Pieza'),length:Number(pc.length)||0,qty:(Number(pc.qty)||0)*uds,cutType:String(pc.cutType||'recto')});});
+        (mat.pieces||[]).forEach(function(pc){mats[key].pieces.push({label:String(pc.label||code+' · Pieza'),length:Number(pc.length)||0,qty:(Number(pc.qty)||0)*(mat.fabricacionExtra?1:uds),cutType:String(pc.cutType||'recto')});});
       });
     });
     if(falta.length){aviso('Sin despiece Motor: '+falta.join(', ')+'. Abre cada diseño en Motor, vuelve a Documentos y repite Fabricar.');return false;}
     var materials=Object.keys(mats).map(function(k){return mats[k];}).filter(function(x){return x.pieces.length;});
-    if(!materials.length){aviso('No hay cortes de perfiles para enviar a Corte Pro.');return false;}
+    if(!materials.length){aviso('No hay cortes para la selección. Configura las molduras o incluye la ventana.');return false;}
     if(!state){aviso('Documentos todavía está cargando. Vuelve a pulsar Corte Pro.');return false;}
     if(!state.documentId)state.documentId='doc_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
     var raw=JSON.stringify({project:{name:'Fabricación · '+fabricarSeleccionados.join(', '),documentId:state.documentId,sourceKey:fabricarSeleccionados.join(','),settings:{unit:'mm',kerfMm:0,colorCuts:true},materials:materials,resultTab:'diagram'}});
@@ -22513,6 +22602,10 @@ const mo = new MutationObserver(function(){
       fabActualizarEstadoDespiece();
       return;
     }
+    var choice=ev.target&&ev.target.closest?.('[data-fab-cut-mode]');
+    if(choice){fabricarCorteModos[choice.dataset.fabCutMode]=choice.value;return;}
+    var tap=ev.target&&ev.target.closest?.('[data-fab-tap]');
+    if(tap){ev.preventDefault();ev.stopPropagation();window.abrirMolduraFabricacion(tap.dataset.fabTap);return;}
     var v=ev.target && ev.target.closest ? ev.target.closest('[data-fab-v]') : null;
     if(v){
       ev.preventDefault(); ev.stopPropagation();
@@ -22524,6 +22617,7 @@ const mo = new MutationObserver(function(){
       fabActualizarEstadoDespiece();
     }
   }, true);
+  document.addEventListener('change',function(ev){var sel=ev.target.closest?.('[data-fab-cut-mode]');if(sel)fabricarCorteModos[sel.dataset.fabCutMode]=sel.value},true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', engancharFabricar); else engancharFabricar();
   setTimeout(engancharFabricar,300);
   setTimeout(engancharFabricar,1200);
