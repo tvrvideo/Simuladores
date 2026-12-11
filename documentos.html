@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.9.92</title>
-<!-- v4.9.92: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.9.92: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.9.92: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.9.92: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.9.92: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.9.92: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.9.93</title>
+<!-- v4.9.93: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.9.93: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.9.93: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.9.93: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.9.93: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.9.93: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4556,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.92</span></div><p>Abre uno guardado o crea uno nuevo.</p>
+    <div class="documents-home-title"><h2>Documentos Rey</h2><span class="documents-home-version">v4.9.93</span></div><p>Abre uno guardado o crea uno nuevo.</p>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4592,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.9.92</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
+          <div class="version-inline">v4.9.93</div><div id="idbStatusPill" class="idb-status-pill brand-idb-pill">IndexedDB</div>
         </div>
       </div>
 
@@ -5582,6 +5582,15 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       if(parsed && parsed.year === Number(year) && parsed.seq > max) max = parsed.seq;
     });
 
+    if(type === 'presupuesto'){
+      try{
+        const archived = await readLegacyBudgetRecords();
+        archived.forEach(function(h){
+          const m=String(h && (h.num || h.numero) || '').match(/^P-(\d{4})-(\d+)(?:-\d+)?$/i);
+          if(m && Number(m[1])===Number(year)) max=Math.max(max,Number(m[2]));
+        });
+      }catch(e){ console.warn('Numeración histórica no disponible',e); }
+    }
     return formatDocumentNumberForTypeV289093(type, year, max + 1);
   }
 
@@ -5739,6 +5748,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
   function syncStatusToFacturacionLegacy(doc, nuevoEstado){
     if(!doc) return;
     const tipo = String(doc.documentoTipo || 'presupuesto');
+    if(tipo === 'presupuesto') return; // historial antiguo inmutable
     const key = tipo === 'factura' ? 'rey_fact_history' : (tipo === 'albaran' ? 'rey_alb_history' : 'rey_presu_history');
     try{
       const arr = JSON.parse(localStorage.getItem(key) || '[]');
@@ -5941,7 +5951,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.9.92', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.9.93', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
     try{ await exportBudgetArchiveFile(filename, blob); }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
@@ -5984,7 +5994,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.92',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.9.93',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
@@ -8269,7 +8279,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.9.92',
+      version:'v4.9.93',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -9203,7 +9213,7 @@ COLOCACIÓN INCLUIDA` }
       if(parsed && parsed.year === safeYear && parsed.seq > maxSeq) maxSeq = parsed.seq;
     });
     try{
-      const shared = JSON.parse(localStorage.getItem('rey_presu_history') || '[]');
+      const shared = await readLegacyBudgetRecords();
       if(Array.isArray(shared)){
         shared.forEach(entry => {
           const parsed = parseBudgetNumber(entry && (entry.num || entry.numero));
@@ -9216,7 +9226,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.9.92',
+      version:'v4.9.93',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9273,7 +9283,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.9.92',
+      version:'v4.9.93',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -9434,6 +9444,8 @@ COLOCACIÓN INCLUIDA` }
   }
 
   function syncCurrentBudgetToFacturacionStorage(preparedPayload){
+    // Conservamos el puente explícito antiguo solo antes de liberar el historial.
+    if(legacyHistoryReleased || localStorage.getItem('rey_presu_history')===null) return false;
     try{
       const payload = preparedPayload || buildFacturacionBridgePayload();
       let historial = JSON.parse(localStorage.getItem('rey_presu_history') || '[]');
@@ -9505,7 +9517,7 @@ COLOCACIÓN INCLUIDA` }
     try{
       const payload = buildFacturacionBridgePayload();
       localStorage.setItem(FACTURACION_BRIDGE_KEY, JSON.stringify(payload));
-      syncCurrentBudgetToFacturacionStorage();
+      if(!syncCurrentBudgetToFacturacionStorage()) { toast('Facturación antigua no disponible; guarda en Documentos'); return; }
       persistCurrent();
       window.location.href = FACTURACION_APP_URL + '?import_visual=1';
     }catch(err){
@@ -9591,28 +9603,8 @@ COLOCACIÓN INCLUIDA` }
         if(!savedOriginal) toast('Rectificativa guardada, pero no se actualizó el estado de la original', 6500);
       }
     }
-    // La conexión antigua solo entiende importes positivos y su propio contador.
-    // Una rectificativa se conserva íntegra en Documentos, sin reenviarla allí.
-    let okFact = false;
-    let bridgePayload = null;
-    if(!isRectificativa(payload)){
-      try{
-        bridgePayload = buildFacturacionBridgePayload();
-        okFact = !!syncCurrentBudgetToFacturacionStorage(bridgePayload);
-      }catch(_){}
-    }
-
-    // 3) Y además dejar el bridge externo para el regreso a facturación
-    if(!isRectificativa(payload)){
-      try{
-        if(!bridgePayload) bridgePayload = buildFacturacionBridgePayload();
-        bridgePayload.facturacionId = String(state.facturacionId || '');
-        bridgePayload.numero = String(state.numero || bridgePayload.numero || '');
-        const bridgeJSON = JSON.stringify(bridgePayload);
-        localStorage.setItem(FACTURACION_BRIDGE_KEY, bridgeJSON);
-        try{ sessionStorage.setItem(FACTURACION_BRIDGE_KEY, bridgeJSON); }catch(_){}
-      }catch(_){}
-    }
+    // Facturación independiente retirada: el guardado normal no duplica documentos ni imágenes.
+    const okFact = false;
 
     const currentStart = performance.now();
     const okCurrent = await persistCurrent();
@@ -10925,6 +10917,16 @@ COLOCACIÓN INCLUIDA` }
 
   // Historial legado: comprobación y copia íntegra, sin eliminación automática.
   const LEGACY_HISTORY_ARCHIVE = 'rey_presu_history_archive_v1';
+  let legacyHistoryReleased = false;
+  let legacyArchiveCache = null;
+  async function readLegacyBudgetRecords(){
+    const old = localStorage.getItem('rey_presu_history');
+    const archived = await idbGet(LEGACY_HISTORY_ARCHIVE).catch(function(){return null;});
+    legacyArchiveCache = archived;
+    const records=[];
+    [old, archived].forEach(function(raw){if(!raw)return;try{const a=JSON.parse(raw);if(Array.isArray(a)) records.push.apply(records,a);}catch(_){}});
+    return records;
+  }
   function legacyHistoryImages(obj, out){
     if(typeof obj === 'string'){ if(obj.indexOf('data:image') === 0) out.add(obj); return; }
     if(obj && typeof obj === 'object') Object.keys(obj).forEach(function(k){ legacyHistoryImages(obj[k],out); });
@@ -10933,9 +10935,10 @@ COLOCACIÓN INCLUIDA` }
     const old = document.getElementById('legacyHistoryCheckOverlay'); if(old) old.remove();
     const overlay = document.createElement('div'); overlay.id='legacyHistoryCheckOverlay';
     overlay.style.cssText='position:fixed;inset:0;z-index:30000;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:12px';
-    overlay.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:20px;padding:15px;width:100%;max-width:560px;max-height:85vh;overflow:auto"><h3 style="margin:0 0 10px">Historial antiguo de presupuestos</h3><div id="legacyHistoryReport" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px">Comprobando…</div><div style="display:grid;gap:8px;margin-top:12px"><button class="btn btn-primary" id="legacyHistoryExport" disabled>Exportar historial JSON</button><button class="btn btn-success" id="legacyHistoryArchive" disabled>Archivar copia en IndexedDB</button><button class="btn btn-danger" id="legacyHistoryClose">Cerrar</button></div></div>';
+    overlay.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:20px;padding:15px;width:100%;max-width:560px;max-height:85vh;overflow:auto"><h3 style="margin:0 0 10px">Historial antiguo de presupuestos</h3><div id="legacyHistoryReport" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px">Comprobando…</div><div style="display:grid;gap:8px;margin-top:12px"><button class="btn btn-primary" id="legacyHistoryExport" disabled>Exportar historial JSON</button><button class="btn btn-success" id="legacyHistoryArchive" disabled>Archivar copia en IndexedDB</button><button class="btn" id="legacyHistoryView" disabled>Consultar presupuestos archivados</button><button class="btn btn-danger" id="legacyHistoryRelease" disabled>Liberar historial de LocalStorage</button><div id="legacyHistoryAction" role="status" style="font-size:13px;font-weight:700;white-space:pre-wrap"></div><button class="btn btn-danger" id="legacyHistoryClose">Cerrar</button></div></div>';
     document.body.appendChild(overlay);
     const report=overlay.querySelector('#legacyHistoryReport'), exp=overlay.querySelector('#legacyHistoryExport'), archive=overlay.querySelector('#legacyHistoryArchive');
+    const view=overlay.querySelector('#legacyHistoryView'), release=overlay.querySelector('#legacyHistoryRelease'), action=overlay.querySelector('#legacyHistoryAction');
     overlay.querySelector('#legacyHistoryClose').onclick=function(){overlay.remove();};
     try{
       const raw=localStorage.getItem('rey_presu_history');
@@ -10944,13 +10947,34 @@ COLOCACIÓN INCLUIDA` }
       const source=raw===null?archived:raw;
       const history=JSON.parse(source); if(!Array.isArray(history)) throw new Error('El historial no es una lista válida');
       exp.disabled=false; exp.onclick=function(){downloadBlob('historial_presupuestos_antiguo_'+new Date().toISOString().slice(0,10)+'.json',new Blob([source],{type:'application/json'}));};
-      archive.disabled=false; archive.onclick=async function(){archive.disabled=true;try{
+      archive.disabled=raw===null; archive.onclick=async function(){archive.disabled=true;action.textContent='Archivando y verificando…';try{
         const existing=await idbGet(LEGACY_HISTORY_ARCHIVE);
         if(existing!==null && existing!==source) await idbSet(LEGACY_HISTORY_ARCHIVE+'_'+Date.now(),existing);
         await idbSet(LEGACY_HISTORY_ARCHIVE,source);
         if(await idbGet(LEGACY_HISTORY_ARCHIVE)!==source) throw new Error('La copia no coincide');
-        report.textContent+='\n\nCopia íntegra verificada en IndexedDB. No se ha eliminado el original.';
-      }catch(e){report.textContent+='\nError al archivar: '+e.message;}finally{archive.disabled=false;}};
+        legacyArchiveCache=source;
+        await openLegacyHistoryCheck();
+        const msg=document.getElementById('legacyHistoryAction');if(msg)msg.textContent='Copia íntegra verificada en IndexedDB. No se ha eliminado el original.';
+      }catch(e){action.textContent='Error al archivar: '+e.message;archive.disabled=false;}};
+      view.disabled=!archived;
+      view.onclick=function(){openLegacyArchiveViewer(overlay);};
+      release.disabled=raw===null || archived!==raw;
+      release.onclick=function(){
+        release.disabled=true;
+        action.textContent='Comprueba que has guardado el JSON externo y que ya no utilizas Facturación antigua. El archivo de IndexedDB se conservará.';
+        const confirm=document.createElement('button');confirm.className='btn btn-danger';confirm.textContent='Confirmar liberación de la copia antigua';
+        action.appendChild(document.createElement('br'));action.appendChild(confirm);
+        confirm.onclick=async function(){confirm.disabled=true;try{
+          const current=localStorage.getItem('rey_presu_history');
+          const saved=await idbGet(LEGACY_HISTORY_ARCHIVE);
+          if(current===null || current!==saved || current!==source || localStorage.getItem('rey_presu_history')!==current) throw new Error('Las copias han cambiado o no coinciden. No se ha borrado nada.');
+          if(!Array.isArray(JSON.parse(saved))) throw new Error('Archivo inválido');
+          localStorage.removeItem('rey_presu_history');
+          legacyArchiveCache=saved;legacyHistoryReleased=true;
+          await openLegacyHistoryCheck();
+          const msg=document.getElementById('legacyHistoryAction');if(msg)msg.textContent='LocalStorage liberado: '+(current.length*2/1048576).toFixed(2)+' MiB aprox. Archivo íntegro conservado.';
+        }catch(e){action.textContent='No se pudo liberar: '+e.message;release.disabled=false;}};
+      };
       const list=await loadSavedList();
       const budgets=list.filter(function(d){return d && String(d.documentoTipo||'presupuesto')==='presupuesto';});
       let matched=0, unmatched=[], imageMissing=[], withImages=0, imageBytes=0;
@@ -10965,8 +10989,43 @@ COLOCACIÓN INCLUIDA` }
         const currentImages=new Set();legacyHistoryImages(matches[0],currentImages);
         if(Array.from(images).some(function(x){return !currentImages.has(x);})) imageMissing.push(num||id||'Sin número');
       });
-      report.textContent='Historial antiguo: '+history.length+' registros\nTamaño estimado: '+(source.length*2/1048576).toFixed(2)+' MiB\nPresupuestos con imágenes: '+withImages+'\nTamaño estimado de imágenes (sin repetir dentro de cada registro): '+(imageBytes/1048576).toFixed(2)+' MiB\nPresupuestos en Documentos: '+budgets.length+'\nCoincidencias por ID o número: '+matched+'\nSin coincidencia única: '+unmatched.length+'\nCoincidencias con imágenes distintas o ausentes: '+imageMissing.length+'\nArchivo previo idéntico: '+(archived===source?'Sí':'No')+(unmatched.length?'\n\nSin coincidencia: '+unmatched.slice(0,40).join(', '):'')+(imageMissing.length?'\n\nImágenes distintas: '+imageMissing.slice(0,40).join(', '):'')+'\n\nCoincidir por ID o número no garantiza que todo el contenido sea idéntico. Esta pantalla no elimina datos.';
+      report.textContent='Historial antiguo: '+history.length+' registros\nTamaño estimado: '+(source.length*2/1048576).toFixed(2)+' MiB\nPresupuestos con imágenes: '+withImages+'\nTamaño estimado de imágenes (sin repetir dentro de cada registro): '+(imageBytes/1048576).toFixed(2)+' MiB\nPresupuestos en Documentos: '+budgets.length+'\nCoincidencias por ID o número: '+matched+'\nSin coincidencia única: '+unmatched.length+'\nCoincidencias con imágenes distintas o ausentes: '+imageMissing.length+'\nArchivo previo idéntico: '+(archived===source?'Sí':'No')+(unmatched.length?'\n\nSin coincidencia: '+unmatched.slice(0,40).join(', '):'')+(imageMissing.length?'\n\nImágenes distintas: '+imageMissing.slice(0,40).join(', '):'')+'\n\nLocalStorage: '+(raw===null?'liberado':'copia presente')+'\nCoincidir por ID o número no garantiza que todo el contenido sea idéntico.';
     }catch(e){report.textContent='No se pudo completar la comprobación: '+e.message;}
+  }
+  async function openLegacyArchiveViewer(parent){
+    const pane=document.createElement('div');pane.style.cssText='position:fixed;inset:0;z-index:30001;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:10px';
+    const box=document.createElement('div');box.style.cssText='background:#fff;color:#0f172a;border-radius:20px;padding:14px;width:100%;max-width:560px;max-height:88vh;overflow:auto';pane.appendChild(box);document.body.appendChild(pane);
+    function el(tag,txt){const e=document.createElement(tag);e.textContent=txt;return e;}
+    function button(txt,fn,cls){const b=el('button',txt);b.className='btn '+(cls||'');b.style.cssText='display:block;width:100%;margin:7px 0;white-space:normal;height:auto;padding:10px';b.onclick=fn;return b;}
+    function header(title){box.textContent='';box.appendChild(el('h3',title));box.appendChild(button('Cerrar archivo',function(){pane.remove();},'btn-danger'));}
+    let records;
+    try{records=JSON.parse(await idbGet(LEGACY_HISTORY_ARCHIVE));if(!Array.isArray(records))throw new Error('Archivo inválido');}catch(e){header('Archivo no disponible');box.appendChild(el('p',e.message));return;}
+    function list(){header('Presupuestos archivados · '+records.length);records.forEach(function(h,i){if(!h||typeof h!=='object')return;box.appendChild(button(String(h.num||h.numero||'Sin número')+' · '+String(h.cliente||h.clienteNombre||'')+' · '+String(h.fecha||''),function(){detail(h,i);}));});}
+    function detail(h,i){header(String(h.num||h.numero||'Sin número'));box.appendChild(button('Volver a la lista',list));
+      box.appendChild(el('p',[h.cliente||h.clienteNombre,h.fecha,h.dir||h.clienteDireccion,h.loc||h.clientePoblacion,h.totalStr].filter(Boolean).join(' · ')));
+      const rows=Array.isArray(h.filas)?h.filas:(Array.isArray(h.items)?h.items:[]);
+      rows.forEach(function(r){if(!r)return;const card=el('div','');card.style.cssText='border-top:1px solid #cbd5e1;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere';card.appendChild(el('div',String(r.concepto||r.text||'')));card.appendChild(el('div','Unidades: '+String(r.uds!=null?r.uds:r.units||'')+' · Precio: '+String(r.precio!=null?r.precio:r.price||'')));const src=r.img||r.image;if(typeof src==='string'&&/^data:image\//i.test(src)){const img=document.createElement('img');img.src=src;img.style.cssText='display:block;max-width:100%;max-height:300px;object-fit:contain';card.appendChild(img);}box.appendChild(card);});
+      box.appendChild(button('Exportar registro original JSON',function(){downloadBlob('presupuesto_archivado_'+i+'.json',new Blob([JSON.stringify(h)],{type:'application/json'}));},'btn-primary'));
+      if(!rows.length)return;
+      const note=el('p','Recuperar crea un borrador nuevo con número 0000, sin modificar los presupuestos actuales. Revisa IVA, importes, formato y datos antes de guardar. El original permanece archivado.');box.appendChild(note);
+      const recover=button('Preparar borrador recuperado',async function(){recover.disabled=true;try{
+        // No sustituimos silenciosamente el documento que esté abierto.
+        const before=state;
+        const draft=await createDefaultState();
+        Object.assign(draft,{numero:'0000',estado:'creado',documentoTipo:'presupuesto',facturacionId:'',fecha:String(h.fecha||draft.fecha),validez:String(h.venc||h.validez||draft.validez),clienteNombre:String(h.cliente||h.clienteNombre||''),clienteNif:String(h.nif||h.clienteNif||''),clienteDireccion:String(h.dir||h.clienteDireccion||''),clienteCp:String(h.cp||h.clienteCp||''),clientePoblacion:String(h.loc||h.clientePoblacion||''),clienteProvincia:String(h.prov||h.clienteProvincia||''),clientePais:String(h.pais||h.clientePais||'España'),clienteTelefono:cleanClientPhone(h.tel||h.clienteTelefono||''),tipoPresupuesto:rows.some(function(r){return r&&(r.img||r.image);})?'visual':(h.template==='sencillo'?'sencillo':'visual'),internalNotes:'Recuperado del archivo antiguo: '+String(h.num||h.numero||'')+' · Total original: '+String(h.totalStr||'')+' · Revisar IVA y datos antes de guardar.'});
+        draft.items=ensureConceptList(rows.map(function(r){r=r||{};return {text:String(r.concepto!=null?r.concepto:r.text||''),units:String(r.uds!=null?r.uds:r.units!=null?r.units:1),price:String(r.precio!=null?r.precio:r.price!=null?r.price:0).replace(',','.'),discount:String(r.dto!=null?r.dto:r.discount||0).replace(',','.'),image:typeof(r.img||r.image)==='string'&&/^data:image\//i.test(r.img||r.image)?(r.img||r.image):''};}));
+        if(typeof h.ivaEnabled==='boolean')draft.ivaEnabled=h.ivaEnabled;
+        const confirm=button('Abrir borrador (conservar el actual antes)',async function(){confirm.disabled=true;try{
+          if(state!==before)throw new Error('El documento actual ha cambiado; vuelve a abrir el archivo.');
+          const backup=JSON.stringify(before);await idbSet('rey_presu_recovery_previous_'+Date.now(),backup);
+          // Guardar también el actual en su lista normal solo si ya estaba guardado no sería seguro: lo preservamos en copia y exportación.
+          downloadBlob('documento_anterior_recuperacion.json',new Blob([backup],{type:'application/json'}));
+          state=normalizeLoadedState(draft);if(!await persistCurrent()){state=before;throw new Error('No se pudo guardar el borrador');}
+          pane.remove();parent.remove();closeSettings();hideDocumentsHome();render();updateDocumentStatusBadge();toast('Borrador recuperado. Revisa IVA e importes.',6500);
+        }catch(e){note.textContent=e.message;confirm.disabled=false;}},'btn-success');box.appendChild(confirm);
+      }catch(e){note.textContent=e.message;recover.disabled=false;}},'btn-success');box.appendChild(recover);
+    }
+    list();
   }
   document.getElementById('btnLegacyHistoryCheck').addEventListener('click',openLegacyHistoryCheck);
 
@@ -11656,7 +11715,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.9.92',
+      app:'Documentos Rey', version:'v4.9.93',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11793,7 +11852,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.9.92',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.9.93',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -12363,7 +12422,7 @@ COLOCACIÓN INCLUIDA` }
     }catch(_){}
 
     try{
-      collectExactBankLines(JSON.parse(localStorage.getItem('rey_presu_history') || '[]'), out, 0);
+      collectExactBankLines(JSON.parse(localStorage.getItem('rey_presu_history') || legacyArchiveCache || '[]'), out, 0);
       if(out.length) return out;
     }catch(_){}
     try{
@@ -16114,7 +16173,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.9.92', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.9.93', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16452,7 +16511,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.9.92',
+        version:'v4.9.93',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16623,7 +16682,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.9.92',
+      version: 'v4.9.93',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16710,7 +16769,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.9.92', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.9.93', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -16764,7 +16823,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.9.92',
+        version: 'v4.9.93',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -17349,6 +17408,8 @@ $('btnExport').addEventListener('click', async function(){
   }catch(_){}
 
   (async function init(){
+    legacyArchiveCache = await idbGet(LEGACY_HISTORY_ARCHIVE).catch(function(){return null;});
+    legacyHistoryReleased = !!legacyArchiveCache && localStorage.getItem('rey_presu_history')===null;
     state = await loadState();
     applyVisualTheme();
     await importarEmpresaDesdeFacturacionSiVacia(); // v2.86.04 empresa facturación manda    if(!state.accountLine2 && !state.accountLine3){ const bankInfo = getStoredBankInfo(); state.accountLine2 = String(bankInfo.accountLine2 || ''); state.accountLine3 = String(bankInfo.accountLine3 || ''); } if(state.accountLine2 || state.accountLine3) saveStoredBankInfo(); // v2.86.04 bank init
@@ -18427,7 +18488,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.9.92',
+      version: 'v4.9.93',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
