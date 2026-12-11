@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Rejilla Ventilación V5.4</title>
+    <title>Rejilla Ventilación V5.7</title>
     <style>
         :root { 
             --primary: #e74c3c; 
@@ -140,14 +140,14 @@
 
 :root{--background-paper:#39434e;--input-bg:#fff3bd}*{box-sizing:border-box}body{background:#30363d;color:#f0f3f8;padding:6px;touch-action:pan-x pan-y pinch-zoom}.container{margin-top:37px;padding:8px;box-shadow:none;border-radius:8px;padding-bottom:65px}h1{font-size:17px;color:#f0f3f8;margin:3px 0 10px;letter-spacing:0}.controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px}.input-group,.color-group{min-width:0}.color-group{grid-column:auto;margin:0;align-items:stretch}label{color:#d5dde5;font-size:10px;margin-bottom:3px}input{width:100%;min-width:0;height:35px;padding:4px;font-size:16px;border-radius:6px;color:#202830}#colorLamas{width:100%;height:35px;border:1px solid #999}.btn-menu,.btn-fijar{top:5px;padding:7px 10px;border-radius:7px;font-size:12px}.resumen-texto{font-size:17px;color:white;margin:8px 0}.resumen-texto span{color:#ffcb83}#scrollArea{width:100%}#lista-medidas{margin:0;padding:4px 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:none}.medida-item{font-size:12px;color:#e8edf2;background:#30363d;padding:5px;border-left-width:3px}.actions{position:fixed;bottom:0;left:0;right:0;z-index:6000;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:#252b31}.actions button{border:0;border-radius:7px;color:white;background:#176b94;font-weight:800;font-size:13px;min-height:40px}.actions button:nth-child(2){background:#6950a3}.actions button:nth-child(3){background:#526a79}.actions button:nth-child(4){background:#087e4d}body.fijar-on .canvas-container{bottom:calc(55px + env(safe-area-inset-bottom));max-height:37vh;width:calc(100% - 12px);padding:3px}body.fijar-on .canvas-container svg{max-height:36vh}#estado{font-size:12px;color:#ffcb83}#dockArea{width:100%}
 </style>
-</head>
+<style>.actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.actions button{font-size:11px;padding:4px 1px;min-width:0}.actions #motorRejilla{background:#087e4d}.colorPick{position:relative;height:35px}.colorPick #colorLamas{position:absolute;inset:0;opacity:0;z-index:2}.colorPick span{display:flex;align-items:center;justify-content:center;height:35px;background:#fff3bd;color:#263340;border-radius:6px;font-size:12px;font-weight:700}body.fijar-on .display-area{padding-bottom:calc(var(--dock-h) + 70px)}body.fijar-on .canvas-container{max-height:30vh}body.fijar-on .canvas-container svg{max-height:29vh}</style></head>
 <body>
 
 <button class="btn-menu" type="button" onclick="return volverIndexSeguro()">← MENÚ</button>
 <button id="btnFijar" class="btn-fijar off" type="button">FIJAR</button>
 
 <div class="container">
-    <h1>Rejilla Ventilación <span style="font-size:0.9rem; font-weight:900;">V5.4</span></h1>
+    <h1>Rejilla Ventilación <span style="font-size:0.9rem; font-weight:900;">V5.7</span></h1>
     <div class="controls">
         <div class="input-group"><label>ANCHO</label><input type="number" id="anchoTotal" value="480" oninput="calcular()"></div>
         <div class="input-group"><label>ALTO</label><input type="number" id="altoTotal" value="820" oninput="calcular()"></div>
@@ -158,12 +158,12 @@
         <div class="input-group"><label>GROSOR MARCO</label><input type="number" id="grosorMarco" value="10" oninput="calcular()"></div>
         <div class="color-group">
             <label>COLOR</label>
-            <input type="color" id="colorLamas" value="#C2C2C2" oninput="calcular()">
+            <div class="colorPick"><input type="color" id="colorLamas" value="#FFFFFF" oninput="calcular()"><span id="colorLabel">Blanco</span></div>
         </div>
         <div class="input-group"><label>CANTIDAD</label><input id="cantidad" type="number" min="1" value="1" oninput="calcular()"></div>
     </div>
     
-<div class="actions"><button onclick="exportarMedidasLamas()">Medidas</button><button onclick="exportarSoloSVG()">PNG</button><button onclick="exportarMedidasPDFEditable()">PDF</button><button onclick="optimizarRejilla()">Optimizar</button></div><div id="estado" role="status"></div>
+<div class="actions"><button onclick="exportarMedidasLamas()">Medidas</button><button onclick="exportarSoloSVG()">PNG</button><button onclick="exportarMedidasPDFEditable()">PDF</button><button onclick="optimizarRejilla()">Optimizar</button><button id="motorRejilla" onclick="enviarMotorRejilla()">€ Motor</button></div><div id="estado" role="status"></div>
     <div class="display-area">
 
         <div id="scrollArea">
@@ -207,7 +207,7 @@
         const listaDiv = document.getElementById('lista-medidas');
         listaDiv.innerHTML = lamasData.map((pos, i) => `<div class="medida-item">Lama ${i+1}: ${pos}</div>`).join('');
         const svg = document.getElementById('disenoSvg');
-        const colorLamas = document.getElementById('colorLamas').value;
+        const colorLamas = document.getElementById('colorLamas').value; document.getElementById("colorLabel").textContent=colorLamas.toLowerCase()==="#ffffff"?"Blanco":colorLamas.toUpperCase();
         const drawArea = 700; const scale = Math.min(drawArea / W, drawArea / H);
         const dW = W * scale; const dH = H * scale; const dG = G * scale; const dGM = GM * scale;
         const marginX = (1000 - dW) / 2; const marginY = (1000 - dH) / 2 + 50; 
@@ -272,11 +272,21 @@
     function optimizarRejilla(){
  calcular(); const q=Number(document.getElementById('cantidad').value), h=Number(document.getElementById('altoTotal').value), w=Number(document.getElementById('anchoTotal').value), color=document.getElementById('colorLamas').value; const status=document.getElementById('estado');
  if(!lamasCount || !Number.isInteger(q)||q<1||q>999){status.textContent='Revisa medidas y cantidad (1–999).';return;}
- const project={name:`Rejilla ${w} × ${h} · ${q} ud.`,materials:[{name:'Lama ventilación · '+color,pricePerMeter:4.00,pieces:[{label:'Lama',length:largoLama,qty:lamasCount*q,cutType:'recto'}],stock:[{label:'Barra',length:6350,qty:999}]},{name:'Marco lateral · '+color,pricePerMeter:3.10,pieces:[{label:'Marco lateral',length:h,qty:2*q,cutType:'recto'}],stock:[{label:'Barra',length:6500,qty:999}]}]};
- try{const raw=JSON.stringify(project);sessionStorage.setItem('CUT_MASTER_EXTERNAL_PROJECT',raw);localStorage.setItem('CUT_MASTER_EXTERNAL_PROJECT',raw);sessionStorage.setItem('CUT_MASTER_RETURN_URL','rejilla.html');localStorage.setItem('CUT_MASTER_RETURN_URL','rejilla.html');localStorage.setItem('REY_REJILLA_RETURN',JSON.stringify(Object.fromEntries([...document.querySelectorAll('.controls input')].map(e=>[e.id,e.value]))));}catch(e){status.textContent='No se pudo guardar el despiece.';return;}
+ const project={name:`Rejilla ${w} × ${h} · ${q} ud.`,materials:[{name:'Lama ventilación · '+color,imagen:'img/perfiles/varios/lama.jpg',pricePerMeter:4.00,pieces:[{label:'Lama',length:largoLama,qty:lamasCount*q,cutType:'recto'}],stock:[{label:'Barra',length:6350,qty:999}]},{name:'Marco lateral · '+color,imagen:'img/perfiles/varios/marco.jpg',pricePerMeter:3.10,pieces:[{label:'Marco lateral',length:h,qty:2*q,cutType:'recto'}],stock:[{label:'Barra',length:6500,qty:999}]}]};
+ try{const raw=JSON.stringify(project);sessionStorage.setItem('CUT_MASTER_EXTERNAL_PROJECT',raw);localStorage.setItem('CUT_MASTER_EXTERNAL_PROJECT',raw);sessionStorage.setItem('CUT_MASTER_RETURN_URL','rejilla.html'+(location.search?location.search+'&cut_return=1':'?cut_return=1'));localStorage.setItem('CUT_MASTER_RETURN_URL','rejilla.html'+(location.search?location.search+'&cut_return=1':'?cut_return=1'));localStorage.setItem('REY_REJILLA_RETURN',JSON.stringify(Object.fromEntries([...document.querySelectorAll('.controls input')].map(e=>[e.id,e.value]))));}catch(e){status.textContent='No se pudo guardar el despiece.';return;}
  const url='corte_pro.html?from=rejilla';try{if(window.parent!==window&&typeof window.parent.abrir==='function'){window.parent.abrir(url);return;}}catch(e){}location.href=url;
  }
  window.onload=function(){try{const saved=JSON.parse(localStorage.getItem('REY_REJILLA_RETURN')||'null');if(saved)for(const [id,value] of Object.entries(saved)){const e=document.getElementById(id);if(e)e.value=value;}}catch(e){}calcular();};
+
+
+function rejillaInputs(){return Object.fromEntries([...document.querySelectorAll('.controls input')].map(e=>[e.id,e.value]));}
+function enviarMotorRejilla(){
+ calcular();const inputs=rejillaInputs(),q=Number(inputs.cantidad),h=Number(inputs.altoTotal),w=Number(inputs.anchoTotal),status=document.getElementById('estado');
+ if(!lamasCount||!Number.isInteger(q)||q<1||q>999){status.textContent='Revisa medidas y cantidad.';return;}
+ try{const params=new URLSearchParams(location.search);const context=JSON.parse(params.get('ctx')||'null');const data={schema:'rey-free-cut/1',id:'rejilla:'+Date.now(),source:'rejilla',context,project:`Rejilla de ventilación ${w} × ${h} mm`,quantity:q,design:inputs,graphic:new XMLSerializer().serializeToString(document.getElementById('disenoSvg')),profiles:[{id:'Lama',type:'Lama celosía rejilla ventilación',materialId:'b_rejilla_lama',length:largoLama,qty:lamasCount*q},{id:'Marco lateral',type:'Marco rejilla ventilación',materialId:'b_rejilla_marco',length:h,qty:2*q}]};
+ sessionStorage.setItem('REY_TEJADOS_MOTOR_V1',JSON.stringify(data));sessionStorage.setItem('REY_REJILLA_MOTOR_RETURN',JSON.stringify({inputs,context}));location.href='motor_series.html?from=free';}catch(e){status.textContent=e.message;}
+}
+addEventListener('load',()=>{try{const p=new URLSearchParams(location.search);let saved=null;if(p.has('from_motor')){const v=JSON.parse(sessionStorage.getItem('REY_REJILLA_MOTOR_RETURN')||'null');saved=v?.inputs;if(v?.context)history.replaceState(null,'','?from_budget=1&ctx='+encodeURIComponent(JSON.stringify(v.context)));}else if(p.has('from_budget')&&!p.has('cut_return')){saved=JSON.parse(sessionStorage.getItem('REY_REJILLA_EDIT_V1')||'null')?.design;}if(saved)for(const [id,value] of Object.entries(saved)){const e=document.getElementById(id);if(e)e.value=value;}calcular();}catch(e){document.getElementById('estado').textContent=e.message;}});
 
     // ====== FIJAR ======
     (function(){
@@ -327,7 +337,7 @@
             // Actualizar separación inferior para que no se esconda contenido
             requestAnimationFrame(updateDockPadding);
         }
-        setFijar(true);
+        setFijar(false);
 
         btnFijar.addEventListener('click', (ev)=> {
             ev.preventDefault();
