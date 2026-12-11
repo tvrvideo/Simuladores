@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Rejilla Ventilación V5.7</title>
+    <title>Rejilla Ventilación V5.8</title>
     <style>
         :root { 
             --primary: #e74c3c; 
@@ -147,7 +147,7 @@
 <button id="btnFijar" class="btn-fijar off" type="button">FIJAR</button>
 
 <div class="container">
-    <h1>Rejilla Ventilación <span style="font-size:0.9rem; font-weight:900;">V5.7</span></h1>
+    <h1>Rejilla Ventilación <span style="font-size:0.9rem; font-weight:900;">V5.8</span></h1>
     <div class="controls">
         <div class="input-group"><label>ANCHO</label><input type="number" id="anchoTotal" value="480" oninput="calcular()"></div>
         <div class="input-group"><label>ALTO</label><input type="number" id="altoTotal" value="820" oninput="calcular()"></div>
@@ -337,12 +337,15 @@ addEventListener('load',()=>{try{const p=new URLSearchParams(location.search);le
             // Actualizar separación inferior para que no se esconda contenido
             requestAnimationFrame(updateDockPadding);
         }
-        setFijar(false);
+        setFijar(true);
 
         btnFijar.addEventListener('click', (ev)=> {
             ev.preventDefault();
             setFijar(!document.body.classList.contains('fijar-on'));
         }, {passive:false});
+
+        window.addEventListener("load", updateDockPadding);
+        if (typeof ResizeObserver !== "undefined" && canvasBox) { new ResizeObserver(updateDockPadding).observe(canvasBox); }
 
         // Mantener el padding correcto al girar pantalla / cambiar tamaño
         let t;
