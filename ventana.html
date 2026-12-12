@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v96.2.21</title>
+    <title>Ventana Pro v96.2.22</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1244,7 +1244,7 @@ body.dock-off #canvasDock{
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v96.2.21"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.21</span></div>
+<div class="top-title" aria-label="Ventana Pro v96.2.22"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.22</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -10423,7 +10423,7 @@ function volverIndexSeguro(){
         if(desdeDocs){
           sessionStorage.setItem(FROM,'1'); localStorage.setItem(FROM,'1');
           const c=document.getElementById('canvas');
-          if(c){ const img=(typeof window.__capturarDisenoParaDocumentos==='function'?window.__capturarDisenoParaDocumentos(c):c.toDataURL('image/png')); sessionStorage.setItem(IMG,img); localStorage.setItem(IMG,img); }
+          if(c){ const img=(typeof window.__capturarDisenoParaDocumentos==='function'?window.__capturarDisenoParaDocumentos(c):c.toDataURL('image/png')); try{sessionStorage.setItem(IMG,img); if(sessionStorage.getItem(IMG)!==img)throw new Error('Imagen no verificada'); localStorage.removeItem(IMG);}catch(_){localStorage.setItem(IMG,img);} }
           // Motor puede volver directamente a Documentos: conservar también
           // la configuración editable, no solo la imagen y las medidas.
           if(idx!==null && typeof window.__reyCaptureVentanaDesign==='function'){
