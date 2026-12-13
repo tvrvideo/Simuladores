@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Rejilla Ventilación V5.8</title>
+    <title>Rejilla Ventilación V5.9</title>
     <style>
         :root { 
             --primary: #e74c3c; 
@@ -140,14 +140,14 @@
 
 :root{--background-paper:#39434e;--input-bg:#fff3bd}*{box-sizing:border-box}body{background:#30363d;color:#f0f3f8;padding:6px;touch-action:pan-x pan-y pinch-zoom}.container{margin-top:37px;padding:8px;box-shadow:none;border-radius:8px;padding-bottom:65px}h1{font-size:17px;color:#f0f3f8;margin:3px 0 10px;letter-spacing:0}.controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px}.input-group,.color-group{min-width:0}.color-group{grid-column:auto;margin:0;align-items:stretch}label{color:#d5dde5;font-size:10px;margin-bottom:3px}input{width:100%;min-width:0;height:35px;padding:4px;font-size:16px;border-radius:6px;color:#202830}#colorLamas{width:100%;height:35px;border:1px solid #999}.btn-menu,.btn-fijar{top:5px;padding:7px 10px;border-radius:7px;font-size:12px}.resumen-texto{font-size:17px;color:white;margin:8px 0}.resumen-texto span{color:#ffcb83}#scrollArea{width:100%}#lista-medidas{margin:0;padding:4px 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:none}.medida-item{font-size:12px;color:#e8edf2;background:#30363d;padding:5px;border-left-width:3px}.actions{position:fixed;bottom:0;left:0;right:0;z-index:6000;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:#252b31}.actions button{border:0;border-radius:7px;color:white;background:#176b94;font-weight:800;font-size:13px;min-height:40px}.actions button:nth-child(2){background:#6950a3}.actions button:nth-child(3){background:#526a79}.actions button:nth-child(4){background:#087e4d}body.fijar-on .canvas-container{bottom:calc(55px + env(safe-area-inset-bottom));max-height:37vh;width:calc(100% - 12px);padding:3px}body.fijar-on .canvas-container svg{max-height:36vh}#estado{font-size:12px;color:#ffcb83}#dockArea{width:100%}
 </style>
-<style>.actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.actions button{font-size:11px;padding:4px 1px;min-width:0}.actions #motorRejilla{background:#087e4d}.colorPick{position:relative;height:35px}.colorPick #colorLamas{position:absolute;inset:0;opacity:0;z-index:2}.colorPick span{display:flex;align-items:center;justify-content:center;height:35px;background:#fff3bd;color:#263340;border-radius:6px;font-size:12px;font-weight:700}body.fijar-on .display-area{padding-bottom:calc(var(--dock-h) + 70px)}body.fijar-on .canvas-container{max-height:30vh}body.fijar-on .canvas-container svg{max-height:29vh}</style></head>
+<style>.actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.actions button{font-size:11px;padding:4px 1px;min-width:0}.actions #motorRejilla{background:#087e4d}.colorPick{position:relative;height:35px}.colorPick #colorLamas{position:absolute;inset:0;opacity:0;z-index:2}.colorPick span{display:flex;align-items:center;justify-content:center;height:35px;background:#fff3bd;color:#263340;border-radius:6px;font-size:12px;font-weight:700}body.fijar-on .display-area{padding-bottom:calc(var(--dock-h) + 70px)}body.fijar-on .canvas-container{max-height:30vh}body.fijar-on .canvas-container svg{max-height:29vh}</style><style>.actions.budget{grid-template-columns:repeat(6,minmax(0,1fr))}</style></head>
 <body>
 
 <button class="btn-menu" type="button" onclick="return volverIndexSeguro()">← MENÚ</button>
 <button id="btnFijar" class="btn-fijar off" type="button">FIJAR</button>
 
 <div class="container">
-    <h1>Rejilla Ventilación <span style="font-size:0.9rem; font-weight:900;">V5.8</span></h1>
+    <h1>Rejilla Ventilación <span style="font-size:0.9rem; font-weight:900;">V5.9</span></h1>
     <div class="controls">
         <div class="input-group"><label>ANCHO</label><input type="number" id="anchoTotal" value="480" oninput="calcular()"></div>
         <div class="input-group"><label>ALTO</label><input type="number" id="altoTotal" value="820" oninput="calcular()"></div>
@@ -163,7 +163,7 @@
         <div class="input-group"><label>CANTIDAD</label><input id="cantidad" type="number" min="1" value="1" oninput="calcular()"></div>
     </div>
     
-<div class="actions"><button onclick="exportarMedidasLamas()">Medidas</button><button onclick="exportarSoloSVG()">PNG</button><button onclick="exportarMedidasPDFEditable()">PDF</button><button onclick="optimizarRejilla()">Optimizar</button><button id="motorRejilla" onclick="enviarMotorRejilla()">€ Motor</button></div><div id="estado" role="status"></div>
+<div class="actions"><button onclick="exportarMedidasLamas()">Medidas</button><button onclick="exportarSoloSVG()">PNG</button><button onclick="exportarMedidasPDFEditable()">PDF</button><button onclick="optimizarRejilla()">Optimizar</button><button id="motorRejilla" onclick="enviarMotorRejilla()">€ Motor</button><button id="budgetRejilla" hidden onclick="enviarGraficoRejilla()">Presup.</button></div><div id="estado" role="status"></div>
     <div class="display-area">
 
         <div id="scrollArea">
@@ -280,6 +280,20 @@
 
 
 function rejillaInputs(){return Object.fromEntries([...document.querySelectorAll('.controls input')].map(e=>[e.id,e.value]));}
+function enviarGraficoRejilla(){
+ calcular(); const status=document.getElementById('estado');
+ try{const ctx=JSON.parse(new URLSearchParams(location.search).get('ctx')||'null');
+ if(!ctx||!ctx.documentId||!Number.isInteger(Number(ctx.index))||!lamasCount)throw Error('Revisa el presupuesto y las medidas');
+ const svg=document.getElementById('disenoSvg'), url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
+ const img=new Image(); img.onerror=()=>{URL.revokeObjectURL(url);status.textContent='No se pudo generar el gráfico';};
+ img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=1000;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1000,1000);c.drawImage(img,0,0,1000,1000);
+ const raw=JSON.stringify({origen:'rejilla',graphicOnly:true,documentId:String(ctx.documentId),targetIndex:Number(ctx.index),page:ctx.page,rejillaDesign:rejillaInputs(),imagen:cv.toDataURL('image/png')});
+ try{sessionStorage.setItem('rey_docs_external_product_v1',raw);}catch(e){localStorage.setItem('rey_docs_external_product_v1',raw);}
+ const target=/^documentos(?:_v[0-9.]+|\([0-9-]+\))?\.html$/i.test(ctx.returnTo||'')?ctx.returnTo:'documentos.html';location.href=target+'?externalProduct=1&budget_return=1';
+ }catch(e){status.textContent=e.message;}finally{URL.revokeObjectURL(url);}};img.src=url;
+ }catch(e){status.textContent=e.message;}
+}
+addEventListener('load',()=>{if(new URLSearchParams(location.search).has('from_budget')){document.getElementById('budgetRejilla').hidden=false;document.querySelector('.actions').classList.add('budget');}});
 function enviarMotorRejilla(){
  calcular();const inputs=rejillaInputs(),q=Number(inputs.cantidad),h=Number(inputs.altoTotal),w=Number(inputs.anchoTotal),status=document.getElementById('estado');
  if(!lamasCount||!Number.isInteger(q)||q<1||q>999){status.textContent='Revisa medidas y cantidad.';return;}
@@ -438,173 +452,20 @@ addEventListener('load',()=>{try{const p=new URLSearchParams(location.search);le
 
     // ====== Exportar medidas (PDF Editable) ======
     function exportarMedidasPDFEditable(){
-        // Asegurar datos calculados
-        if(!lamasData || !lamasData.length){
-            try{ calcular(); }catch(e){}
-        }
-        if(!lamasData || !lamasData.length){
-            alert('No hay medidas para exportar.');
-            return;
-        }
-
-        // Si FIJAR está activo, lo desactivamos temporalmente para evitar comportamientos raros de scroll/posición en iPhone
-        var wasFijar = document.body.classList.contains('fijar-on');
-        if(wasFijar){
-            try{ _setFijar(false); }catch(e){}
-        }
-
-        try{
-            _showPdfBusy('Generando PDF editable…');
-
-            // Datos
-            const H = parseInt(document.getElementById('altoTotal').value) || 0;
-            const W = parseInt(document.getElementById('anchoTotal').value) || 0;
-            const inicio = parseInt(document.getElementById('distInicio').value) || 0;
-            const fin = parseInt(document.getElementById('distFinal').value) || 0;
-            const Smax = parseInt(document.getElementById('sepMaxima').value) || 44;
-            const G = parseInt(document.getElementById('grosorLama').value) || 0;
-            const GM = parseInt(document.getElementById('grosorMarco').value) || 0;
-
-            const titulo = 'REJILLA VENTILACIÓN V5';
-            const resumen = (lamasCount || lamasData.length) + ' lamas de ' + (largoLama || 0) + ' mm';
-            const fecha = new Date();
-            const fechaTxt = fecha.toLocaleString('es-ES');
-
-            // Construir líneas de texto para el PDF
-            var lines = [];
-            lines.push(titulo);
-            lines.push('Fecha: ' + fechaTxt);
-            lines.push('Medidas: Ancho ' + W + ' mm  |  Alto ' + H + ' mm');
-            lines.push('Marco ' + GM + ' mm  |  Lama ' + G + ' mm  |  Inicio ' + inicio + ' mm  |  Final ' + fin + ' mm  |  Sep. Máx. ' + Smax + ' mm');
-            lines.push('Resumen: ' + resumen);
-            lines.push(''); // separador
-            lines.push('LISTA DE LAMAS (posición desde arriba en mm):');
-
-            for(var i=0;i<lamasData.length;i++){
-                lines.push('Lama ' + (i+1) + ': ' + lamasData[i] + ' mm');
-            }
-
-            // PDF A4 points
-            var pageW = 595.28;
-            var pageH = 841.89;
-            var marginL = 48;
-            var marginR = 48;
-            var topY = pageH - 60;
-            var bottomY = 60;
-
-            // Fuente adaptable según cantidad de líneas
-            var baseFont = 12;
-            if(lines.length > 60) baseFont = 10;
-            if(lines.length > 90) baseFont = 9;
-            if(lines.length > 120) baseFont = 8;
-
-            var lineH = Math.round(baseFont * 1.35);
-
-            // Paginación
-            var maxLinesPerPage = Math.max(10, Math.floor((topY - bottomY) / lineH));
-            var pages = [];
-            for(var idx=0; idx<lines.length; idx += maxLinesPerPage){
-                pages.push(lines.slice(idx, idx + maxLinesPerPage));
-            }
-
-            // Construir contenido por página
-            function pdfNum(n){ return (Math.round(n*1000)/1000).toString(); }
-            function pdfTextString(txt){
-                // escapar \ ( ) para PDF
-                var safe = String(txt).replace(/[\(\)\\]/g, '\\$&');
-                return '(' + safe + ')';
-            }
-
-            function makePageContent(pageLines, pageIndex, pageCount){
-                var ops = '';
-                // Fondo blanco
-                ops += '0 0 0 RG\n0 0 0 rg\n';
-
-                // Cabecera (línea superior)
-                var headerY = pageH - 40;
-                ops += '1 w\n';
-                ops += pdfNum(marginL) + ' ' + pdfNum(headerY) + ' m ' + pdfNum(pageW - marginR) + ' ' + pdfNum(headerY) + ' l S\n';
-
-                // Pie de página
-                var footer = 'Página ' + (pageIndex+1) + ' / ' + pageCount;
-                ops += 'BT\n/F1 9 Tf\n' + pdfNum(pageW - marginR - 80) + ' ' + pdfNum(35) + ' Td\n' + pdfTextString(footer) + ' Tj\nET\n';
-
-                var y = topY;
-                for(var k=0;k<pageLines.length;k++){
-                    var txt = pageLines[k];
-
-                    // Títulos en negrita: primera línea y el título de lista
-                    var isBold = (pageIndex===0 && k===0) || (txt === 'LISTA DE LAMAS (posición desde arriba en mm):');
-                    var font = isBold ? '/F2' : '/F1';
-                    var size = isBold ? Math.min(baseFont + 2, 16) : baseFont;
-
-                    // Saltos extra si es separador vacío
-                    if(txt === ''){
-                        y -= Math.round(lineH * 0.6);
-                        continue;
-                    }
-
-                    // Texto
-                    ops += 'BT\n' + font + ' ' + pdfNum(size) + ' Tf\n' + pdfNum(marginL) + ' ' + pdfNum(y) + ' Td\n' + pdfTextString(txt) + ' Tj\nET\n';
-                    y -= lineH;
-                }
-                return ops;
-            }
-
-            // Convertir contenidos a Uint8Array
-            function asciiBytes(str){
-                var out = new Uint8Array(str.length);
-                for(var i=0;i<str.length;i++){ out[i] = str.charCodeAt(i) & 0xFF; }
-                return out;
-            }
-
-            var contentPages = pages.map(function(pl, pi){ return asciiBytes(makePageContent(pl, pi, pages.length)); });
-
-            var pdfBytes = _buildPdfBinaryMulti(contentPages, pageW, pageH);
-
-            // Exportación
-            var blob = new Blob([pdfBytes], {type:'application/pdf'});
-            var file = new File([blob], 'rejilla_medidas_v5_' + Date.now() + '.pdf', {type:'application/pdf'});
-
-            _hidePdfBusy();
-
-            // restaurar fijar si estaba activo
-            if(wasFijar){
-                try{ _setFijar(true); }catch(e){}
-            }
-
-            if(navigator.share && (!navigator.canShare || (function(){ try{return navigator.canShare({files:[file]});}catch(e){return true;} })())){
-                navigator.share({ files:[file], title:'Medidas Rejilla (PDF)' })
-                  .catch(function(err){
-                    console.error(err);
-                    // Fallback: abrir PDF
-                    try{
-                        var url = URL.createObjectURL(blob);
-                        window.location.href = url;
-                    }catch(e2){
-                        alert('No se pudo compartir ni abrir el PDF.');
-                    }
-                  });
-            } else {
-                // Fallback escritorio
-                var url2 = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url2;
-                a.download = file.name;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-
-        }catch(e){
-            console.error(e);
-            try{ _hidePdfBusy(); }catch(e2){}
-            // restaurar fijar si estaba activo
-            if(wasFijar){
-                try{ _setFijar(true); }catch(e3){}
-            }
-            alert('Error generando PDF: ' + (e && e.message ? e.message : e));
-        }
+      calcular();const status=document.getElementById('estado');if(!lamasData.length){status.textContent='No hay medidas para exportar';return;}
+      try{const v=rejillaInputs(), W=595.28,H=841.89, rows=42, per=rows*3, count=Math.ceil(lamasData.length/per), pages=[];
+      for(let p=0;p<count;p++){let ops='0 0 0 rg\n';function t(x,y,txt,size,bold){ops+='BT /'+(bold?'F2':'F1')+' '+size+' Tf '+x+' '+y+' Td '+_pdfTextString(txt)+' Tj ET\n';}
+      t(36,800,'REJILLA VENTILACIÓN V5.9',14,true);t(36,782,'Fecha: '+new Date().toLocaleString('es-ES'),10);t(36,766,'Ancho: '+v.anchoTotal+' mm | Alto: '+v.altoTotal+' mm | Cantidad: '+v.cantidad,11);
+      t(36,750,'Marco: '+v.grosorMarco+' mm | Lama: '+v.grosorLama+' mm | Inicio: '+v.distInicio+' mm',10);t(36,735,'Final: '+v.distFinal+' mm | Separación máxima: '+v.sepMaxima+' mm',10);
+      t(36,716,lamasCount+' lamas de '+largoLama+' mm por rejilla',12,true);t(36,694,'POSICIONES DESDE ARRIBA (mm)',11,true);
+      const n=Math.min(per,lamasData.length-p*per), r=Math.ceil(n/3);for(let j=0;j<n;j++){let i=p*per+j;t(36+Math.floor(j/r)*175,675-(j%r)*14,'Lama '+(i+1)+': '+lamasData[i]+' mm',10);}
+      t(460,30,'Página '+(p+1)+' / '+count,9);pages.push(new Uint8Array(Array.from(ops,c=>c.charCodeAt(0))));}
+      const blob=new Blob([_buildPdfBinaryMulti(pages,W,H)],{type:'application/pdf'}),url=URL.createObjectURL(blob),name='rejilla_medidas_v5.9.pdf';
+      const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#30363d;display:flex;flex-direction:column;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));gap:8px';
+      const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px';const back=document.createElement('button'),share=document.createElement('button');back.textContent='Volver';share.textContent='Compartir PDF';for(const btn of [back,share]){btn.style.cssText='flex:1;padding:12px;background:#176b94;color:white;border:0;border-radius:7px;font-weight:bold';bar.appendChild(btn);}back.style.background='#b83232';overlay.appendChild(bar);
+      const frame=document.createElement('iframe');frame.title='Vista previa PDF';frame.style.cssText='flex:1;width:100%;min-height:0;border:0;background:white';frame.src=url;overlay.appendChild(frame);document.body.appendChild(overlay);
+      back.onclick=()=>{overlay.remove();URL.revokeObjectURL(url);};share.onclick=()=>{const file=new File([blob],name,{type:'application/pdf'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')status.textContent='No se pudo compartir el PDF';});}else{const a=document.createElement('a');a.href=url;a.download=name;a.target='_blank';a.click();}};
+      }catch(e){status.textContent='Error PDF: '+e.message;}
     }
 
     // PDF builder multipágina A4 (texto editable con fuentes estándar)
