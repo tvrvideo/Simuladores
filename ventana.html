@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v96.2.28</title>
+    <title>Ventana Pro v96.2.32</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1244,7 +1244,7 @@ body.dock-off #canvasDock{
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v96.2.28"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.28</span></div>
+<div class="top-title" aria-label="Ventana Pro v96.2.32"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.32</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -1551,18 +1551,28 @@ body.dock-off #canvasDock{
   <h3>Acción al tocar en el cristal</h3>
   <div class="option-group" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; background:#E1E2D6; padding:12px; border-radius:10px;">
     <label style="margin:0;">Modo:</label>
-    <select id="touchMode" onchange="/*sin auto refresh*/">
+    <select id="touchMode" onchange="document.getElementById('vpDoorBottomLabel').style.display=this.value==='puerta'?'block':'none'">
       <option value="pintar" selected>Pintar cristal</option>
       <option value="insertar">Poner hoja dentro del hueco</option>
+      <option value="puerta">Poner puerta dentro del hueco</option>
       <option value="borrar">Borrar hoja del hueco</option>
       <option value="barrotillos">Solo barrotillos</option>
+      <option value="panel">Panel desde galería</option>
+      <option value="voltearPanel">Voltear panel ↔</option>
+      <option value="quitarPanel">Quitar panel</option>
       <option value="mosquitera">Mosquitera (poner/quitar malla)</option>
     </select>
 
+    <label style="margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">Color panel:
+      <select id="vpPanelColor" style="width:auto" onchange="actualizarVista()"><option value="marco">Como carpintería</option><option value="original">Original</option></select></label>
+    <input id="vpPanelFile" type="file" accept="image/*" style="display:none"><small id="vpPanelStatus" role="status" style="flex-basis:100%"></small>
     <label style="margin:0; display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #d7d7d7; border-radius:8px; padding:8px 10px; font-weight:800;">
       <input type="checkbox" id="mostrarBarrotillosToggle" checked onchange="toggleMostrarBarrotillos(this.checked)"> Mostrar barrotillos
     </label>
 
+    <label id="vpDoorBottomLabel" style="display:none;margin:0;">Marco inferior puerta:
+      <select id="vpDoorBottom" style="width:auto"><option value="si">Con marco</option><option value="no">Sin marco (10 mm)</option></select>
+    </label>
     <label style="margin:0;">Apertura hoja interior:</label>
     <select id="subHojaApertura" onchange="actualizarControlLadoCorrederaSubHoja()">
       <option value="izquierda">Izquierda</option>
@@ -1593,6 +1603,7 @@ body.dock-off #canvasDock{
 
     <label style="margin:0; display:flex; align-items:center; gap:6px;">
       <input type="checkbox" id="subHojaManilla" checked> Manilla
+      <select id="vpSubHandle" style="width:auto"><option value="normal">Ventana</option><option value="door">Puerta</option></select>
     </label>
     <label style="margin:0; display:flex; align-items:center; gap:6px;">
       <input type="checkbox" id="subHojaBisagras" checked> Bisagras
@@ -2091,25 +2102,16 @@ function aplicarRellenoMarco(ctx){
         ctx.lineWidth = getMarcoExteriorGrosor();
     }
 
-    function getLineaInteriorHojaColor(){ return visualSettings.innerLeafStrokeColor || DEFAULT_VISUAL_SETTINGS.innerLeafStrokeColor; }
+    function getLineaInteriorHojaColor(){ const c=visualSettings.innerLeafStrokeColor || DEFAULT_VISUAL_SETTINGS.innerLeafStrokeColor; return /^#(?:ffff00|ffd700|ff0)$/i.test(c)?'#333333':c; }
     function getLineaInteriorHojaGrosor(){ return Math.max(0.3, Number(visualSettings.innerLeafStrokeWidth) || DEFAULT_VISUAL_SETTINGS.innerLeafStrokeWidth); }
     function esZonaHojaInterior(idData){
         const t = idData && idData.type ? String(idData.type).toLowerCase() : '';
         return t.indexOf('hoja') !== -1;
     }
     function aplicarEstiloContornoInteriorHoja(ctx, idData){
-        // El vidrio de los fijos y de la guillotina siempre lleva contorno azul oscuro.
-        // El color técnico personalizable no es un color de borde de vidrio.
-        if(idData && /^(guillotina|fijoSup|fijoInf|fijoIzq|fijoDer)$/.test(idData.type)){
-            ctx.strokeStyle = '#00008B';
-            ctx.lineWidth = Math.max(0.7, getLineaInteriorHojaGrosor());
-        }else if(!idData || esZonaHojaInterior(idData)){
-            ctx.strokeStyle = getLineaInteriorHojaColor();
-            ctx.lineWidth = getLineaInteriorHojaGrosor();
-        }else{
-            ctx.strokeStyle = getTecnicoColor();
-            ctx.lineWidth = getTecnicoGrosor();
-        }
+        ctx.strokeStyle = getLineaInteriorHojaColor();
+        ctx.lineWidth = getLineaInteriorHojaGrosor();
+        ctx.setLineDash([]);
     }
 
     function dibujarContornoExteriorReal(ctx, puntos){
@@ -2196,6 +2198,78 @@ function aplicarRellenoMarco(ctx){
     let barrotillosHuecos = {};
     let barrotillosHuecosPolys = {};
     let mosquiterasHuecos = {};
+    let panelesHuecos = {};
+    let panelesVolteados = {};
+    const cachePaneles = new Map();
+    const cacheAcabadoPanel = new WeakMap();
+    function acabadoPanel(img) {
+        if(document.getElementById('vpPanelColor').value === 'original') return img;
+        const rgb = _hexToRgbSafe(colorMarco);
+        if(!rgb || (!marcoTextura && Math.min(rgb.r,rgb.g,rgb.b)>=235)) return img;
+        const key = colorMarco+'|'+marcoTextura;
+        const old = cacheAcabadoPanel.get(img);
+        if(old && old.key===key && marcoTextura!=='custom') return old.canvas;
+        try {
+            const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+            const cx=c.getContext('2d'); cx.drawImage(img,0,0);
+            const pixels=cx.getImageData(0,0,c.width,c.height), a=pixels.data;
+            const t=document.createElement('canvas'); t.width=c.width;t.height=c.height;
+            const tx=t.getContext('2d'); tx.fillStyle=getMarcoFill(tx); tx.fillRect(0,0,t.width,t.height);
+            const b=tx.getImageData(0,0,t.width,t.height).data;
+            // Estimación conservadora: recolorear superficies claras y neutras, no detalles oscuros o saturados.
+            for(let i=0;i<a.length;i+=4){
+                const hi=Math.max(a[i],a[i+1],a[i+2]), lo=Math.min(a[i],a[i+1],a[i+2]);
+                const lum=(a[i]+a[i+1]+a[i+2])/3;
+                const mask=Math.max(0,Math.min(1,(lum-145)/65))*Math.max(0,Math.min(1,(35-(hi-lo))/25));
+                for(let j=0;j<3;j++){
+                    const v=Math.max(0,Math.min(255,b[i+j]*(lum/245)));
+                    a[i+j]=Math.round(a[i+j]*(1-mask)+v*mask);
+                }
+            }
+            cx.putImageData(pixels,0,0); cacheAcabadoPanel.set(img,{key:key,canvas:c}); return c;
+        } catch(e){return img;}
+    }
+    function pintarPanelHueco(ctx, poly, data) {
+        const src = panelesHuecos[keyHuecoBarrotillos(data)];
+        if (!src || !poly || poly.length < 3) return;
+        let img = cachePaneles.get(src);
+        if (!img) {
+            img = new Image(); cachePaneles.set(src,img);
+            img.onload = function(){ actualizarVista(); }; img.src = src;
+        }
+        if (!img.complete || !img.naturalWidth) return;
+        const xs=poly.map(p=>p.x), ys=poly.map(p=>p.y);
+        const x=Math.min(...xs), y=Math.min(...ys), w=Math.max(...xs)-x, h=Math.max(...ys)-y;
+        if(w<=0 || h<=0) return;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(poly[0].x,poly[0].y);
+        poly.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.closePath(); ctx.clip();
+        if(panelesVolteados[keyHuecoBarrotillos(data)]) { ctx.translate(x+w,y); ctx.scale(-1,1); ctx.drawImage(acabadoPanel(img),0,0,w,h); }
+        else ctx.drawImage(acabadoPanel(img),x,y,w,h);
+        ctx.restore();
+    }
+    function elegirPanelHueco(data) {
+        const key=keyHuecoBarrotillos(data);
+        const input=document.getElementById('vpPanelFile');
+        const status=document.getElementById('vpPanelStatus');
+        input.value='';
+        input.onchange=function(){
+            const file=input.files && input.files[0]; if(!file) return;
+            const url=URL.createObjectURL(file), img=new Image();
+            img.onload=function(){
+                try {
+                    const c=document.createElement('canvas');
+                    const factor=Math.min(1,1000/Math.max(img.naturalWidth,img.naturalHeight));
+                    c.width=Math.max(1,Math.round(img.naturalWidth*factor)); c.height=Math.max(1,Math.round(img.naturalHeight*factor));
+                    const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); cx.drawImage(img,0,0,c.width,c.height);
+                    const src=c.toDataURL('image/jpeg',0.85); panelesHuecos[key]=src; delete panelesVolteados[key];
+                    delete mosquiterasHuecos[key]; delete barrotillosHuecos[key];
+                    status.textContent='Panel insertado'; actualizarVista();
+                } catch(e){status.textContent='No se pudo insertar la imagen.';}
+                URL.revokeObjectURL(url);
+            };
+            img.onerror=function(){URL.revokeObjectURL(url); status.textContent='Imagen no compatible. Prueba JPG o PNG.';}; img.src=url;
+        }; input.click();
+    }
     let mostrarBarrotillosActivos = true;
 
     function zonaKey(data) {
@@ -2371,10 +2445,14 @@ function aplicarRellenoMarco(ctx){
         return false;
     }
 
-    function insertarSubHojaEnZona(data) {
+    function insertarSubHojaEnZona(data, puerta, poly) {
         const key = zonaKey(data);
         if(!key) return;
-        const apertura = (document.getElementById('subHojaApertura') || {}).value || 'derecha';
+        let apertura = (document.getElementById('subHojaApertura') || {}).value || 'derecha';
+        if(puerta && !['izquierda','derecha'].includes(apertura)) apertura='derecha';
+        const sinMarco = !!puerta && document.getElementById('vpDoorBottom').value==='no';
+        if(sinMarco && (!poly || data.type!=='marcoFijo' || data.row!==0 || fijoInferior)){document.getElementById('vpPanelStatus').textContent='La puerta sin marco debe estar en un hueco inferior del marco general, sin fijo inferior.';return;}
+        document.getElementById('vpPanelStatus').textContent='';
         const manilla = !!(document.getElementById('subHojaManilla') && document.getElementById('subHojaManilla').checked);
         const bisagras = !!(document.getElementById('subHojaBisagras') && document.getElementById('subHojaBisagras').checked);
         const aperturaExterior = !!(document.getElementById('subHojaAperturaExterior') && document.getElementById('subHojaAperturaExterior').checked);
@@ -2384,7 +2462,7 @@ function aplicarRellenoMarco(ctx){
         // el lado del cierre/manilla para que no quede en el centro.
         const altoGuillotina = Number((document.getElementById('subGuillotinaAltoInf') || {}).value) || null;
         const superiorMovil = !!(document.getElementById('subGuillotinaSuperiorMovil') || {}).checked;
-        subHojas[key] = { apertura, manilla, bisagras, correderaSide, aperturaExterior, barrotillos, barrotes: barrotillos,
+        subHojas[key] = { puerta:!!puerta, sinMarco, manillaTipo:document.getElementById('vpSubHandle').value, apertura, manilla, bisagras, correderaSide, aperturaExterior, barrotillos, barrotes: barrotillos,
             guillotinaAltoInf: apertura === 'guillotina' ? altoGuillotina : null,
             guillotinaSuperiorMovil: apertura === 'guillotina' && superiorMovil };
         actualizarVista();
@@ -4886,7 +4964,7 @@ function cambiarColorMarco(c) {
             }
         } catch(e) {}
 
-        aplicarEstiloApertura(ctx, false);
+        aplicarEstiloContornoInteriorHoja(ctx, idData);
         ctx.stroke();
     }
 
@@ -5119,7 +5197,7 @@ function cambiarColorMarco(c) {
         ctx.restore();
     }
 
-    function dibujarSubHojas(ctx) {
+    function dibujarSubHojas(ctx, sueloY) {
         // Dibuja por encima de los cristales ya renderizados
         const keys = Object.keys(subHojas || {});
         if(keys.length === 0) return;
@@ -5194,6 +5272,19 @@ function cambiarColorMarco(c) {
             }
             const strokeColor = getBordeHojaColor();
             const strokeWidth = getBordeHojaGrosor();
+            if(cfg.puerta && cfg.sinMarco && zona.data.type==='marcoFijo' && zona.data.row===0 && !fijoInferior && Number.isFinite(sueloY)) {
+                const b=getPolyBounds(drawPoly);
+                if(Math.abs(sueloY-b.maxY-marcoThickness*esc)<2*esc+1 && sueloY-10*esc>b.minY){
+                    const remonte=6*esc;
+                    ctx.save();
+                    ctx.clearRect(b.minX,b.maxY-0.5,b.width,sueloY-b.maxY+getMarcoExteriorGrosor()+2);
+                    ctx.restore();
+                    drawPoly[0].x-=remonte; drawPoly[1].x+=remonte;
+                    drawPoly[0].y-=remonte; drawPoly[1].y-=remonte;
+                    drawPoly[2].x+=remonte; drawPoly[3].x-=remonte;
+                    drawPoly[2].y=drawPoly[3].y=sueloY-10*esc;
+                }
+            }
             const framePad = Math.max(2, hojaThickness * esc);
             const glassPoly = _insetConvexPolyExact(drawPoly, framePad);
             if (!glassPoly || glassPoly.length < 4) return;
@@ -5283,6 +5374,7 @@ function cambiarColorMarco(c) {
                 _dibujarCristalPoligono(ctx, glassPoly, colorCristalSubHoja);
             }
 
+            pintarPanelHueco(ctx, glassPoly, zona.data);
             const cfgBarrotillosSub = cfg.barrotillos || cfg.barrotes || null;
             if (cfgBarrotillosSub && ((parseInt(cfgBarrotillosSub.h || 0, 10) || 0) > 0 || (parseInt(cfgBarrotillosSub.v || 0, 10) || 0) > 0)) {
                 // v93.0.20: pintar barrotillos sobre el vidrio visible de la subhoja,
@@ -5405,7 +5497,8 @@ function cambiarColorMarco(c) {
                     vertical = true;
                 }
 
-                dibujarManilla(ctx, mx, my, 'black', vertical, ap === 'corredera');
+                if(cfg.manillaTipo==='door' && vertical && ap!=='corredera') dibujarManillaPuerta(ctx,mx,my,'black',mx<centerHojaX?1:-1);
+                else dibujarManilla(ctx, mx, my, 'black', vertical, ap === 'corredera');
             }
 
             ctx.restore();
@@ -7318,6 +7411,7 @@ if (mostrarAltoTotalDer) {
         }
     }
 
+        zonasInteractivas.forEach(z => { if (!subHojas[zonaKey(z.data)]) pintarPanelHueco(ctx,z.poly,z.data); });
         dibujarMosquiterasHuecos(ctx);
 
         // v88.4: contorno exterior REAL por encima de todo.
@@ -7325,7 +7419,7 @@ if (mostrarAltoTotalDer) {
         dibujarContornoExteriorReal(ctx, puntosContornoExteriorActual());
 
         // Dibujar hojas interiores (si existen)
-        dibujarSubHojas(ctx);
+        dibujarSubHojas(ctx, y0 + drawingHeight);
 }
 
     // --- EVENTO CLIC EN CANVAS PARA PINTAR ---
@@ -7351,8 +7445,20 @@ if (mostrarAltoTotalDer) {
 
         if (zonaEncontrada) {
             const modoSel = (document.getElementById('touchMode') ? document.getElementById('touchMode').value : 'pintar');
-            if (modoSel === 'insertar') {
-                insertarSubHojaEnZona(zonaEncontrada);
+            if (modoSel === 'panel') {
+                elegirPanelHueco(zonaEncontrada);
+            } else if (modoSel === 'voltearPanel') {
+                const key = keyHuecoBarrotillos(zonaEncontrada);
+                if (panelesHuecos[key]) {
+                    if (panelesVolteados[key]) delete panelesVolteados[key]; else panelesVolteados[key]=true;
+                    document.getElementById('vpPanelStatus').textContent=panelesVolteados[key]?'Panel volteado':'Orientación original'; actualizarVista();
+                } else document.getElementById('vpPanelStatus').textContent='Este hueco no contiene un panel.';
+            } else if (modoSel === 'quitarPanel') {
+                delete panelesVolteados[keyHuecoBarrotillos(zonaEncontrada)];
+                delete panelesHuecos[keyHuecoBarrotillos(zonaEncontrada)];
+                document.getElementById('vpPanelStatus').textContent='Panel eliminado'; actualizarVista();
+            } else if (modoSel === 'insertar' || modoSel === 'puerta') {
+                insertarSubHojaEnZona(zonaEncontrada, modoSel==='puerta', zonaEncontradaPoly);
             } else if (modoSel === 'borrar') {
                 borrarSubHojaDeZona(zonaEncontrada);
             } else if (modoSel === 'barrotillos') {
@@ -9930,6 +10036,7 @@ if (mostrarAltoTotalDer) {
     try{ data.geometry.colorCristalGlobal = clone(colorCristalGlobal); }catch(e){}
     try{ data.geometry.subHojas = clone(subHojas); }catch(e){}
     try{ data.geometry.barrotillosHuecos = clone(barrotillosHuecos); }catch(e){}
+    try{ data.geometry.panelesHuecos = clone(panelesHuecos); data.geometry.panelesVolteados = clone(panelesVolteados); data.geometry.panelColorMode=document.getElementById("vpPanelColor").value; }catch(e){}
     try{ data.geometry.mosquiterasHuecos = clone(mosquiterasHuecos); }catch(e){}
     try{ data.geometry.mostrarBarrotillosActivos = clone(mostrarBarrotillosActivos); }catch(e){}
     try{ data.geometry.mostrarAltoTotalDer = clone(mostrarAltoTotalDer); }catch(e){}
@@ -9993,6 +10100,9 @@ if (mostrarAltoTotalDer) {
     if(Object.prototype.hasOwnProperty.call(geometry, 'colorCristalGlobal')) try{ colorCristalGlobal = clone(geometry.colorCristalGlobal); }catch(e){}
     if(Object.prototype.hasOwnProperty.call(geometry, 'subHojas')) try{ subHojas = clone(geometry.subHojas); }catch(e){}
     if(Object.prototype.hasOwnProperty.call(geometry, 'barrotillosHuecos')) try{ barrotillosHuecos = clone(geometry.barrotillosHuecos); }catch(e){}
+    panelesVolteados = geometry.panelesVolteados ? clone(geometry.panelesVolteados) : {};
+    panelesHuecos = Object.prototype.hasOwnProperty.call(geometry, 'panelesHuecos') ? clone(geometry.panelesHuecos) : {};
+    document.getElementById('vpPanelColor').value=geometry.panelColorMode==='original'?'original':'marco';
     mosquiterasHuecos = Object.prototype.hasOwnProperty.call(geometry, 'mosquiterasHuecos') ? clone(geometry.mosquiterasHuecos) : {};
     if(Object.prototype.hasOwnProperty.call(geometry, 'mostrarBarrotillosActivos')) try{ mostrarBarrotillosActivos = clone(geometry.mostrarBarrotillosActivos); }catch(e){}
     if(Object.prototype.hasOwnProperty.call(geometry, 'mostrarAltoTotalDer')) try{ mostrarAltoTotalDer = clone(geometry.mostrarAltoTotalDer); }catch(e){}
