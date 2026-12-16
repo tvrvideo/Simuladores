@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Recortes Chapa v2.6.1</title>
+<title>Recortes Chapa v2.6.7</title>
 <style>:root { 
             --primary: #e74c3c; 
             --background-paper: #DEDDCE; 
@@ -777,6 +777,86 @@ body { padding-bottom: 92px; }
   .pending-item{grid-template-columns:minmax(0,1fr) auto;}
 }
 
+
+/* v2.6.7 — interfaz compacta Ventanas Rey */
+:root { --primary:#b83d45; --input-bg:#fff3c9; }
+* { box-sizing:border-box; }
+body { margin:0; padding:calc(8px + env(safe-area-inset-top)) 8px calc(78px + env(safe-area-inset-bottom)); background:#25292e; color:#e7ebef; font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif; }
+.container { background:transparent; padding:0; box-shadow:none; max-width:900px; }
+.container > h1 { margin:0 0 10px !important; padding:0 0 0 76px !important; transform:none !important; white-space:normal !important; font-size:21px !important; line-height:1.15 !important; min-height:40px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.container > h1 span { margin:3px 0 0 !important; font-size:11px !important; color:#aeb8c2; }
+h1,h2,h3 { color:#e7ebef; }
+.btn-menu { position:absolute; top:calc(9px + env(safe-area-inset-top)); left:8px; padding:9px 8px; border-radius:7px; font-size:12px; margin:0; }
+.app-screen { margin-top:0 !important; padding:12px; border-radius:9px; }
+#screen-search,#screen-add,#screen-stock,#screen-data,#screen-settings { background:#343a41; border:1px solid #4b535d; border-top:3px solid #6299d5; }
+#screen-add { border-top-color:#53a77c; } #screen-stock { border-top-color:#a28bd2; } #screen-data { border-top-color:#d6a35d; } #screen-settings { border-top-color:#8e9ba8; }
+.app-screen h2 { font-size:18px; margin:0 0 12px; }
+label,.compact-field label,.edit-field label,.settings-field label { color:#dce2e8; font-size:13px; margin-bottom:4px; }
+.form-group,#screen-add .form-group:first-of-type { margin-bottom:10px; }
+.compact-grid,.edit-grid,.settings-grid { gap:8px; margin-bottom:10px; }
+.compact-field,.edit-field { gap:3px; min-width:0; }
+input:not([type=file]):not([type=color]):not([type=checkbox]):not([type=radio]),select { background:#fff3c9; color:#24282c; border:1px solid #c9bd91; border-radius:6px; padding:8px; font-size:16px; min-width:0; }
+button { background:#376fa8; border:1px solid transparent; border-radius:7px; font-size:14px; padding:9px 8px; font-weight:600; }
+button:hover { background:#315f90; } button.remove-btn { background:#b83d45; font-size:12px; }
+.bottom-nav { background:#25292e; border-top:1px solid #4b535d; gap:5px; padding:7px 6px calc(7px + env(safe-area-inset-bottom)); }
+.bottom-nav button { min-width:0; background:#3a424b; color:#dce2e8; border:1px solid #535d68; border-radius:7px; font-size:12px; padding:11px 2px; }
+.bottom-nav button[data-screen=settings].active { background:#647485; border-color:#8795a3; }
+.bottom-nav button[data-screen=data].active { background:#a76b27; border-color:#c38b45; }
+.settings-card,.pending-card,.ral-setting-row { background:#2b3036; border:1px solid #4b535d; border-radius:8px; padding:10px; margin-bottom:10px; }
+.settings-card h3,.pending-card h3,.edit-modal-content h3 { color:#e7ebef; font-size:16px; }
+.settings-help,.pending-empty { color:#b8c2cc; }
+.pending-item { background:#3a444f; border-color:#526272; padding:7px; }
+.pending-item:active { background:#46596b; } .pending-info { color:#e7ebef; }
+.settings-message.ok { color:#82d8a1; } .settings-message.error { color:#ff9a9a; }
+.modal { z-index:10000; background:rgba(0,0,0,.65); }
+.modal-content,.edit-modal-content { background:#343a41; color:#e7ebef; border:1px solid #59636e; border-radius:10px; padding:14px; width:calc(100% - 24px); max-width:480px; }
+#cancel-edit-btn,.secondary-action,#cancel-pending-edit-btn { background:#505b67; color:#fff; border-color:#66717d; }
+.search-results-container { background:#263e35; border-color:#4b8566; color:#d9f3e4; padding:8px; }
+.search-results-container.no-results { background:#482f34; border-color:#a65a63; color:#ffd9dd; }
+.search-result-row,.search-results-container .search-result-item { border-bottom-color:#547568; }
+.color-section { border-color:#59636e; border-radius:8px; margin-bottom:9px; }
+.color-header { padding:9px 10px; } .color-header .ral-code { font-size:14px; } .color-header .ral-name { font-size:17px; }
+.color-body { padding:5px 8px; } .cut-item { padding:4px 0; } .cut-info { padding:6px 4px; }
+.db-buttons { gap:7px; margin-top:10px; } .db-buttons button { flex:1 1 130px; width:auto; margin:0; }
+[hidden] { display:none !important; }
+
+
+#screen-search,#screen-add {background:transparent;border:0;padding:0;box-shadow:none;}
+.quick-form {background:#30363d;border:1px solid #49535d;border-radius:8px;padding:8px;}
+.quick-form label {text-align:left;margin:0 0 3px;font-size:12px;}
+.quick-form .form-group,.quick-form .compact-grid {margin:0 0 7px;gap:6px;}
+.quick-form .compact-field {gap:0;}
+.quick-form input:not([type=file]),.quick-form select {height:36px;padding:4px 7px;margin:0;box-sizing:border-box;width:100%;}
+.segments,.stepper,.quick-actions,.ral-picker {display:flex;gap:5px;align-items:center;margin-bottom:7px;}
+.segments button,.stepper button,.quick-actions button {flex:1;min-width:0;width:auto;margin:0;padding:7px 3px;height:36px;background:#414b55;color:#e7ebef;border:1px solid #596571;}
+.segments button.chosen {background:#326da5;border-color:#76a8d7;}
+#screen-add .segments button.chosen {background:#237b52;border-color:#65b58d;}
+.stepper,.compact-field .segments {margin:0;}.stepper input {flex:1;min-width:0;text-align:center;}.stepper button {flex:0 0 32px;}
+.ral-picker select {flex:1;min-width:0;}.swatch {width:23px;height:23px;flex:0 0 23px;border:1px solid #87919a;border-radius:4px;}
+.quick-actions {margin:0;}.quick-actions #search-cut-btn {background:#376fa8;flex:2;}
+#add-cut-btn {margin:0;background:#237b52;}.pending-card {margin-top:8px;padding:8px;}.pending-card h3 {text-align:left;font-size:14px;margin:0 0 5px;}.pending-empty {font-size:13px;}.pending-actions {display:flex;gap:6px;margin-top:7px;}.pending-actions button {flex:1;}.pending-info {font-size:13px;}.result-heading {font-size:13px;font-weight:600;margin:8px 0 4px;}.search-result-row {display:flex;align-items:center;gap:7px;}.search-result-text {flex:1;min-width:0;font-size:13px;}.search-results-container {margin-top:0;}
+
+#screen-add .add-measures {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.52fr) minmax(0,.52fr);gap:5px;align-items:end;}
+#screen-add .add-measures label {text-align:center;white-space:nowrap;font-size:11px;}
+#screen-add .add-measures input {text-align:center;padding:3px 1px;font-size:18px;height:40px;}
+#faces-toggle {width:100%;height:40px;margin:0;padding:0;background:#414b55;border:1px solid #596571;font-size:18px;}
+#faces-toggle.two-faces {background:#237b52;border-color:#65b58d;}
+#screen-add .quick-form .form-group {margin-bottom:5px;}
+#screen-add .quick-form .ral-picker {margin-bottom:5px;}
+#screen-add .quick-form label[for="ral-select"] {display:none;}
+#screen-add .quick-form .segments {margin-bottom:0;}
+#screen-search #search-long-input,#screen-search #search-short-input {text-align:center;font-size:18px;height:40px;}
+
+#screen-add .add-options {display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:6px;align-items:end;margin:0 0 8px;}
+#screen-add .add-options label {display:block;text-align:center;font-size:11px;}
+#screen-add .add-options .ral-field label {text-align:left;}
+#screen-add .ral-picker {margin:0!important;}
+#add-swatch {display:none;}
+#screen-add .add-options select:not([hidden]),#screen-add .add-options input,#screen-add #faces-toggle {height:32px;font-size:16px;padding:2px 4px;}
+#screen-add #count-input {text-align:center;}
+#screen-add .add-measures {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin:0;}
+#screen-add .add-measures input {height:48px;font-size:24px;font-weight:600;}
+#screen-add #add-cut-btn {width:44px;height:48px;padding:0;font-size:28px;line-height:1;}
 </style>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
@@ -787,12 +867,10 @@ body { padding-bottom: 92px; }
 <body>
 <button class="btn-menu" onclick="return volverIndexSeguro()" type="button">← MENÚ</button>
 <div class="container">
-<h1>Recortes de Chapa <span style="font-size:.55em;opacity:.75;">v2.6.1</span></h1>
+<h1>Recortes de Chapa <span style="font-size:.55em;opacity:.75;">v2.6.7</span></h1>
 <div class="section app-screen active-screen" data-screen="search" id="screen-search">
-<h2>Buscador</h2>
-<div class="form-group">
-<label for="search-ral-select">Color RAL a buscar:</label>
-<select id="search-ral-select">
+<div class="quick-form"><div class="segments" data-select="search-type-select"><button type="button" data-value="all">Todos</button><button type="button" data-value="aluminio">Aluminio</button><button type="button" data-value="sandwich">Sándwich</button></div><select hidden id="search-type-select"><option value="all">Todos</option><option value="aluminio">Aluminio</option><option value="sandwich">Sándwich</option></select>
+<label for="search-ral-select">Color RAL</label><div class="ral-picker"><span id="search-swatch" class="swatch"></span><select id="search-ral-select">
 <option value="all">Buscar Todo</option>
 <option value="1015">RAL 1015 - Ivory</option>
 <option value="1036">RAL 1036 - Oro</option>
@@ -813,48 +891,24 @@ body { padding-bottom: 92px; }
 <option value="9005">RAL 9005 - Negro Intenso</option>
 <option value="9010">RAL 9010 - Blanco Puro</option>
 <option value="1733">RAL 1733 - Inox</option>
-</select>
-</div>
-<div class="compact-grid compact-grid-two">
-<div class="compact-field">
-<label for="search-long-input">Largo</label>
-<input id="search-long-input" placeholder="Ej: 2000" type="number"/>
-</div>
-<div class="compact-field">
-<label for="search-short-input">Corto</label>
-<input id="search-short-input" placeholder="Ej: 1000" type="number"/>
-</div>
-</div>
-<div class="compact-grid compact-grid-two">
-<div class="compact-field">
-<label for="search-type-select">Tipo</label>
-<select id="search-type-select">
-<option value="all">Todos</option>
-<option value="aluminio">Aluminio simple</option>
-<option value="sandwich">Chapa sándwich</option>
-</select>
-</div>
-<div class="compact-field">
-<label for="search-thickness-input">Espesor sándwich</label>
-<input id="search-thickness-input" placeholder="Cualquiera" type="number"/>
-</div>
-</div>
-<button id="search-cut-btn">Buscar Chapa</button>
+</select></div>
+<div class="compact-grid compact-grid-two"><div class="compact-field"><label for="search-long-input">Largo (mm)</label><input id="search-long-input" type="number" placeholder="Cualquiera"></div><div class="compact-field"><label for="search-short-input">Ancho (mm)</label><input id="search-short-input" type="number" placeholder="Cualquiera"></div></div>
+<div id="search-thickness-field" hidden><label for="search-thickness-input">Espesor (mm)</label><input id="search-thickness-input" type="number" placeholder="Cualquiera"></div><div class="quick-actions"><button type="button" id="clear-search">Limpiar</button><button id="search-cut-btn">Buscar</button></div></div><div id="search-count" class="result-heading"></div>
 <div class="search-results-container no-results" id="search-results-container" style="display:none;"><p class="search-result-item">No se encontraron recortes</p></div>
 </div>
 <hr/>
 <div class="section app-screen" data-screen="add" id="screen-add">
-<h2>Añadir Recorte</h2>
+<div class="quick-form">
 <div class="form-group">
-<label for="cut-type-select">Tipo de chapa:</label>
-<select id="cut-type-select">
+<div class="segments" data-select="cut-type-select"><button type="button" data-value="aluminio">Aluminio</button><button type="button" data-value="sandwich">Sándwich</button></div>
+<select hidden id="cut-type-select">
 <option value="aluminio">Aluminio simple</option>
 <option value="sandwich">Chapa sándwich</option>
 </select>
 </div>
-<div class="form-group">
+<div class="add-options"><div class="compact-field ral-field">
 <label for="ral-select">Color RAL:</label>
-<select id="ral-select">
+<div class="ral-picker"><span id="add-swatch" class="swatch"></span><select id="ral-select">
 <option value="1015">RAL 1015 - Ivory</option>
 <option value="1036">RAL 1036 - Oro</option>
 <option value="2004">RAL 2004 - Naranja</option>
@@ -874,30 +928,20 @@ body { padding-bottom: 92px; }
 <option value="9005">RAL 9005 - Negro Intenso</option>
 <option value="9010">RAL 9010 - Blanco Puro</option>
 <option value="1733">RAL 1733 - Inox</option>
-</select>
-</div>
-<div class="compact-grid compact-grid-two">
-<div class="compact-field">
-<label for="long-input">Largo</label>
-<input id="long-input" placeholder="Ej: 2000" required="" type="number"/>
-</div>
-<div class="compact-field">
-<label for="short-input">Corto</label>
-<input id="short-input" placeholder="Ej: 1000" required="" type="number"/>
-</div>
-<div class="compact-field">
-<label for="count-input">Cantidad</label>
-<input id="count-input" min="1" required="" type="number" value="1"/>
+</select></div>
 </div>
 <div class="compact-field" id="add-faces-field">
-<label for="faces-select">Caras</label>
-<select id="faces-select">
+<label for="faces-toggle">Caras</label>
+<button type="button" id="faces-toggle" aria-label="Cambiar número de caras">1</button><select hidden id="faces-select">
 <option value="1">1 Cara</option>
 <option value="2">2 Caras</option>
 </select>
 </div>
+<div class="compact-field">
+<label for="count-input">Uds.</label>
+<input id="count-input" min="1" required type="number" value="1"/>
 </div>
-<div class="sandwich-fields" id="sandwich-add-fields" style="display:none;">
+</div><div class="sandwich-fields" id="sandwich-add-fields" style="display:none;">
 <div class="compact-grid compact-grid-two">
 <div class="compact-field">
 <label for="sandwich-inner-ral-select">RAL interior</label>
@@ -918,8 +962,16 @@ body { padding-bottom: 92px; }
 </div>
 </div>
 </div>
-<button id="add-cut-btn">Añadir a la lista</button>
-<div class="pending-card">
+<div class="add-measures"><div class="compact-field">
+<label for="long-input">Largo (mm)</label>
+<input id="long-input" placeholder="2000" required="" type="number"/>
+</div>
+<div class="compact-field">
+<label for="short-input">Ancho (mm)</label>
+<input id="short-input" placeholder="1000" required="" type="number"/>
+</div>
+<button type="button" id="add-cut-btn" aria-label="Añadir recorte" title="Añadir recorte">+</button></div></div>
+<div class="pending-card" hidden>
 <h3>Recortes pendientes (<span id="pending-count">0</span>)</h3>
 <p class="pending-empty" id="pending-empty">Todavía no has añadido ningún recorte.</p>
 <ul class="pending-list" id="pending-list"></ul>
@@ -1338,13 +1390,14 @@ body { padding-bottom: 92px; }
 <div class="section app-screen" data-screen="data" id="screen-data">
 <h2>Gestionar Datos</h2>
 <div class="db-buttons">
-<button id="export-json-btn">Exportar a JSON (Escritorio)</button>
-<button id="export-csv-btn">Exportar a CSV (Escritorio)</button>
-<button id="export-json-ios-btn">Exportar JSON (iOS)</button>
-<button id="export-csv-ios-btn" style="background:#28a745;color:#fff;">Exportar CSV (iOS)</button>
-<button id="import-btn">Importar Base de Datos</button>
+<button id="export-json-btn" style="background:#198754;color:#fff;">Exportar copia JSON</button>
+<button id="import-btn">Importar copia JSON</button>
 </div>
-<input id="import-file" style="display:none;" type="file"/>
+<p id="backup-message" class="settings-message" role="status" aria-live="polite"></p>
+<div id="import-options" class="settings-card" hidden>
+<p id="import-summary"></p><p>Mezclar añade las cantidades de la copia a las existentes. Sustituir elimina los recortes anteriores.</p>
+<div class="db-buttons"><button id="import-replace" style="background:#a83232;color:white">Sustituir todo</button><button id="import-merge" style="background:#198754;color:white">Mezclar</button><button id="import-cancel">Cancelar</button></div></div>
+<input accept=".json,.csv,application/json,text/csv" id="import-file" style="display:none;" type="file"/>
 </div>
 <div class="section app-screen" data-screen="settings" id="screen-settings">
 <h2>Ajustes</h2><div class="settings-card">
@@ -1499,9 +1552,9 @@ body { padding-bottom: 92px; }
 
 
         const exportJsonBtn = document.getElementById('export-json-btn');
-        const exportCsvBtn = document.getElementById('export-csv-btn');
-        const exportJsonIosBtn = document.getElementById('export-json-ios-btn');
-        const exportCsvIosBtn = document.getElementById('export-csv-ios-btn');
+
+
+
         const importBtn = document.getElementById('import-btn');
         const importFile = document.getElementById('import-file');
 
@@ -1848,6 +1901,7 @@ body { padding-bottom: 92px; }
             const isSandwich = cutTypeSelect.value === 'sandwich';
             sandwichAddFields.style.display = isSandwich ? 'block' : 'none';
             addFacesField.style.display = isSandwich ? 'none' : 'flex';
+            addFacesField.parentElement.style.gridTemplateColumns = isSandwich ? 'minmax(0,1fr) 56px' : '';
         }
 
         function setEditTypeMode(type) {
@@ -1983,10 +2037,11 @@ body { padding-bottom: 92px; }
                     else if (pendingEditIndex > index) pendingEditIndex--;
                     renderPendingCuts();
                 });
-                li.append(info, removeBtn);
+                info.style.borderLeft = "5px solid " + (ralColors[item.ral]?.hex || "transparent"); info.style.paddingLeft="7px"; li.append(info, removeBtn);
                 pendingListEl.appendChild(li);
             });
             pendingCountEl.textContent = pendingCuts.length;
+            pendingListEl.closest(".pending-card").hidden = !pendingCuts.length;
             pendingEmptyEl.style.display = pendingCuts.length ? 'none' : 'block';
             saveAllCutsBtn.disabled = pendingCuts.length === 0;
             saveAllCutsBtn.textContent = pendingCuts.length ? `Guardar todos (${pendingCuts.length})` : 'Guardar todos';
@@ -1994,7 +2049,7 @@ body { padding-bottom: 92px; }
 
         function resetPendingForm() {
             pendingEditIndex = -1;
-            addCutBtn.textContent = 'Añadir a la lista';
+            addCutBtn.textContent = '+'; addCutBtn.setAttribute('aria-label','Añadir recorte'); addCutBtn.title='Añadir recorte';
             cancelPendingEditBtn.style.display = 'none';
             longInput.value = '';
             shortInput.value = '';
@@ -2018,8 +2073,9 @@ body { padding-bottom: 92px; }
             } else {
                 facesSelect.value = item.faces;
             }
-            addCutBtn.textContent = 'Actualizar en la lista';
+            addCutBtn.textContent = '✓'; addCutBtn.setAttribute('aria-label','Actualizar en la lista'); addCutBtn.title='Actualizar en la lista';
             cancelPendingEditBtn.style.display = 'block';
+            syncQuick();
             longInput.scrollIntoView({behavior:'smooth', block:'center'});
         }
 
@@ -2054,6 +2110,7 @@ body { padding-bottom: 92px; }
             else pendingCuts.push(item);
             resetPendingForm();
             renderPendingCuts();
+            longInput.focus();
         });
 
         cancelPendingEditBtn.addEventListener('click', resetPendingForm);
@@ -2109,13 +2166,14 @@ body { padding-bottom: 92px; }
             const searchRal = searchRalSelect.value;
             const searchType = searchTypeSelect.value;
             const wantedThickness = parseInt(searchThicknessInput.value);
-            const searchLong = parseInt(searchLongInput.value);
-            const searchShort = parseInt(searchShortInput.value);
+            const searchLong = Number(searchLongInput.value) || 0;
+            const searchShort = Number(searchShortInput.value) || 0;
 
             searchResultsContainer.innerHTML = '';
+            document.getElementById('search-count').textContent = '';
             searchResultsContainer.className = 'search-results-container';
 
-            if (!(searchLong > 0 && searchShort > 0)) {
+            if (searchLong < 0 || searchShort < 0) {
                 searchResultsContainer.innerHTML = '<p class="search-result-item">Introduce medidas válidas.</p>';
                 searchResultsContainer.classList.add('no-results');
                 return;
@@ -2146,6 +2204,7 @@ body { padding-bottom: 92px; }
                 String(a.ral).localeCompare(String(b.ral))
             );
 
+            document.getElementById("search-count").textContent = `Resultados (${foundCuts.length})`;
             if (!foundCuts.length) {
                 searchResultsContainer.innerHTML = '<p class="search-result-item">No se encontraron recortes</p>';
                 searchResultsContainer.classList.add('no-results');
@@ -2177,11 +2236,38 @@ body { padding-bottom: 92px; }
                 removeButton.dataset.index = String(cut.index);
                 removeButton.textContent = 'Quitar';
 
-                row.append(text, removeButton);
+                const sw = document.createElement("span"); sw.className="swatch"; sw.style.backgroundColor=ralColors[cut.ral]?.hex || "transparent"; row.append(sw, text, removeButton);
                 searchResultsContainer.appendChild(row);
             });
         });
 
+
+        function syncQuick() {
+            const faceButton = document.getElementById("faces-toggle");
+            faceButton.textContent = facesSelect.value;
+            faceButton.classList.toggle("two-faces", facesSelect.value === "2");
+            faceButton.setAttribute("aria-label", facesSelect.value + " caras: pulsar para cambiar");
+            document.querySelectorAll('.segments').forEach(group => {
+                const sel=document.getElementById(group.dataset.select);
+                group.querySelectorAll('button').forEach(btn=>{const on=btn.dataset.value===sel.value;btn.classList.toggle('chosen',on);btn.setAttribute('aria-pressed',String(on));});
+            });
+            document.getElementById('search-thickness-field').hidden=searchTypeSelect.value!=='sandwich';
+            if(searchTypeSelect.value!=='sandwich') searchThicknessInput.value='';
+            document.getElementById('search-swatch').style.backgroundColor=ralColors[searchRalSelect.value]?.hex || 'transparent';
+            document.getElementById('add-swatch').style.backgroundColor=ralColors[ralSelect.value]?.hex || 'transparent';
+        }
+        document.querySelectorAll('.segments button').forEach(btn=>btn.addEventListener('click',()=>{
+            const sel=document.getElementById(btn.parentElement.dataset.select);sel.value=btn.dataset.value;sel.dispatchEvent(new Event('change'));syncQuick();
+        }));
+        document.querySelectorAll('.stepper button').forEach(btn=>btn.addEventListener('click',()=>{countInput.value=Math.max(1,(parseInt(countInput.value)||1)+Number(btn.dataset.step));}));
+        document.getElementById('faces-toggle').addEventListener('click',()=>{facesSelect.value=facesSelect.value==='1'?'2':'1';syncQuick();});
+        let searchTimer;
+        [searchRalSelect,searchTypeSelect,searchLongInput,searchShortInput,searchThicknessInput].forEach(el=>{['input','change'].forEach(ev=>el.addEventListener(ev,()=>{syncQuick();clearTimeout(searchTimer);searchTimer=setTimeout(()=>searchCutBtn.click(),180);}));});
+        ralSelect.addEventListener('change',syncQuick);
+        document.getElementById('clear-search').addEventListener('click',()=>{searchRalSelect.value='all';searchTypeSelect.value='all';searchLongInput.value='';searchShortInput.value='';searchThicknessInput.value='';syncQuick();searchCutBtn.click();});
+        document.querySelector('.bottom-nav button[data-screen="search"]').addEventListener('click',()=>{syncQuick();searchCutBtn.click();});
+        document.querySelector('.bottom-nav button[data-screen="add"]').addEventListener('click',syncQuick);
+        syncQuick();
         searchResultsContainer.addEventListener('click', (event) => {
             const removeButton = event.target.closest('.search-remove-btn');
             const target = removeButton || event.target.closest('.search-result-text');
@@ -2392,7 +2478,7 @@ body { padding-bottom: 92px; }
                             ['poliuretano', 'poliestireno', 'lana-roca', 'otro'].includes(cut.core)))));
         }
 
-        function applyImportedCuts(data, catalog) {
+        function validateImport(data, catalog) {
             if (!validCuts(data)) throw new Error('Los recortes no tienen un formato válido.');
             if (catalog !== undefined && (!catalog || typeof catalog !== 'object' ||
                 Array.isArray(catalog) || !Object.entries(catalog).every(([code, item]) =>
@@ -2402,17 +2488,42 @@ body { padding-bottom: 92px; }
                     /^#[0-9a-f]{6}$/i.test(item.hex)))) {
                 throw new Error('El catálogo de acabados no tiene un formato válido.');
             }
-            if (!confirm('La importación sustituirá los recortes actuales. ¿Continuar?')) return false;
-            cutsByRAL = Object.fromEntries(Object.entries(data).map(([ral, list]) =>
+        }
+        const importOptions = document.getElementById('import-options');
+        const backupMessage = document.getElementById('backup-message');
+        let pendingImport = null;
+        function stats(data) {
+            const lists = Object.values(data);
+            return lists.reduce((n,list) => n + list.reduce((m,c) => m + Number(c.count),0),0);
+        }
+        function stageImport(data,catalog) {
+            validateImport(data,catalog);
+            pendingImport = {data,catalog};
+            document.getElementById('import-summary').textContent = 'Copia: ' + stats(data) + ' piezas · Actual: ' + stats(cutsByRAL) + ' piezas. Elige cómo importar.';
+            backupMessage.textContent = 'Archivo leído correctamente. Pendiente de confirmación.';
+            importOptions.hidden = false;
+        }
+        function applyImportedCuts(data, catalog, merge) {
+            const incoming = Object.fromEntries(Object.entries(data).map(([ral, list]) =>
                 [ral, list.map(cut => normalizeCut({
                     type: cut.type || 'aluminio',
                     long: Number(cut.long), short: Number(cut.short), count: Number(cut.count),
                     faces: Number(cut.faces) || 1, innerRal: cut.innerRal || '',
                     thickness: Number(cut.thickness) || undefined, core: cut.core || undefined
                 }))]));
+            if (merge) {
+                Object.entries(incoming).forEach(([ral,list]) => {
+                    if (!Object.prototype.hasOwnProperty.call(cutsByRAL,ral)) cutsByRAL[ral] = [];
+                    list.forEach(c => {
+                        const match = cutsByRAL[ral].find(x => x.type === c.type && x.long === c.long && x.short === c.short && x.faces === c.faces && (c.type !== 'sandwich' || (x.innerRal === c.innerRal && x.thickness === c.thickness && x.core === c.core)));
+                        if (match) match.count = Number(match.count) + c.count;
+                        else cutsByRAL[ral].push(c);
+                    });
+                });
+            } else cutsByRAL = incoming;
             if (catalog !== undefined) {
-                Object.keys(ralColors).forEach(code => delete ralColors[code]);
-                Object.entries(catalog).forEach(([code, item]) => { ralColors[code] = {...item}; });
+                if (!merge) Object.keys(ralColors).forEach(code => delete ralColors[code]);
+                Object.entries(catalog).forEach(([code, item]) => { if (!merge || !Object.prototype.hasOwnProperty.call(ralColors,code)) ralColors[code] = {...item}; });
                 saveRalSettings();
                 refreshRalSelects();
                 refreshSandwichRalSelects();
@@ -2423,76 +2534,62 @@ body { padding-bottom: 92px; }
             return true;
         }
 
-        exportJsonBtn.addEventListener('click', () => {
+        exportJsonBtn.addEventListener('click', async () => {
+            const message = document.getElementById('backup-message');
+            message.textContent = '';
             const data = backupJson();
-            const blob = new Blob([data], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'chapas_db.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            alert('Base de datos exportada a JSON con éxito.');
-        });
-
-        exportCsvBtn.addEventListener('click', () => {
-            const header = 'Tipo,RAL_Exterior,RAL_Interior,Largo,Corto,Caras,Espesor,Nucleo,Cantidad\n';
-            let csv = header;
-            for (const ral in cutsByRAL) {
-                cutsByRAL[ral].forEach(cut => {
-                    csv += `${cut.type || 'aluminio'},${ral},${cut.innerRal || ''},${cut.long},${cut.short},${cut.faces || 1},${cut.thickness || ''},${cut.core || ''},${cut.count}\n`;
-                });
-            }
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'chapas_db.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-            alert('Base de datos exportada a CSV con éxito.');
-        });
-
-        // Función de exportación para iOS
-        async function shareFile(data, fileName, mimeType) {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const fileName = `chapas_db_${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}.json`;
             try {
-                const file = new File([data], fileName, { type: mimeType });
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        files: [file],
-                        title: 'Base de datos de chapas',
-                        text: 'Aquí está la base de datos de recortes de chapa.'
-                    });
-                } else {
-                    alert('Tu navegador no soporta la función de compartir archivos.');
+                if (typeof File === 'function' && navigator.share && navigator.canShare) {
+                    const file = new File([data], fileName, {type:'application/json'});
+                    if (navigator.canShare({files:[file]})) {
+                        await navigator.share({files:[file]});
+                        message.textContent = 'Copia JSON compartida.';
+                        return;
+                    }
                 }
             } catch (error) {
-                console.error('Error al compartir el archivo:', error);
-                alert('Error al compartir el archivo. Por favor, inténtalo de nuevo.');
+                if (error.name === 'AbortError') return;
             }
+            try {
+                const url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                message.textContent = 'Descarga JSON solicitada.';
+            } catch (error) {
+                message.textContent = 'No se pudo exportar la copia JSON.';
+            }
+        });
+
+        function finishImport(merge) {
+            if (!pendingImport) return;
+            const previousCuts = JSON.stringify(cutsByRAL);
+            const previousCatalog = JSON.stringify(ralColors);
+            try {
+                applyImportedCuts(pendingImport.data,pendingImport.catalog,merge);
+                backupMessage.textContent = 'Importación completada: ' + stats(cutsByRAL) + ' piezas guardadas.';
+            } catch(error) {
+                cutsByRAL = JSON.parse(previousCuts);
+                Object.keys(ralColors).forEach(k => delete ralColors[k]);
+                Object.assign(ralColors,JSON.parse(previousCatalog));
+                try { saveCuts(); saveRalSettings(); refreshRalSelects(); refreshSandwichRalSelects(); renderRalSettings(); renderCuts(); } catch(e) {}
+                backupMessage.textContent = 'Error al importar: ' + error.message;
+            }
+            pendingImport = null; importOptions.hidden = true;
         }
-
-        exportJsonIosBtn.addEventListener('click', () => {
-            const data = backupJson();
-            const now = new Date();
-            const fileName = `chapas_db_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}.json`;
-            shareFile(data, fileName, 'application/json');
-        });
-
-        exportCsvIosBtn.addEventListener('click', () => {
-            const header = 'Tipo,RAL_Exterior,RAL_Interior,Largo,Corto,Caras,Espesor,Nucleo,Cantidad\n';
-            let csv = header;
-            for (const ral in cutsByRAL) {
-                cutsByRAL[ral].forEach(cut => {
-                    csv += `${cut.type || 'aluminio'},${ral},${cut.innerRal || ''},${cut.long},${cut.short},${cut.faces || 1},${cut.thickness || ''},${cut.core || ''},${cut.count}\n`;
-                });
-            }
-            const now = new Date();
-            const fileName = `chapas_db_${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}.csv`;
-            shareFile(csv, fileName, 'text/csv');
-        });
-
+        document.getElementById('import-replace').onclick = () => finishImport(false);
+        document.getElementById('import-merge').onclick = () => finishImport(true);
+        document.getElementById('import-cancel').onclick = () => { pendingImport = null; importOptions.hidden = true; backupMessage.textContent = 'Importación cancelada. Sin cambios.'; };
         importBtn.addEventListener('click', () => {
+            pendingImport = null; importOptions.hidden = true; backupMessage.textContent = '';
+            importFile.value = '';
             importFile.click();
         });
 
@@ -2505,20 +2602,18 @@ body { padding-bottom: 92px; }
             const reader = new FileReader();
             reader.onload = (e) => {
                 const fileContent = e.target.result;
-                if (file.name.endsWith('.json')) {
+                if (/\.json$/i.test(file.name)) {
                     try {
                         const importedData = JSON.parse(fileContent);
                         const isBackup = importedData?.format === 'recortes-chapa';
                         if (isBackup && importedData.version !== 2) throw new Error('Versión de copia no reconocida.');
                         if (isBackup && !importedData.ralCatalog) throw new Error('Falta el catálogo de acabados.');
                         const data = isBackup ? importedData.cutsByRAL : importedData;
-                        if (applyImportedCuts(data, isBackup ? importedData.ralCatalog : undefined)) {
-                            alert('Base de datos importada desde JSON con éxito.');
-                        }
+                        stageImport(data, isBackup ? importedData.ralCatalog : undefined);
                     } catch (error) {
-                        alert('No se importó el JSON: ' + error.message);
+                        backupMessage.textContent = 'No se importó el JSON: ' + error.message;
                     }
-                } else if (file.name.endsWith('.csv')) {
+                } else if (/\.csv$/i.test(file.name)) {
                     const lines = fileContent.replace(/^\uFEFF/, '').split(/\r?\n/);
                     const importedData = Object.create(null);
                     let invalidRows = 0;
@@ -2558,15 +2653,16 @@ body { padding-bottom: 92px; }
                         }));
                     });
                     if (invalidRows || !Object.keys(importedData).length) {
-                        alert(`No se importó el CSV: ${invalidRows || 'ninguna'} fila(s) inválida(s) o archivo vacío.`);
-                    } else if (applyImportedCuts(importedData)) {
-                        alert('Base de datos importada desde CSV con éxito.');
+                        backupMessage.textContent = `No se importó el CSV: ${invalidRows || 'ninguna'} fila(s) inválida(s) o archivo vacío.`;
+                    } else {
+                        try { stageImport(importedData); } catch(error) { backupMessage.textContent = error.message; }
                     }
                 } else {
-                    alert('Formato de archivo no soportado. Por favor, selecciona un archivo .json o .csv.');
+                    backupMessage.textContent = 'Formato no soportado. Selecciona JSON o CSV.';
                 }
             };
-            reader.onerror = () => alert('No se pudo leer el archivo.');
+            reader.onerror = () => { backupMessage.textContent = 'No se pudo leer el archivo.'; };
+            backupMessage.textContent = 'Leyendo ' + file.name + '…';
             reader.readAsText(file);
             importFile.value = '';
         });
