@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>iNote Pro v1.13.25</title>
+    <title>iNote Pro v1.13.26</title>
     <style>
         :root { --blue: #54a0d9; --bg: #f5f5f7; --green: #2ecc71; --recado-text-size:18px; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -454,7 +454,7 @@
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
 <nav id="side-menu">
-    <div class="menu-header">iNote Pro <span class="version-text">v1.13.25</span></div>
+    <div class="menu-header">iNote Pro <span class="version-text">v1.13.26</span></div>
     <div class="menu-item" onclick="switchView('list')"><span class="menu-symbol">☷</span> Vista Lista</div>
     <div class="menu-item" onclick="switchView('calendar')"><span class="menu-symbol">▦</span> Vista Calendario</div>
     <div style="padding: 20px 20px 5px; font-size: 0.85em; color: #999; font-weight: bold; text-transform: uppercase;">Ajustes</div>
@@ -478,7 +478,7 @@
     <button type="button" class="header-control" onclick="openMenu()" aria-label="Menú de Notas">☰</button>
     <div class="header-title">
         <h2 id="view-title-text" style="font-size: 1.18em;">Notas</h2>
-        <span class="version-text">v1.13.25</span>
+        <span class="version-text">v1.13.26</span>
         <span id="notesStorageBadge" aria-live="polite">…</span>
     </div>
 </header>
@@ -1909,16 +1909,14 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
 
             if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
                 await navigator.share({
-                    files: [file],
-                    title: 'Exportar Notas',
-                    text: 'Copia de seguridad de iNote Pro'
+                    files: [file]
                 });
                 closeMenu();
                 return;
             }
 
-            // 2) Fallback: data: URI (en iPhone puede abrir texto; en escritorio suele descargar)
-            const dataURI = `data:${mimeType};charset=utf-8,${encodeURIComponent(dataStr)}`;
+            // 2) Descarga de un único archivo JSON mediante Blob.
+            const dataURI = URL.createObjectURL(new Blob([dataStr], { type: mimeType }));
             const a = document.createElement('a');
             a.href = dataURI;
             a.download = fileName;
@@ -1928,11 +1926,12 @@ function updateDayDetail(dateStr, filter = getActiveFilter()) {
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(dataURI), 60000);
             closeMenu();
         } catch (err) {
             console.error('Export error:', err);
             // Si el usuario cancela el share, no mostramos error
-            if (err && err.name !== 'AbortError') alert("No se pudo exportar. Prueba de nuevo.");
+            if (err && err.name !== 'AbortError') storageMessage("No se pudo exportar. Prueba de nuevo.", true);
             closeMenu();
         }
     }
