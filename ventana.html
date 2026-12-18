@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v96.2.32</title>
+    <title>Ventana Pro v96.2.41</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1244,7 +1244,7 @@ body.dock-off #canvasDock{
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v96.2.32"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.32</span></div>
+<div class="top-title" aria-label="Ventana Pro v96.2.41"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.41</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -1558,6 +1558,7 @@ body.dock-off #canvasDock{
       <option value="borrar">Borrar hoja del hueco</option>
       <option value="barrotillos">Solo barrotillos</option>
       <option value="panel">Panel desde galería</option>
+      <option value="tiradorPanel">Tirador panel (tocar)</option>
       <option value="voltearPanel">Voltear panel ↔</option>
       <option value="quitarPanel">Quitar panel</option>
       <option value="mosquitera">Mosquitera (poner/quitar malla)</option>
@@ -1565,6 +1566,15 @@ body.dock-off #canvasDock{
 
     <label style="margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">Color panel:
       <select id="vpPanelColor" style="width:auto" onchange="actualizarVista()"><option value="marco">Como carpintería</option><option value="original">Original</option></select></label>
+    <div id="vpTiradorBox" style="display:none;flex-basis:100%;padding:8px;border:1px solid #bbb;border-radius:8px">
+      <b>Tirador panel</b> <small>· Toca el panel para seleccionar</small>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
+      <select id="vpTiradorTipo" onchange="vpCambiarTirador()"><option value="no">Sin tirador</option><option value="curvo">Curvo horizontal</option><option value="recto">Recto horizontal</option><option value="vertical">Recto vertical</option></select>
+      <select id="vpTiradorColor" onchange="vpCambiarTirador()"><option value="inox">Inox</option><option value="negro">Negro</option><option value="blanco">Blanco</option></select>
+      <label>Largo <input id="vpTiradorLargo" type="number" min="50" max="2000" value="400" style="width:75px" onchange="vpCambiarTirador()"> mm</label>
+      <label>X % <input id="vpTiradorX" type="number" min="0" max="100" value="50" style="width:60px" onchange="vpCambiarTirador()"></label>
+      <label>Y % <input id="vpTiradorY" type="number" min="0" max="100" value="55" style="width:60px" onchange="vpCambiarTirador()"></label></div>
+    </div>
     <input id="vpPanelFile" type="file" accept="image/*" style="display:none"><small id="vpPanelStatus" role="status" style="flex-basis:100%"></small>
     <label style="margin:0; display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #d7d7d7; border-radius:8px; padding:8px 10px; font-weight:800;">
       <input type="checkbox" id="mostrarBarrotillosToggle" checked onchange="toggleMostrarBarrotillos(this.checked)"> Mostrar barrotillos
@@ -1607,6 +1617,8 @@ body.dock-off #canvasDock{
     </label>
     <label style="margin:0; display:flex; align-items:center; gap:6px;">
       <input type="checkbox" id="subHojaBisagras" checked> Bisagras
+      <select id="vpSubHinge" style="width:auto" onchange="document.getElementById('vpSubHingeColor').hidden=this.value!=='pvc'"><option value="normal">Normal</option><option value="pvc">Puerta PVC</option></select>
+      <select id="vpSubHingeColor" hidden style="width:auto" aria-label="Color bisagra PVC"><option value="brown">Marrón</option><option value="white">Blanco</option><option value="black">Negro</option></select>
     </label>
 
     <label style="margin:0; display:flex; align-items:center; gap:6px;">
@@ -1758,7 +1770,15 @@ pinoTextureImg.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAk
 function crearPatronMaderaRepetido(ctx, img, escala){
   try{
     if(!ctx || !img || !img.naturalWidth) return null;
-    const p = ctx.createPattern(img, "repeat");
+    let source = img;
+    if (img === nogalTextureImg) {
+      if (!img.__vpSoftGrain) {
+        const tile=document.createElement('canvas'); tile.width=img.naturalWidth; tile.height=img.naturalHeight;
+        const tc=tile.getContext('2d'); tc.drawImage(img,0,0); tc.fillStyle='rgba(101,67,33,0.48)'; tc.fillRect(0,0,tile.width,tile.height); img.__vpSoftGrain=tile;
+      }
+      source=img.__vpSoftGrain;
+    }
+    const p = ctx.createPattern(source, "repeat");
     if(!p) return null;
 
     // Importante: usar patrón repetido dentro de cada perfil, no dibujar la foto completa.
@@ -1776,7 +1796,15 @@ function crearPatronMaderaRepetido(ctx, img, escala){
 function crearPatronMaderaRotado90(ctx, img, escala){
   try{
     if(!ctx || !img || !img.naturalWidth) return null;
-    const p = ctx.createPattern(img, "repeat");
+    let source = img;
+    if (img === nogalTextureImg) {
+      if (!img.__vpSoftGrain) {
+        const tile=document.createElement('canvas'); tile.width=img.naturalWidth; tile.height=img.naturalHeight;
+        const tc=tile.getContext('2d'); tc.drawImage(img,0,0); tc.fillStyle='rgba(101,67,33,0.48)'; tc.fillRect(0,0,tile.width,tile.height); img.__vpSoftGrain=tile;
+      }
+      source=img.__vpSoftGrain;
+    }
+    const p = ctx.createPattern(source, "repeat");
     if(!p) return null;
     if(typeof p.setTransform === 'function'){
       try{
@@ -1828,7 +1856,7 @@ function getTonoChapaSobreMarco(){
 
 function getLineaSobreAcabadoColor(){
   try{
-    if(marcoTextura === "nogal" || marcoTextura === "pino" || marcoTextura === "custom") return "rgba(255,255,255,0.48)";
+    if(marcoTextura === "nogal" || marcoTextura === "pino" || marcoTextura === "custom") return marcoTextura === "nogal" ? "rgba(181,149,116,0.65)" : "rgba(255,255,255,0.48)";
     if(_esColorOscuro(colorMarco)) return "rgba(255,255,255,0.48)";
   }catch(e){}
   return "rgba(25,25,25,0.68)";
@@ -1896,6 +1924,14 @@ function getPersianaFill(ctx){
     }
   }catch(e){}
   return getMarcoFill(ctx);
+}
+
+function orientarVetaHorizontal(ctx, outer, inner){
+  if(!marcoTextura || !outer || !inner || outer.length!==4 || inner.length!==4) return;
+  ctx.save(); ctx.fillStyle=getMarcoFillChapa90(ctx);
+  [[outer[0],outer[1],inner[1],inner[0]],[outer[3],outer[2],inner[2],inner[3]]].forEach(poly=>{
+    ctx.beginPath(); ctx.moveTo(poly[0].x,poly[0].y); poly.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.closePath(); ctx.fill();
+  }); ctx.restore();
 }
 
 function aplicarRellenoMarco(ctx){
@@ -2200,6 +2236,32 @@ function aplicarRellenoMarco(ctx){
     let mosquiterasHuecos = {};
     let panelesHuecos = {};
     let panelesVolteados = {};
+    let vpTiradores = {}, vpTiradorKey = null;
+    function vpSeleccionTirador(key){
+        vpTiradorKey=key;
+        const t=vpTiradores[key] || {tipo:'no',color:'inox',largo:400,x:50,y:55};
+        ['Tipo','Color','Largo','X','Y'].forEach(function(n){document.getElementById('vpTirador'+n).value=t[n.toLowerCase()];});
+        document.getElementById('vpTiradorBox').style.display='block';
+    }
+    function vpCambiarTirador(){
+        if(!panelesHuecos[vpTiradorKey]) return;
+        const val=n=>document.getElementById('vpTirador'+n).value;
+        const clamp=(n,a,b,d)=>Math.max(a,Math.min(b,n===''?d:Number(n)||0));
+        vpTiradores[vpTiradorKey]={tipo:val('Tipo'),color:val('Color'),largo:clamp(val('Largo'),50,2000,400),x:clamp(val('X'),0,100,50),y:clamp(val('Y'),0,100,55)};
+        vpSeleccionTirador(vpTiradorKey); actualizarVista();
+    }
+    function vpDibujarTirador(ctx,t,x,y,w,h){
+        if(!t || t.tipo==='no') return;
+        const v=t.tipo==='vertical', sc=esc||1, d=Math.max(2,18*sc), l=Math.min(t.largo*sc,Math.max(1,(v?h:w)-2*d));
+        if(l<d || w<2*d || h<2*d) return;
+        const mx=v?d:l/2+d/2, my=v?l/2+d/2:d*1.5;
+        ctx.save(); ctx.translate(x+Math.max(mx,Math.min(w-mx,w*t.x/100)),y+Math.max(my,Math.min(h-my,h*t.y/100))); if(v)ctx.rotate(Math.PI/2);
+        const path=()=>{ctx.beginPath();ctx.moveTo(-l/2,0);if(t.tipo==='curvo')ctx.bezierCurveTo(-l/6,d*1.6,l/6,-d*1.6,l/2,0);else ctx.lineTo(l/2,0);};
+        const colors=t.color==='negro'?['#151515','#777','#333','#101010']:t.color==='blanco'?['#aaa','#fff','#eee','#999']:['#555','#fff','#aeb7bd','#41474c'];
+        ctx.lineCap='round';ctx.lineWidth=d;ctx.strokeStyle=colors[0];ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=d*.7;ctx.shadowOffsetY=d*.8;path();ctx.stroke();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+        const g=ctx.createLinearGradient(0,-d,0,d);colors.forEach((c,i)=>g.addColorStop(i/3,c));ctx.strokeStyle=g;ctx.lineWidth=d*.86;path();ctx.stroke();ctx.translate(0,-d*.22);ctx.strokeStyle=colors[1];ctx.lineWidth=Math.max(.6,d*.13);path();ctx.stroke();ctx.restore();
+    }
+
     const cachePaneles = new Map();
     const cacheAcabadoPanel = new WeakMap();
     function acabadoPanel(img) {
@@ -2214,16 +2276,29 @@ function aplicarRellenoMarco(ctx){
             const cx=c.getContext('2d'); cx.drawImage(img,0,0);
             const pixels=cx.getImageData(0,0,c.width,c.height), a=pixels.data;
             const t=document.createElement('canvas'); t.width=c.width;t.height=c.height;
-            const tx=t.getContext('2d'); tx.fillStyle=getMarcoFill(tx); tx.fillRect(0,0,t.width,t.height);
+            const tx=t.getContext('2d');
+            const tex=marcoTextura==='nogal'?nogalTextureImg:marcoTextura==='roble'?robleTextureImg:marcoTextura==='pino'?pinoTextureImg:marcoTextura==='custom'?customWoodTextureImg:null;
+            tx.fillStyle=colorMarco; tx.fillRect(0,0,t.width,t.height);
+            if(tex && tex.complete && tex.naturalWidth) tx.drawImage(tex,0,0,t.width,t.height);
             const b=tx.getImageData(0,0,t.width,t.height).data;
-            // Estimación conservadora: recolorear superficies claras y neutras, no detalles oscuros o saturados.
+            // Detectar detalles neutros de contraste local (metal), no sombras suaves.
+            const original=new Uint8ClampedArray(a);
+            const lumAt=(x,y)=>{const k=(Math.max(0,Math.min(c.height-1,y))*c.width+Math.max(0,Math.min(c.width-1,x)))*4;return (original[k]+original[k+1]+original[k+2])/3;};
+            const radius=Math.max(2,Math.round(c.height*0.008));
+            // Una sola veta continua; las sombras originales modulan el acabado sin crear bandas blancas.
             for(let i=0;i<a.length;i+=4){
                 const hi=Math.max(a[i],a[i+1],a[i+2]), lo=Math.min(a[i],a[i+1],a[i+2]);
                 const lum=(a[i]+a[i+1]+a[i+2])/3;
-                const mask=Math.max(0,Math.min(1,(lum-145)/65))*Math.max(0,Math.min(1,(35-(hi-lo))/25));
+                const x=(i/4)%c.width,y=Math.floor(i/4/c.width);
+                const local=(lumAt(x,y-radius)+lumAt(x,y+radius)+lumAt(x-radius,y)+lumAt(x+radius,y))/4;
+                const contrast=Math.max(0,local-lum);
+                const metal=Math.max(0,Math.min(1,(contrast-12)/32))*Math.max(0,Math.min(1,(30-(hi-lo))/20))*Math.max(0,Math.min(1,(225-lum)/35));
                 for(let j=0;j<3;j++){
-                    const v=Math.max(0,Math.min(255,b[i+j]*(lum/245)));
-                    a[i+j]=Math.round(a[i+j]*(1-mask)+v*mask);
+                    const base=rgb[['r','g','b'][j]];
+                    const grain=marcoTextura?(b[i+j]-base)*0.35:0;
+                    const v=Math.max(0,Math.min(255,base+grain+(lum-235)*0.65));
+                    const detail=original[i+j];
+                    a[i+j]=Math.round(v*(1-metal)+detail*metal);
                 }
             }
             cx.putImageData(pixels,0,0); cacheAcabadoPanel.set(img,{key:key,canvas:c}); return c;
@@ -2246,6 +2321,13 @@ function aplicarRellenoMarco(ctx){
         if(panelesVolteados[keyHuecoBarrotillos(data)]) { ctx.translate(x+w,y); ctx.scale(-1,1); ctx.drawImage(acabadoPanel(img),0,0,w,h); }
         else ctx.drawImage(acabadoPanel(img),x,y,w,h);
         ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.moveTo(poly[0].x,poly[0].y);
+        poly.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.closePath(); ctx.clip();
+        vpDibujarTirador(ctx,vpTiradores[keyHuecoBarrotillos(data)],x,y,w,h); ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.moveTo(poly[0].x,poly[0].y);
+        poly.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.closePath();
+        ctx.strokeStyle = _esColorOscuro(colorMarco) ? '#b49b80' : '#555555';
+        ctx.lineWidth = Math.max(0.8, getBordeHojaGrosor()*0.65); ctx.stroke(); ctx.restore();
     }
     function elegirPanelHueco(data) {
         const key=keyHuecoBarrotillos(data);
@@ -2263,7 +2345,7 @@ function aplicarRellenoMarco(ctx){
                     const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); cx.drawImage(img,0,0,c.width,c.height);
                     const src=c.toDataURL('image/jpeg',0.85); panelesHuecos[key]=src; delete panelesVolteados[key];
                     delete mosquiterasHuecos[key]; delete barrotillosHuecos[key];
-                    status.textContent='Panel insertado'; actualizarVista();
+                    status.textContent='Panel insertado'; vpSeleccionTirador(key); actualizarVista();
                 } catch(e){status.textContent='No se pudo insertar la imagen.';}
                 URL.revokeObjectURL(url);
             };
@@ -2462,7 +2544,7 @@ function aplicarRellenoMarco(ctx){
         // el lado del cierre/manilla para que no quede en el centro.
         const altoGuillotina = Number((document.getElementById('subGuillotinaAltoInf') || {}).value) || null;
         const superiorMovil = !!(document.getElementById('subGuillotinaSuperiorMovil') || {}).checked;
-        subHojas[key] = { puerta:!!puerta, sinMarco, manillaTipo:document.getElementById('vpSubHandle').value, apertura, manilla, bisagras, correderaSide, aperturaExterior, barrotillos, barrotes: barrotillos,
+        subHojas[key] = { puerta:!!puerta, sinMarco, manillaTipo:document.getElementById('vpSubHandle').value, apertura, manilla, bisagras, bisagraTipo:document.getElementById("vpSubHinge").value, bisagraColorPVC:document.getElementById("vpSubHingeColor").value, correderaSide, aperturaExterior, barrotillos, barrotes: barrotillos,
             guillotinaAltoInf: apertura === 'guillotina' ? altoGuillotina : null,
             guillotinaSuperiorMovil: apertura === 'guillotina' && superiorMovil };
         actualizarVista();
@@ -2907,6 +2989,7 @@ function _esColorOscuro(c) {
 }
 
 function getBordeHojaColor() {
+    if(marcoTextura==='nogal' || marcoTextura==='custom') return '#b49b80';
     // Ajustable desde ⚙️ VISUAL
     return _esColorOscuro(colorMarco)
         ? (visualSettings.darkStrokeColor || DEFAULT_VISUAL_SETTINGS.darkStrokeColor)
@@ -4503,6 +4586,7 @@ function cambiarColorMarco(c) {
                     <div class="option-group" id="bisagrasGroup${i}">
                         <input type="checkbox" id="bisagrasCheck${i}" ${bisagrasChecked} onchange="toggleBisagras(${i});">
                         <label for="bisagrasCheck${i}">Bisagras</label>
+                        <select style="width:auto" onchange="hojasData[${i}].bisagras.tipo=this.value;document.getElementById('vpHingeColor${i}').hidden=this.value!=='pvc';actualizarVista()"><option value="normal">Normal</option><option value="pvc" ${hojasData[i].bisagras.tipo === 'pvc' ? 'selected' : ''}>Puerta PVC</option></select><select id="vpHingeColor${i}" style="width:auto" ${hojasData[i].bisagras.tipo === 'pvc' ? '' : 'hidden'} aria-label="Color bisagra PVC" onchange="hojasData[${i}].bisagras.colorPVC=this.value;actualizarVista()"><option value="" ${!hojasData[i].bisagras.colorPVC ? 'selected' : ''}>Original</option><option value="brown" ${hojasData[i].bisagras.colorPVC === 'brown' ? 'selected' : ''}>Marrón</option><option value="white" ${hojasData[i].bisagras.colorPVC === 'white' ? 'selected' : ''}>Blanco</option><option value="black" ${hojasData[i].bisagras.colorPVC === 'black' ? 'selected' : ''}>Negro</option></select>
                         <span class="color-selector ${bisagrasColorBlackSelected}" style="background:black" onclick="cambiarColorBisagras(${i}, 'black');"></span>
                         <span class="color-selector ${bisagrasColorWhiteSelected}" style="background:white" onclick="cambiarColorBisagras(${i}, 'white');"></span>
                     </div>
@@ -5348,7 +5432,9 @@ function cambiarColorMarco(c) {
             ctx.closePath();
             aplicarRellenoMarco(ctx);
             ctx.fill();
-            ctx.strokeStyle = esContraTexturadaSubHoja ? lineaContraColor : strokeColor;
+            orientarVetaHorizontal(ctx,drawPoly,glassPoly);
+            ctx.beginPath(); ctx.moveTo(drawPoly[0].x,drawPoly[0].y); drawPoly.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.closePath();
+            ctx.strokeStyle = marcoTextura && panelesHuecos[keyHuecoBarrotillos(zona.data)] ? '#b49b80' : (esContraTexturadaSubHoja ? lineaContraColor : strokeColor);
             ctx.lineWidth = strokeWidth;
             ctx.stroke();
 
@@ -5456,8 +5542,8 @@ function cambiarColorMarco(c) {
             try { ctx.setLineDash([]); } catch(e) {}
 
             if(cfg.bisagras) {
-                if(ap === 'izquierda' || ap === 'izq-ob') dibujarBisagras(ctx, outerBounds.minX, outerBounds.minY, outerBounds.height, 'izquierda', 'black');
-                else if(ap === 'derecha' || ap === 'der-ob') dibujarBisagras(ctx, outerBounds.maxX, outerBounds.minY, outerBounds.height, 'derecha', 'black');
+                if(ap === 'izquierda' || ap === 'izq-ob') dibujarBisagras(ctx, outerBounds.minX, outerBounds.minY, outerBounds.height, 'izquierda', 'black', cfg.bisagraTipo, cfg.bisagraColorPVC);
+                else if(ap === 'derecha' || ap === 'der-ob') dibujarBisagras(ctx, outerBounds.maxX, outerBounds.minY, outerBounds.height, 'derecha', 'black', cfg.bisagraTipo, cfg.bisagraColorPVC);
                 else if(ap === 'proyectante') dibujarBisagras(ctx, outerBounds.minX, outerBounds.minY, outerBounds.width, 'arriba', 'black');
                 else if(ap === 'abatible-inf') dibujarBisagras(ctx, outerBounds.minX, outerBounds.maxY, outerBounds.width, 'abajo', 'black');
             }
@@ -5615,7 +5701,31 @@ function cambiarColorMarco(c) {
         }
     }
     
-    function dibujarBisagras(ctx, x, y, alto, lado, color) {
+    function dibujarBisagras(ctx, x, y, alto, lado, color, tipo, colorPVC) {
+        if(tipo === 'pvc' && (lado === 'izquierda' || lado === 'derecha')) {
+            const u = Math.min(esc, alto / 360);
+            const margen = Math.min(150 * esc, alto / 4);
+            const base = ({black:'#292929',white:'#eeeeee',brown:'#68452e'})[colorPVC] || (marcoTextura === 'nogal' ? '#68452e' : marcoTextura === 'roble' ? '#b98a50' : marcoTextura === 'pino' ? '#285444' : colorMarco);
+            ctx.save();
+            [y+margen,y+alto/2,y+alto-margen].forEach(cy => {
+                ctx.save(); ctx.translate(x,cy); ctx.scale(lado === 'izquierda' ? u : -u,u);
+                const rgb=_hexToRgbSafe(base)||{r:105,g:75,b:50};
+                const shade=(k)=>'rgb('+[rgb.r,rgb.g,rgb.b].map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')+')';
+                ctx.lineWidth=2; ctx.lineJoin='round'; ctx.strokeStyle=shade(.48);
+                const g=ctx.createLinearGradient(-30,0,17,0);
+                g.addColorStop(0,shade(.55)); g.addColorStop(.28,shade(1.35)); g.addColorStop(.55,shade(1.12)); g.addColorStop(1,shade(.58));
+                ctx.fillStyle=g;
+                ctx.beginPath(); ctx.moveTo(-29,-62); ctx.quadraticCurveTo(-6,-73,17,-62); ctx.lineTo(17,58); ctx.quadraticCurveTo(-6,70,-29,58); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.save(); ctx.translate(0, 6.3265306122); ctx.scale(1,62/49);
+                const arm=ctx.createLinearGradient(0,-54,0,-5); arm.addColorStop(0,shade(1.45)); arm.addColorStop(.25,shade(1.15)); arm.addColorStop(.8,shade(.9)); arm.addColorStop(1,shade(.58));
+                ctx.fillStyle=arm; ctx.beginPath(); ctx.moveTo(-6,-54); ctx.lineTo(74,-54); ctx.quadraticCurveTo(83,-54,83,-45); ctx.lineTo(83,-13); ctx.quadraticCurveTo(83,-5,74,-5); ctx.lineTo(-6,-5); ctx.quadraticCurveTo(-16,-9,-16,-20); ctx.lineTo(-16,-43); ctx.quadraticCurveTo(-16,-54,-6,-54); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle=shade(1.55); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(73,-49); ctx.lineTo(0,-49); ctx.stroke();
+                ctx.restore();
+                ctx.strokeStyle=shade(.42); ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-29,0); ctx.quadraticCurveTo(-6,7,17,0); ctx.stroke();
+                ctx.fillStyle=shade(.65); ctx.beginPath(); ctx.ellipse(-6,58,14,4,0,0,Math.PI*2); ctx.fill();
+                ctx.restore();
+            }); ctx.restore(); return;
+        }
         const bisagraWidthMM = 20;
         const bisagraHeightMM = 100;
         const marginMM = 70;
@@ -6184,6 +6294,8 @@ function cambiarColorMarco(c) {
         ctx.lineTo(marcoX0, marcoY1Inferior);
         ctx.closePath();
         ctx.fill();
+        orientarVetaHorizontal(ctx,[{x:marcoX0,y:marcoY0SuperiorIzq},{x:marcoX1,y:marcoY0SuperiorDer},{x:marcoX1,y:marcoY1Inferior},{x:marcoX0,y:marcoY1Inferior}],[{x:marcoX0+marcoThicknessEsc,y:marcoY0SuperiorIzq+marcoThicknessEsc},{x:marcoX1-marcoThicknessEsc,y:marcoY0SuperiorDer+marcoThicknessEsc},{x:marcoX1-marcoThicknessEsc,y:marcoY1Inferior-marcoThicknessEsc},{x:marcoX0+marcoThicknessEsc,y:marcoY1Inferior-marcoThicknessEsc}]);
+        ctx.beginPath(); ctx.moveTo(marcoX0,marcoY0SuperiorIzq); ctx.lineTo(marcoX1,marcoY0SuperiorDer); ctx.lineTo(marcoX1,marcoY1Inferior); ctx.lineTo(marcoX0,marcoY1Inferior); ctx.closePath();
         aplicarEstiloMarcoExterior(ctx);
         ctx.stroke();
 
@@ -6434,6 +6546,10 @@ function cambiarColorMarco(c) {
                     dibujarCristalTrapecio(ctx, hojaGlassPoints[0], hojaGlassPoints[1], hojaGlassPoints[2], hojaGlassPoints[3], hojaGlassColor, {type:'hoja', index:i});
                 }
 
+                // Panel antes de cortes, travesaños verticales, aperturas y herrajes.
+                zonasInteractivas.forEach(z => {
+                    if (z.data.index === i && (z.data.type === 'hoja' || z.data.type === 'hojaTrav') && !subHojas[zonaKey(z.data)]) pintarPanelHueco(ctx,z.poly,z.data);
+                });
                 // Dibujar travesaños verticales HOJA
                 if (travesanosHojas[i] && travesanosHojas[i].numV > 0) {
                     const sortedVerticales = [...travesanosHojas[i].posicionesV].sort((a,b) => a - b);
@@ -6475,6 +6591,7 @@ function cambiarColorMarco(c) {
                     dibujarBarrotesVidrioHoja(ctx, hojaGlassPoints, hojasData[i].barrotes, esc);
                 }
 
+                if(!isFijo && ap !== 'corredera') orientarVetaHorizontal(ctx,[{x:xHojaLeft,y:yHojaTopLeft},{x:xHojaRight,y:yHojaTopRight},{x:xHojaRight,y:yHojaBottom},{x:xHojaLeft,y:yHojaBottom}],[p1,p2,p3,p4]);
                 // v96.2: cortes constructivos.
                 // Todas las aperturas llevan ingletes a 45° por defecto.
                 // En corredera se respeta el selector: Recta o Perimetral 45°.
@@ -6482,8 +6599,8 @@ function cambiarColorMarco(c) {
                     const tipoCorrederaActual = (hojasData[i] && hojasData[i].tipoCorredera) || 'recta';
                     const corteRectoCorredera = ap === 'corredera' && tipoCorrederaActual === 'recta';
                     ctx.save();
-                    ctx.strokeStyle = getBordeHojaColor();
-                    ctx.lineWidth = Math.max(0.8, getBordeHojaGrosor() * 0.72);
+                    ctx.strokeStyle = marcoTextura === "nogal" ? "#927253" : marcoTextura ? "#b49b80" : getBordeHojaColor();
+                    ctx.lineWidth = Math.max(0.7, getBordeHojaGrosor() * 0.55);
                     ctx.beginPath();
                     if (!corteRectoCorredera) {
                         ctx.moveTo(xHojaLeft, yHojaTopLeft); ctx.lineTo(p1.x, p1.y);
@@ -6655,9 +6772,9 @@ function cambiarColorMarco(c) {
                 if (hojasData[i] && hojasData[i].bisagras.visible) {
                     const bisagrasColor = hojasData[i].bisagras.color;
                     if (ap === "izquierda" || ap === "izq-ob") {
-                        dibujarBisagras(ctx, xHojaLeft, yHojaTopLeft, yHojaBottom - yHojaTopLeft, 'izquierda', bisagrasColor);
+                        dibujarBisagras(ctx, xHojaLeft, yHojaTopLeft, yHojaBottom - yHojaTopLeft, 'izquierda', bisagrasColor, hojasData[i].bisagras.tipo, hojasData[i].bisagras.colorPVC);
                     } else if (ap === "derecha" || ap === "der-ob") {
-                        dibujarBisagras(ctx, xHojaRight, yHojaTopRight, yHojaBottom - yHojaTopRight, 'derecha', bisagrasColor);
+                        dibujarBisagras(ctx, xHojaRight, yHojaTopRight, yHojaBottom - yHojaTopRight, 'derecha', bisagrasColor, hojasData[i].bisagras.tipo, hojasData[i].bisagras.colorPVC);
                     } else if (ap === "abatible-inf") {
                         // Bisagras abajo (lo contrario a proyectante)
                         dibujarBisagras(ctx, xHojaLeft, yHojaBottom, anchoHojaEsc, 'abajo', bisagrasColor);
@@ -7411,7 +7528,7 @@ if (mostrarAltoTotalDer) {
         }
     }
 
-        zonasInteractivas.forEach(z => { if (!subHojas[zonaKey(z.data)]) pintarPanelHueco(ctx,z.poly,z.data); });
+        zonasInteractivas.forEach(z => { if (!subHojas[zonaKey(z.data)] && z.data.type !== "hoja" && z.data.type !== "hojaTrav") pintarPanelHueco(ctx,z.poly,z.data); });
         dibujarMosquiterasHuecos(ctx);
 
         // v88.4: contorno exterior REAL por encima de todo.
@@ -7447,6 +7564,8 @@ if (mostrarAltoTotalDer) {
             const modoSel = (document.getElementById('touchMode') ? document.getElementById('touchMode').value : 'pintar');
             if (modoSel === 'panel') {
                 elegirPanelHueco(zonaEncontrada);
+            } else if (modoSel === 'tiradorPanel') {
+                const key=keyHuecoBarrotillos(zonaEncontrada); if(panelesHuecos[key]) vpSeleccionTirador(key); else document.getElementById('vpPanelStatus').textContent='Este hueco no contiene un panel.';
             } else if (modoSel === 'voltearPanel') {
                 const key = keyHuecoBarrotillos(zonaEncontrada);
                 if (panelesHuecos[key]) {
@@ -7456,6 +7575,7 @@ if (mostrarAltoTotalDer) {
             } else if (modoSel === 'quitarPanel') {
                 delete panelesVolteados[keyHuecoBarrotillos(zonaEncontrada)];
                 delete panelesHuecos[keyHuecoBarrotillos(zonaEncontrada)];
+                delete vpTiradores[keyHuecoBarrotillos(zonaEncontrada)]; vpTiradorKey=null; document.getElementById("vpTiradorBox").style.display="none";
                 document.getElementById('vpPanelStatus').textContent='Panel eliminado'; actualizarVista();
             } else if (modoSel === 'insertar' || modoSel === 'puerta') {
                 insertarSubHojaEnZona(zonaEncontrada, modoSel==='puerta', zonaEncontradaPoly);
@@ -10036,7 +10156,7 @@ if (mostrarAltoTotalDer) {
     try{ data.geometry.colorCristalGlobal = clone(colorCristalGlobal); }catch(e){}
     try{ data.geometry.subHojas = clone(subHojas); }catch(e){}
     try{ data.geometry.barrotillosHuecos = clone(barrotillosHuecos); }catch(e){}
-    try{ data.geometry.panelesHuecos = clone(panelesHuecos); data.geometry.panelesVolteados = clone(panelesVolteados); data.geometry.panelColorMode=document.getElementById("vpPanelColor").value; }catch(e){}
+    try{ data.geometry.vpTiradores = clone(vpTiradores); data.geometry.panelesHuecos = clone(panelesHuecos); data.geometry.panelesVolteados = clone(panelesVolteados); data.geometry.panelColorMode=document.getElementById("vpPanelColor").value; }catch(e){}
     try{ data.geometry.mosquiterasHuecos = clone(mosquiterasHuecos); }catch(e){}
     try{ data.geometry.mostrarBarrotillosActivos = clone(mostrarBarrotillosActivos); }catch(e){}
     try{ data.geometry.mostrarAltoTotalDer = clone(mostrarAltoTotalDer); }catch(e){}
@@ -10102,6 +10222,8 @@ if (mostrarAltoTotalDer) {
     if(Object.prototype.hasOwnProperty.call(geometry, 'barrotillosHuecos')) try{ barrotillosHuecos = clone(geometry.barrotillosHuecos); }catch(e){}
     panelesVolteados = geometry.panelesVolteados ? clone(geometry.panelesVolteados) : {};
     panelesHuecos = Object.prototype.hasOwnProperty.call(geometry, 'panelesHuecos') ? clone(geometry.panelesHuecos) : {};
+    vpTiradores=geometry.vpTiradores ? clone(geometry.vpTiradores) : {}; vpTiradorKey=null; document.getElementById('vpTiradorBox').style.display='none';
+    if(Object.keys(panelesHuecos).length) vpSeleccionTirador(Object.keys(panelesHuecos)[0]);
     document.getElementById('vpPanelColor').value=geometry.panelColorMode==='original'?'original':'marco';
     mosquiterasHuecos = Object.prototype.hasOwnProperty.call(geometry, 'mosquiterasHuecos') ? clone(geometry.mosquiterasHuecos) : {};
     if(Object.prototype.hasOwnProperty.call(geometry, 'mostrarBarrotillosActivos')) try{ mostrarBarrotillosActivos = clone(geometry.mostrarBarrotillosActivos); }catch(e){}
