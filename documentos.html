@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Documentos Rey v4.10.1</title>
-<!-- v4.10.1: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
-<!-- v4.10.1: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
-<!-- v4.10.1: acceso principal a Notas y alternancia Gastos/Resultados. -->
-  <!-- v4.10.1: oculta acceso antiguo a Facturación y reparte la botonera. -->
-  <!-- v4.10.1: rectificativa compacta con referencia y motivo en líneas propias. -->
-  <!-- v4.10.1: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
+  <title>Documentos Rey v4.10.3</title>
+<!-- v4.10.3: guardado individual de estados, sin reescritura masiva de emergencia. -->
+<!-- v4.10.3: conserva referencia, carpeta, imagen y material al optimizar desde Fabricación. -->
+<!-- v4.10.3: invalida fabricación anterior al sustituir diseños y recibe el nuevo despiece después del gráfico. -->
+<!-- v4.10.3: acceso principal a Notas y alternancia Gastos/Resultados. -->
+  <!-- v4.10.3: oculta acceso antiguo a Facturación y reparte la botonera. -->
+  <!-- v4.10.3: rectificativa compacta con referencia y motivo en líneas propias. -->
+  <!-- v4.10.3: comparte solo el archivo PDF, sin título de texto adicional en iPhone. -->
 <style>
     :root{
       --app-vh:100vh;
@@ -4556,7 +4557,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
 <button type="button" class="fact-return-top" id="btnFactReturnTop" title="Volver a Facturación">← Facturación</button>
 <div class="documents-home show" id="documentsHome" aria-label="Inicio de documentos">
   <div class="documents-home-inner">
-    <div class="documents-home-title"><div class="home-storage-row"><h2>Documentos</h2><button type="button" id="idbStatusPill" data-state="wait">IndexedDB …</button></div><span class="documents-home-version">v4.10.1</span></div>
+    <div class="documents-home-title"><div class="home-storage-row"><h2>Documentos</h2><button type="button" id="idbStatusPill" data-state="wait">IndexedDB …</button></div><span class="documents-home-version">v4.10.3</span></div>
     <div class="documents-home-columns">
       <div class="documents-home-group" aria-label="Abrir documentos guardados">
         <h3>Abrir guardados</h3>
@@ -4592,7 +4593,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       <div class="topbar-row">
         <div class="brand">
           <h1 class="title">Documentos Rey</h1>
-          <div class="version-inline">v4.10.1</div>
+          <div class="version-inline">v4.10.3</div>
         </div>
       </div>
 
@@ -5802,17 +5803,15 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
   async function autoRejectExpiredBudgetsV295(list){
     if(!Array.isArray(list)) return false;
     let changed = false;
-
-    list.forEach(function(doc){
-      if(isExpiredBudgetV295(doc)){
-        doc.estado = 'rechazado';
-        changed = true;
-        try{ syncStatusToFacturacionLegacy(doc, 'rechazado'); }catch(_){}
-      }
-    });
-
+    for(let i=0;i<list.length;i++){
+      if(!isExpiredBudgetV295(list[i])) continue;
+      const doc = Object.assign({},list[i],{estado:'rechazado'});
+      const next = list.slice(); next[i] = doc;
+      if(!await persistOneSavedDocument(doc,next)) break;
+      list[i] = doc;
+      changed = true;
+    }
     if(changed){
-      try{ await storageSetJSON(SAVE_LIST_KEY, list); }catch(_){}
       try{
         if(state && state.documentId){
           const current = list.find(function(d){ return d && String(d.documentId || '') === String(state.documentId || ''); });
@@ -5878,11 +5877,22 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       name.style.fontWeight = '900';
       name.textContent = filename;
       const warning = document.createElement('p');
-      warning.textContent = 'Las imágenes solo se quitarán de Documentos cuando pulses Confirmar copia guardada.';
+      warning.textContent = 'Selecciona el JSON guardado para comprobar su contenido antes de quitar imágenes.';
       const retry = document.createElement('button');
       retry.type = 'button'; retry.className = 'archive-retry'; retry.textContent = 'Guardar copia otra vez';
       const accept = document.createElement('button');
-      accept.type = 'button'; accept.textContent = 'Confirmar copia guardada';
+      accept.type = 'button'; accept.textContent = 'Verificar JSON guardado';
+      const verify = document.createElement('input'); verify.type = 'file'; verify.accept = '.json,application/json'; verify.style.display = 'none';
+      card.appendChild(verify);
+      verify.onchange = async function(){
+        accept.disabled = true;
+        try{
+          const file = verify.files && verify.files[0];
+          if(!file || file.size !== blob.size || await file.text() !== await blob.text()) throw new Error('Copia distinta');
+          finish(true);
+        }catch(err){ warning.textContent = 'La copia no coincide o no se puede leer. No se quitarán imágenes. Elige el JSON recién guardado.'; }
+        finally{ accept.disabled = false; verify.value = ''; }
+      };
       const cancel = document.createElement('button');
       cancel.type = 'button'; cancel.className = 'archive-cancel'; cancel.textContent = 'Cancelar sin quitar imágenes';
       [heading,info,name,warning,retry,accept,cancel].forEach(function(el){ card.appendChild(el); });
@@ -5893,7 +5903,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
         try{ await exportBudgetArchiveFile(filename, blob); }
         catch(err){ console.error(err); toast('No se pudo guardar la copia'); }
       };
-      accept.onclick = function(){ finish(true); };
+      accept.onclick = function(){ verify.click(); };
       cancel.onclick = function(){ finish(false); };
     });
   }
@@ -5916,18 +5926,33 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       const info = document.createElement('p');
       info.textContent = 'Elige los presupuestos con imágenes. Se guardarán juntos en un archivo antes de quitar las imágenes de la lista.';
       const rows = document.createElement('div'); rows.style.cssText = 'max-height:48vh;overflow:auto';
+      const filters = document.createElement('div'); filters.style.cssText='display:flex;gap:6px;margin:8px 0';
+      const status = document.createElement('select'), year = document.createElement('select');
+      [status,year].forEach(el=>{el.style.cssText='flex:1;min-width:0;padding:8px;font-size:16px';filters.appendChild(el);});
+      function option(el,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;el.appendChild(o);}
+      option(status,'','Todos los estados'); ['facturado','rechazado','cancelado','pagado','aceptado','enviado','creado'].forEach(v=>option(status,v,v));
+      option(year,'','Todos los años');
+      function docYear(doc){return (String(doc.fecha||'').match(/(?:19|20)\d{2}/)||[''])[0];}
+      Array.from(new Set(candidates.map(e=>docYear(e.doc)).filter(Boolean))).sort().reverse().forEach(v=>option(year,v,v));
+      const summary=document.createElement('p');
+      function size(value,key){if(typeof value==='string')return (/^data:image\//i.test(value)||/^(image|img|foto|photo|src|imgThumb|imgFull|logo|providerLogo|facturaLogo)$/i.test(key||''))?value.length:0;if(Array.isArray(value))return value.reduce((n,v)=>n+size(v,key),0);if(value&&typeof value==='object')return Object.keys(value).reduce((n,k)=>n+size(value[k],k),0);return 0;}
+      function fmt(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(1)+' KB';}
+      function refresh(){let count=0,total=0;Array.from(rows.children).forEach(label=>{const check=label.querySelector('input');const visible=(!status.value||label.dataset.status===status.value)&&(!year.value||label.dataset.year===year.value);label.style.display=visible?'flex':'none';if(!visible)check.checked=false;if(check.checked){count++;total+=Number(label.dataset.bytes);}});summary.textContent=count+' seleccionados · aprox. '+fmt(total)+' recuperables';next.disabled=!count;}
       candidates.forEach(function(entry){
         const label = document.createElement('label');
         label.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #e2e8f0;font-weight:800';
-        const check = document.createElement('input'); check.type = 'checkbox'; check.checked = true;
+        const check = document.createElement('input'); check.type = 'checkbox'; check.checked = false;
         check.value = String(entry.index); check.style.cssText = 'width:22px;height:22px;flex:none';
         const caption = document.createElement('span');
-        caption.textContent = String(entry.doc.numero || 'Sin número') + ' · ' + String(entry.doc.clienteNombre || 'Cliente contado');
+        label.dataset.status=String(entry.doc.estado||'creado'); label.dataset.year=docYear(entry.doc); label.dataset.bytes=String(size(entry.doc,''));
+        caption.textContent = String(entry.doc.numero || 'Sin número') + ' · ' + String(entry.doc.clienteNombre || 'Cliente contado')+' · '+label.dataset.status+' · '+fmt(Number(label.dataset.bytes));
+        check.onchange=refresh;
         label.appendChild(check); label.appendChild(caption); rows.appendChild(label);
       });
       const next = document.createElement('button'); next.type = 'button'; next.textContent = 'Guardar copia de los seleccionados';
       const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'archive-cancel'; cancel.textContent = 'Cancelar';
-      [title,info,rows,next,cancel].forEach(function(el){ card.appendChild(el); });
+      status.onchange=year.onchange=refresh; refresh();
+      [title,info,filters,summary,rows,next,cancel].forEach(function(el){ card.appendChild(el); });
       overlay.appendChild(card); document.body.appendChild(overlay);
       function finish(value){ overlay.remove(); resolve(value); }
       next.onclick = function(){
@@ -5939,7 +5964,12 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     });
   }
 
+  let archiveBatchBusy = false;
   async function archiveSeveralBudgets(){
+    if(archiveBatchBusy) return; archiveBatchBusy=true;
+    try{ await archiveSeveralBudgetsImpl(); }catch(err){console.error(err);toast('No se pudo completar el archivado');}finally{archiveBatchBusy=false;}
+  }
+  async function archiveSeveralBudgetsImpl(){
     const list = await loadSavedList();
     const candidates = list.map(function(doc,index){ return {doc,index}; }).filter(function(entry){
       return entry.doc && String(entry.doc.documentoTipo || 'presupuesto') === 'presupuesto' &&
@@ -5951,9 +5981,9 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     const selected = selectedIndexes.map(function(i){ return list[i]; }).filter(Boolean);
     const filename = 'Presupuestos_archivo_' + timestampForFilename() + '.json';
     const payload = {app:'Documentos Rey', backupType:'presupuestos_archivados_lote_con_imagenes',
-      version:'v4.10.1', timestamp:new Date().toISOString(), all:selected};
+      version:'v4.10.3', timestamp:new Date().toISOString(), all:selected};
     const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
-    try{ await exportBudgetArchiveFile(filename, blob); }
+    try{ if(!await exportBudgetArchiveFile(filename, blob)) return; }
     catch(err){ console.error(err); toast('No se pudo exportar la copia'); return; }
     if(!await confirmBudgetArchiveFile(filename, blob, selected.length)) return;
 
@@ -5994,11 +6024,11 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     if(original.archivadoImagenes){ toast('Este presupuesto ya está archivado'); return false; }
     const number = String(original.numero || 'sin_numero');
     const filename = 'Presupuesto_' + number.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + timestampForFilename() + '_archivo_completo.json';
-    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.10.1',
+    const backup = {app:'Documentos Rey', backupType:'presupuesto_archivado_imagenes', version:'v4.10.3',
       exportedAt:new Date().toISOString(), document:original};
     const blob = new Blob([JSON.stringify(backup)], {type:'application/json'});
     try{
-      await exportBudgetArchiveFile(filename, blob);
+      if(!await exportBudgetArchiveFile(filename, blob)) return false;
     }catch(err){ console.error(err); toast('No se pudo exportar la copia'); return false; }
     if(!await confirmBudgetArchiveFile(filename, blob)) return false;
 
@@ -6072,7 +6102,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       restored.documentId = restored.documentId || ('doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8));
       list.unshift(restored);
     }
-    if(!await storageSetJSON(SAVE_LIST_KEY, list)){
+    if(!await persistOneSavedDocument(restored, list)){
       if(index >= 0) list[index] = existing; else list.shift();
       toast('No se pudo restaurar el presupuesto'); return false;
     }
@@ -6163,8 +6193,15 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     input.click();
   }
 
+  let statusSavePending = false;
   async function setSavedDocumentStatus(tipo, originalIndex, nuevoEstado){
-    if(String(nuevoEstado) === 'archivado') return archiveBudgetImages(originalIndex);
+    if(statusSavePending || saveNamedPending) return;
+    statusSavePending = true;
+    const buttons = Array.from(document.querySelectorAll("[data-doc-status-value]"));
+    buttons.forEach(b => b.disabled = true);
+    try{
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if(String(nuevoEstado) === 'archivado') return await archiveBudgetImages(originalIndex);
     const current = await loadSavedList();
     let idx = Number(originalIndex);
     let doc = current[idx];
@@ -6174,6 +6211,7 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
       const byId = current.findIndex(function(x){ return x && String(x.documentId || '') === stableId; });
       if(byId >= 0){ idx = byId; doc = current[idx]; }
     }
+    doc = Object.assign({}, doc, {pageVersionIds: Array.isArray(doc.pageVersionIds) ? doc.pageVersionIds.slice() : [], versionStates:Object.assign({},doc.versionStates || {})});
     if(tipo === 'presupuesto' && ['aceptado','facturado'].includes(nuevoEstado)){
       const versions=budgetVersionGroupsForInvoice(doc);
       const selected=versions.length>1 ?
@@ -6184,19 +6222,22 @@ body:is(.theme-doc-light,.theme-doc-beige) #editSheet.catalog-form-theme #sheetC
     }else{
       doc.estado = String(nuevoEstado || 'creado');
     }
-    current[idx] = doc;
-    await storageSetJSON(SAVE_LIST_KEY, current);
+    const next = current.slice();
+    next[idx] = doc;
+    if(!await persistOneSavedDocument(doc, next)) return;
     if(state && doc.documentId && String(state.documentId || '') === String(doc.documentId)){
       state.estado = doc.estado;
       state.pageVersionIds = Array.isArray(doc.pageVersionIds) ? doc.pageVersionIds.slice() : [];
       state.versionStates = Object.assign({},doc.versionStates || {});
-      await persistCurrent();
-      try{ await render(true); }catch(_){ }
+      if(!await persistCurrent()){ toast("Estado guardado en historial; no se pudo actualizar el borrador", 6500); return; }
+      try{ updateDocumentStatusBadge(); installPageDuplicateButtonsV478(); }catch(_){ }
     }
     syncStatusToFacturacionLegacy(doc, doc.estado);
     closeDocStatusSheet();
     toast('Estado actualizado: ' + documentStatusLabel(doc.estado));
-    try{ openSavedDocumentsByType(tipo); }catch(_){ }
+    try{ await openSavedDocumentsByType(tipo, true); }catch(_){ }
+    }catch(err){ console.error(err); showStorageFailure(); }
+    finally{ statusSavePending = false; buttons.forEach(b => b.disabled = false); }
   }
 
   function convertirFacturaNormalSinImagenes(doc){
@@ -7590,7 +7631,7 @@ function appendRedLineV447(html, inputId){
     });
   }
 
-  // v4.10.1: verifica el valor leído de IndexedDB antes de liberar LocalStorage.
+  // v4.10.3: verifica el valor leído de IndexedDB antes de liberar LocalStorage.
   async function verifiedIdbWrite(key, raw){
     await idbSet(key, raw);
     if(await idbGet(key) !== raw) throw new Error('IndexedDB no coincide: ' + key);
@@ -8363,7 +8404,7 @@ async function updateIndexedDBStatus(){
 
   function defaultState(){
     return {
-      version:'v4.10.1',
+      version:'v4.10.3',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: uid(),
       documentoTipo:'presupuesto',
@@ -9290,7 +9331,7 @@ COLOCACIÓN INCLUIDA` }
   async function persistOneSavedDocument(doc, list){
     const ids = list.map(entry => String(entry && entry.documentId || ''));
     if(ids.some(id => !id) || new Set(ids).size !== ids.length){
-      return storageSetJSON(SAVE_LIST_KEY, list);
+      showStorageFailure(); return false;
     }
     try{
       await idbSaveOneDocument(doc, ids);
@@ -9299,8 +9340,8 @@ COLOCACIÓN INCLUIDA` }
       clearStorageFailure();
       return true;
     }catch(err){
-      console.error('Guardado individual no disponible; guardando lista completa', err);
-      return storageSetJSON(SAVE_LIST_KEY, list);
+      console.error('Guardado individual fallido', err);
+      showStorageFailure(); return false;
     }
   }
 
@@ -9326,7 +9367,7 @@ COLOCACIÓN INCLUIDA` }
 
   async function createDefaultState(){
     const base = {
-      version:'v4.10.1',
+      version:'v4.10.3',
       documentId: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
       numero: await nextDocumentNumberForType('presupuesto'),
       tipoPresupuesto:'visual',
@@ -9383,7 +9424,7 @@ COLOCACIÓN INCLUIDA` }
       visualTheme.font = localStorage.getItem('documentos_rey_visual_theme_font_v1') || 'normal';
     }catch(_){ }
     return {
-      version:'v4.10.1',
+      version:'v4.10.3',
       empresaNombre:String(s.empresaNombre || ''),
       empresaLine1:String(s.empresaLine1 || ''),
       empresaLine2:String(s.empresaLine2 || ''),
@@ -9628,7 +9669,7 @@ COLOCACIÓN INCLUIDA` }
 
   let saveNamedPending = false;
   async function saveNamed(){
-    if(saveNamedPending) return;
+    if(saveNamedPending || statusSavePending) return false;
     saveNamedPending = true;
     const saveButton = $('btnSave');
     if(saveButton){ saveButton.disabled = true; saveButton.textContent = 'Guardando…'; }
@@ -9640,7 +9681,7 @@ COLOCACIÓN INCLUIDA` }
     const payload = clone(state);
     const cloneEnd = performance.now();
     const listWasReady = !!savedListCache;
-    const list = await loadSavedList();
+    const list = (await loadSavedList()).slice();
     const listLoadedAt = performance.now();
     payload.documentId = payload.documentId || ('doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8));
     payload.documentoTipo = payload.documentoTipo || getDocumentType();
@@ -9681,7 +9722,7 @@ COLOCACIÓN INCLUIDA` }
     const listStart = performance.now();
     const okList = await persistOneSavedDocument(payload, list);
     const listEnd = performance.now();
-    if(!okList){ showStorageFailure(); return; }
+    if(!okList){ showStorageFailure(); return false; }
     // La factura original solo cambia de estado cuando la rectificativa se ha guardado.
     if(isRectificativa(payload)){
       const ref = payload.rectificacion || {};
@@ -9698,9 +9739,9 @@ COLOCACIÓN INCLUIDA` }
           updatedAt:Date.now()
         });
         const originalIndex = list.indexOf(original);
-        list[originalIndex] = updatedOriginal;
-        const savedOriginal = await persistOneSavedDocument(updatedOriginal, list);
-        if(!savedOriginal) toast('Rectificativa guardada, pero no se actualizó el estado de la original', 6500);
+        const nextList = list.slice(); nextList[originalIndex] = updatedOriginal;
+        const savedOriginal = await persistOneSavedDocument(updatedOriginal, nextList);
+        if(!savedOriginal){ list[originalIndex] = original; toast('Rectificativa guardada, pero no se actualizó el estado de la original', 6500); }
       }
     }
     // Facturación independiente retirada: el guardado normal no duplica documentos ni imágenes.
@@ -9709,6 +9750,7 @@ COLOCACIÓN INCLUIDA` }
     const currentStart = performance.now();
     const okCurrent = await persistCurrent();
     const saveEnd = performance.now();
+    if(!okCurrent){ toast("Documento guardado en historial; borrador no actualizado", 6500); return false; }
 
     if(launchedFromFacturacion){
       if($('btnReturnApp')) {
@@ -9730,6 +9772,7 @@ COLOCACIÓN INCLUIDA` }
     toast(okList ?
       (okFact ? 'Guardado y enviado' : 'Guardado') + ' en ' + ((saveEnd - saveStart) / 1000).toFixed(1) + ' s · ' + parts.join(' · ') :
       'No se guardó en la lista; inténtalo de nuevo', 6500);
+    return true;
     }catch(err){
       console.error(err);
       showStorageFailure();
@@ -11822,7 +11865,7 @@ COLOCACIÓN INCLUIDA` }
       });
     }
     const payload = {
-      app:'Documentos Rey', version:'v4.10.1',
+      app:'Documentos Rey', version:'v4.10.3',
       backupType:isClients ? 'clientes_solo' : 'productos_solo',
       timestamp:new Date().toISOString(),
       data:isClients ? {clientes:rows} : {catalogo:rows}
@@ -11959,7 +12002,7 @@ COLOCACIÓN INCLUIDA` }
       if(mode === 'skip') return false;
       if(mode === 'replace'){
         const filename = 'documentos_rey_catalogo_antes_sustituir_' + timestampForFilename() + '.json';
-        const payload = {app:'Documentos Rey',version:'v4.10.1',backupType:'catalogo_productos',
+        const payload = {app:'Documentos Rey',version:'v4.10.3',backupType:'catalogo_productos',
           timestamp:new Date().toISOString(),catalogoCompartido:getSharedCatalogBackupSnapshot()};
         const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
         if(!await exportBudgetArchiveFile(filename, blob)) return false;
@@ -15806,8 +15849,8 @@ $('btnCloseSheet').addEventListener('click', function(){
     const selected=await chooseBudgetVersionStatus(start,budgetVersionStatus(state,start));
     if(!selected) return;
     setBudgetVersionStatus(state,start,selected);
-    await saveNamed();
-    await render(true);
+    if(!await saveNamed()) return;
+    installPageDuplicateButtonsV478();
     toast('Versión '+(start+1)+': '+versionStatusLabel(selected));
   }
 
@@ -16334,7 +16377,7 @@ $('btnCloseSheet').addEventListener('click', function(){
       const extra = {};
       FULL_BACKUP_LOCAL_KEYS.forEach(key => { const value = lsGet(key); if(value !== null) extra[key] = value; });
       const payload = {
-        app:'Documentos Rey', version:'v4.10.1', backupType:'completa_documentos_rey',
+        app:'Documentos Rey', version:'v4.10.3', backupType:'completa_documentos_rey',
         timestamp:new Date().toISOString(),
         incluye:'Todos los documentos guardados, imágenes que aún conserva la app, documento actual, clientes, productos, plantillas, ajustes y códigos postales. Las imágenes retiradas de presupuestos archivados requieren sus copias originales.',
         current:state, all:documents,
@@ -16687,7 +16730,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const safety = {
         app:'Documentos Rey',
-        version:'v4.10.1',
+        version:'v4.10.3',
         timestamp:new Date().toISOString(),
         backupType:'seguridad_antes_restaurar',
         current:state,
@@ -16862,7 +16905,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     const currentInRange = selected.find(function(doc){ return String(doc.documentId || '') === String(state && state.documentId || ''); });
     const payload = {
       app: 'Documentos Rey',
-      version: 'v4.10.1',
+      version: 'v4.10.3',
       backupType: 'presupuestos_rango_con_imagenes',
       range: { from: String(from).padStart(4,'0'), to: String(to).padStart(4,'0') },
       timestamp: new Date().toISOString(),
@@ -16949,7 +16992,7 @@ $('btnCloseSheet').addEventListener('click', function(){
     try{
       const snapshot = buildSettingsSnapshot();
       await saveSettingsSnapshot(snapshot);
-      const payload = { app:'Documentos Rey', version:'v4.10.1', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
+      const payload = { app:'Documentos Rey', version:'v4.10.3', backupType:'ajustes_solo', timestamp:new Date().toISOString(), settings:buildBackupSettingsPayload(), settingsOnly:snapshot };
       const filename = 'documentos_rey_ajustes_' + timestampForFilename() + '.json';
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       if(navigator.share && navigator.canShare){
@@ -17003,7 +17046,7 @@ $('btnExportAll').addEventListener('click', async function(){
       const currentIsPresupuesto = String(state && state.documentoTipo || 'presupuesto') === 'presupuesto';
       const payload = {
         app: 'Documentos Rey',
-        version: 'v4.10.1',
+        version: 'v4.10.3',
         backupType: 'general_ligera_sin_presupuestos',
         timestamp: new Date().toISOString(),
         current: currentIsPresupuesto ? null : state,
@@ -18671,7 +18714,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var docStats = analyzeDocuments(docs);
 
     var report = {
-      version: 'v4.10.1',
+      version: 'v4.10.3',
       fecha: new Date().toISOString(),
       indexedDB: {
         db: 'presupuesto_directo_pdf_db',
