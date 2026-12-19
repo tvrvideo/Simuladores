@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v96.2.43</title>
+    <title>Ventana Pro v96.2.44</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1244,7 +1244,7 @@ body.dock-off #canvasDock{
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v96.2.43"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.43</span></div>
+<div class="top-title" aria-label="Ventana Pro v96.2.44"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.44</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -2370,6 +2370,7 @@ function aplicarRellenoMarco(ctx){
         const ladoLabel = document.getElementById('subHojaCorrederaSideLabel');
         if(!ladoLabel) return;
         const ap = (document.getElementById('subHojaApertura') || {}).value;
+        sincronizarSelectorPresion(document.getElementById('vpSubHandle'),ap,'normal');
         ladoLabel.style.display = ap === 'guillotina' ? 'none' : 'flex';
         const grupo = document.getElementById('subGuillotinaGroup');
         if (grupo) grupo.style.display = ap === 'guillotina' ? 'flex' : 'none';
@@ -2544,7 +2545,7 @@ function aplicarRellenoMarco(ctx){
         // el lado del cierre/manilla para que no quede en el centro.
         const altoGuillotina = Number((document.getElementById('subGuillotinaAltoInf') || {}).value) || null;
         const superiorMovil = !!(document.getElementById('subGuillotinaSuperiorMovil') || {}).checked;
-        subHojas[key] = { puerta:!!puerta, sinMarco, manillaTipo:document.getElementById('vpSubHandle').value, apertura, manilla, bisagras, bisagraTipo:document.getElementById("vpSubHinge").value, bisagraColorPVC:document.getElementById("vpSubHingeColor").value, correderaSide, aperturaExterior, barrotillos, barrotes: barrotillos,
+        subHojas[key] = { puerta:!!puerta, sinMarco, manillaTipo:(!admiteCierrePresion(apertura) && document.getElementById('vpSubHandle').value==='pressure')?'normal':document.getElementById('vpSubHandle').value, apertura, manilla, bisagras, bisagraTipo:document.getElementById("vpSubHinge").value, bisagraColorPVC:document.getElementById("vpSubHingeColor").value, correderaSide, aperturaExterior, barrotillos, barrotes: barrotillos,
             guillotinaAltoInf: apertura === 'guillotina' ? altoGuillotina : null,
             guillotinaSuperiorMovil: apertura === 'guillotina' && superiorMovil };
         actualizarVista();
@@ -2848,6 +2849,7 @@ function aplicarRellenoMarco(ctx){
     
     function seleccionarTipoManilla(i,t) {
         const m=hojasData[i].manilla;
+        if(t==='pressure' && !admiteCierrePresion(document.getElementById(`apertura${i}`).value)) t='window';
         m.enabled=t!=='none';
         if(m.enabled) m.type=t;
         document.getElementById(`manillaCheck${i}`).checked=m.enabled;
@@ -2891,7 +2893,7 @@ function aplicarRellenoMarco(ctx){
             }
         }
         ajustarAnchos(0);
-        toggleManillaVisibility(0);
+        for(let j=0;j<hojasData.length;j++) if(document.getElementById(`apertura${j}`)) toggleManillaVisibility(j);
         actualizarVista();
     }
 
@@ -2906,6 +2908,9 @@ function aplicarRellenoMarco(ctx){
     function toggleManillaVisibility(hojaIndex) {
         const apertura = document.getElementById(`apertura${hojaIndex}`).value;
         const manillaGroup = document.getElementById(`manillaGroup${hojaIndex}`);
+        const m=hojasData[hojaIndex].manilla;
+        if(m.type==='pressure' && !admiteCierrePresion(apertura)) m.type='window';
+        sincronizarSelectorPresion(manillaGroup && manillaGroup.querySelector('select[aria-label="Tipo de manilla"]'), apertura, 'window');
         const travesanoButtons = document.getElementById(`travesanoButtons${hojaIndex}`);
         const manillaSideSelector = document.getElementById(`corredera-manilla-side${hojaIndex}`);
         const tipoCorrederaGroup = document.getElementById(`tipoCorrederaGroup${hojaIndex}`);
@@ -4445,6 +4450,7 @@ function cambiarColorMarco(c) {
                     `;
                 }
 
+                if(hojasData[i].manilla.type==='pressure' && !admiteCierrePresion(aperturaSeleccionada)) hojasData[i].manilla.type='window';
                 const manillaChecked = hojasData[i] && hojasData[i].manilla.enabled ? 'checked' : '';
                 const manillaColor = hojasData[i] ? hojasData[i].manilla.color : 'black';
                 const manillaSide = hojasData[i] ? hojasData[i].manilla.side : 'derecha';
@@ -4571,7 +4577,7 @@ function cambiarColorMarco(c) {
                           <option value="none" ${!hojasData[i].manilla.enabled?'selected':''}>Sin manilla</option>
                           <option value="auto" ${hojasData[i].manilla.enabled && !['window','door','pressure'].includes(hojasData[i].manilla.type)?'selected':''}>Automática</option>
                           <option value="window" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='window'?'selected':''}>Ventana</option>
-                          <option value="pressure" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='pressure'?'selected':''}>Cierre de presión</option>
+                          ${admiteCierrePresion(aperturaSeleccionada) ? `<option value="pressure" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='pressure'?'selected':''}>Cierre de presión</option>` : ''}
                           <option value="door" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='door'?'selected':''}>Puerta</option>
                         </select>
                         <span class="color-selector ${manillaColorBlackSelected}" style="background:black" onclick="cambiarColorManillaHoja(${i}, 'black');"></span>
@@ -4610,6 +4616,9 @@ function cambiarColorMarco(c) {
         document.querySelectorAll('.hoja-config').forEach((hojaEl, hojaIndex) => {
             const apertura = document.getElementById(`apertura${hojaIndex}`).value;
             const manillaGroup = document.getElementById(`manillaGroup${hojaIndex}`);
+        const m=hojasData[hojaIndex].manilla;
+        if(m.type==='pressure' && !admiteCierrePresion(apertura)) m.type='window';
+        sincronizarSelectorPresion(manillaGroup && manillaGroup.querySelector('select[aria-label="Tipo de manilla"]'), apertura, 'window');
             const travesanoButtons = document.getElementById(`travesanoButtons${hojaIndex}`);
             const manillaSideSelector = document.getElementById(`corredera-manilla-side${hojaIndex}`);
             
@@ -5630,9 +5639,17 @@ function cambiarColorMarco(c) {
         return 2 * radio * Math.asin(Math.min(1, mitad / radio));
     }
 
-    // v96.2.43: cierre de presión dibujado en el mismo canvas que el resto de herrajes.
+    // v96.2.44: cierre de presión dibujado en el mismo canvas que el resto de herrajes.
+    function admiteCierrePresion(ap) { return ['izquierda','derecha','proyectante','abatible-inf'].includes(ap); }
+    function sincronizarSelectorPresion(select, ap, normal) {
+        if (!select) return;
+        const compatible=admiteCierrePresion(ap);
+        let opt=select.querySelector('option[value="pressure"]');
+        if (!compatible) { if(select.value==='pressure') select.value=normal; if(opt) opt.remove(); }
+        else if(!opt) { opt=document.createElement('option'); opt.value='pressure'; opt.textContent='Cierre de presión'; select.insertBefore(opt,select.querySelector('option[value="door"]')); }
+    }
     function usarCierrePresion(tipo, ap, longitud) {
-        if (!['izquierda','derecha','proyectante','abatible-inf'].includes(ap)) return false;
+        if (!admiteCierrePresion(ap)) return false;
         return tipo === 'pressure' || ((!tipo || tipo === 'auto') && longitud / esc < 400);
     }
     function dibujarCierrePresion(ctx,x,y,color,ap,longitud,perfil) {
