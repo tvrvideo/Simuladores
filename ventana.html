@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v96.2.41</title>
+    <title>Ventana Pro v96.2.42</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1244,7 +1244,7 @@ body.dock-off #canvasDock{
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v96.2.41"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.41</span></div>
+<div class="top-title" aria-label="Ventana Pro v96.2.42"><span class="title-main">Ventana Pro</span><span class="title-version">v96.2.42</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -1613,7 +1613,7 @@ body.dock-off #canvasDock{
 
     <label style="margin:0; display:flex; align-items:center; gap:6px;">
       <input type="checkbox" id="subHojaManilla" checked> Manilla
-      <select id="vpSubHandle" style="width:auto"><option value="normal">Ventana</option><option value="door">Puerta</option></select>
+      <select id="vpSubHandle" style="width:auto"><option value="auto">Automática</option><option value="normal">Ventana</option><option value="pressure">Cierre de presión</option><option value="door">Puerta</option></select>
     </label>
     <label style="margin:0; display:flex; align-items:center; gap:6px;">
       <input type="checkbox" id="subHojaBisagras" checked> Bisagras
@@ -4569,7 +4569,9 @@ function cambiarColorMarco(c) {
                         <input type="checkbox" id="manillaCheck${i}" ${manillaChecked} hidden>
                         <select aria-label="Tipo de manilla" onchange="seleccionarTipoManilla(${i},this.value)">
                           <option value="none" ${!hojasData[i].manilla.enabled?'selected':''}>Sin manilla</option>
-                          <option value="window" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type!=='door'?'selected':''}>Ventana</option>
+                          <option value="auto" ${hojasData[i].manilla.enabled && !['window','door','pressure'].includes(hojasData[i].manilla.type)?'selected':''}>Automática</option>
+                          <option value="window" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='window'?'selected':''}>Ventana</option>
+                          <option value="pressure" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='pressure'?'selected':''}>Cierre de presión</option>
                           <option value="door" ${hojasData[i].manilla.enabled && hojasData[i].manilla.type==='door'?'selected':''}>Puerta</option>
                         </select>
                         <span class="color-selector ${manillaColorBlackSelected}" style="background:black" onclick="cambiarColorManillaHoja(${i}, 'black');"></span>
@@ -5584,6 +5586,7 @@ function cambiarColorMarco(c) {
                 }
 
                 if(cfg.manillaTipo==='door' && vertical && ap!=='corredera') dibujarManillaPuerta(ctx,mx,my,'black',mx<centerHojaX?1:-1);
+                else if(usarCierrePresion(cfg.manillaTipo,ap,vertical?outerBounds.height:outerBounds.width)) dibujarCierrePresion(ctx,mx,my,'black',ap,vertical?outerBounds.height:outerBounds.width,vertical?(ap==='izquierda'?outerBounds.maxX-maxX:minX-outerBounds.minX):(ap==='proyectante'?outerBounds.maxY-maxY:minY-outerBounds.minY));
                 else dibujarManilla(ctx, mx, my, 'black', vertical, ap === 'corredera');
             }
 
@@ -5627,6 +5630,34 @@ function cambiarColorMarco(c) {
         return 2 * radio * Math.asin(Math.min(1, mitad / radio));
     }
 
+    // v96.2.42: cierre de presión dibujado en el mismo canvas que el resto de herrajes.
+    function usarCierrePresion(tipo, ap, longitud) {
+        if (!['izquierda','derecha','proyectante','abatible-inf'].includes(ap)) return false;
+        return tipo === 'pressure' || ((!tipo || tipo === 'auto') && longitud / esc < 400);
+    }
+    function dibujarCierrePresion(ctx,x,y,color,ap,longitud,perfil) {
+        const u=Math.min(esc, longitud/190);
+        if (!(u>0)) return;
+        ctx.save(); ctx.translate(x,y);
+        if(ap==='izquierda') ctx.scale(-1,1);
+        else if(ap==='proyectante') ctx.rotate(-Math.PI/2);
+        else if(ap==='abatible-inf') ctx.rotate(Math.PI/2);
+        ctx.scale(u,u);
+        const claro=color==='white'||color==='#ffffff';
+        ctx.fillStyle=claro?'#eeeeee':color;
+        ctx.strokeStyle=claro?'#666':'#999'; ctx.lineWidth=1.2;
+        function pieza(x,y,w,h,r){
+            ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();ctx.fill();ctx.stroke();
+        }
+        const cierreX=-Math.max(28,perfil/(2*u)+7.5);
+        pieza(cierreX-7.5,-76,15,67,4);
+        pieza(-12,-76,24,69,4);
+        pieza(cierreX,-55,Math.max(20,-cierreX),20,4);
+        pieza(-12,-55,24,120,5);
+        ctx.strokeStyle=claro?'#aaa':'#777';
+        pieza(-7,-70,14,7,2);
+        ctx.restore();
+    }
     function dibujarManillaPuerta(ctx,x,y,color,dir) {
         ctx.save(); ctx.translate(x,y); ctx.scale(esc,esc);
         ctx.fillStyle=color; ctx.strokeStyle=color==='white'?'#555':'#ddd'; ctx.lineWidth=2;
@@ -5731,8 +5762,8 @@ function cambiarColorMarco(c) {
         const marginMM = 70;
 
         const bisagraWidthEsc = bisagraWidthMM * esc;
-        const bisagraHeightEsc = bisagraHeightMM * esc;
-        const marginEsc = marginMM * esc;
+        const bisagraHeightEsc = Math.min(bisagraHeightMM * esc, alto * 0.30);
+        const marginEsc = Math.min(marginMM * esc, alto * 0.15);
 
         ctx.fillStyle = color;
         ctx.strokeStyle = color === 'white' ? 'black' : 'white';
@@ -6765,6 +6796,8 @@ function cambiarColorMarco(c) {
                     if (manillaX && manillaY) {
                         if (hojasData[i].manilla.type==='door' && verticalManilla && !isSlidingManilla) {
                             dibujarManillaPuerta(ctx,manillaX,manillaY,manillaColor,manillaX < (xHojaLeft+xHojaRight)/2 ? 1 : -1);
+                        } else if(usarCierrePresion(hojasData[i].manilla.type,ap,verticalManilla?yHojaBottom-Math.max(yHojaTopLeft,yHojaTopRight):anchoHojaEsc)) {
+                            dibujarCierrePresion(ctx,manillaX,manillaY,manillaColor,ap,verticalManilla?yHojaBottom-Math.max(yHojaTopLeft,yHojaTopRight):anchoHojaEsc,hojaThicknessEsc);
                         } else dibujarManilla(ctx, manillaX, manillaY, manillaColor, verticalManilla, isSlidingManilla);
                     }
                 }
