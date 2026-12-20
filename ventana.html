@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v1.0.53</title>
+    <title>Ventana Pro v1.0.55</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1715,7 +1715,7 @@ body #vpScreen_hojas .vp-fold-row #vpReturnNormal button{background:#a66516!impo
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v1.0.53"><span class="title-main">Ventana Pro</span><span class="title-version">v1.0.53</span></div>
+<div class="top-title" aria-label="Ventana Pro v1.0.55"><span class="title-main">Ventana Pro</span><span class="title-version">v1.0.55</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -10191,7 +10191,7 @@ if (mostrarAltoTotalDer) {
                 overlay.style.position = 'fixed';
                 overlay.style.inset = '0';
                 overlay.style.backgroundColor = 'rgba(0,0,0,0.95)';
-                overlay.style.zIndex = '10000';
+                overlay.style.zIndex = '2147483647';
                 overlay.style.display = 'flex';
                 overlay.style.flexDirection = 'column';
                 overlay.style.alignItems = 'center';
@@ -10201,6 +10201,9 @@ if (mostrarAltoTotalDer) {
 
                 const img = document.createElement('img');
                 img.src = dataUrl;
+                img.style.setProperty('-webkit-touch-callout','default','important');
+                img.style.setProperty('touch-action','auto','important');
+                img.style.setProperty('pointer-events','auto','important');
                 img.style.maxWidth = '100%';
                 img.style.maxHeight = '62%';
                 img.style.border = '2px solid white';
@@ -10228,7 +10231,7 @@ if (mostrarAltoTotalDer) {
                 saveBtn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.35)';
                 saveBtn.onclick = async () => {
                     const ok = await guardarPngDirecto(dataUrl, filename);
-                    if(!ok) alert('No se pudo guardar directamente. Mantén pulsada la imagen para guardarla.');
+                    if(!ok) text.textContent = 'Mantén pulsada la imagen para guardarla.';
                 };
 
                 const closeBtn = document.createElement('button');
