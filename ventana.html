@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <title>Ventana Pro v1.0.55</title>
+    <title>Ventana Pro v1.0.56</title>
     <!-- v96.2.15: malla de mosquitera visible al reducir e imprimir el dibujo en Documentos. -->
     <!-- v96.2.14: Abanico desde el centro inferior seleccionable al tocar vidrio del fijo superior. -->
     <!-- v96.2.13: Vidrio concéntrico al arco exterior y barrotillos radiales opcionales en fijo superior. -->
@@ -1613,6 +1613,12 @@ body #vpScreen_hojas .vp-fold-row #vpReturnNormal:not([hidden]){display:grid!imp
 body #vpScreen_hojas #vpReturnNormal span{font-size:12px;color:#fff;white-space:nowrap;padding:0 3px;}
 body #vpScreen_hojas .vp-fold-row #vpReturnNormal button{background:#a66516!important;color:#fff!important;width:100%!important;min-width:0!important;max-width:none!important;padding:4px 0!important;font-size:14px!important;min-height:32px!important;border-radius:7px;}
 </style>
+<style id="vp-export-isolation">
+body.vp-export-isolated > :not(#export-overlay):not(script):not(style){display:none!important;}
+body.vp-export-isolated{overflow:hidden!important;touch-action:auto!important;-webkit-touch-callout:default!important;transform:none!important;}
+body.vp-export-isolated #export-overlay{touch-action:auto!important;-webkit-touch-callout:default!important;pointer-events:auto!important;}
+body.vp-export-isolated #export-overlay img{touch-action:auto!important;-webkit-touch-callout:default!important;-webkit-user-select:auto!important;user-select:auto!important;pointer-events:auto!important;transform:none!important;}
+</style>
 </head>
 <body class="dock-off">
 <button id="btnEnviarDocumentos" class="btn-enviar-documentos" type="button">Documentos</button>
@@ -1715,7 +1721,7 @@ body #vpScreen_hojas .vp-fold-row #vpReturnNormal button{background:#a66516!impo
 <div id="scrollArea">
 
 
-<div class="top-title" aria-label="Ventana Pro v1.0.55"><span class="title-main">Ventana Pro</span><span class="title-version">v1.0.55</span></div>
+<div class="top-title" aria-label="Ventana Pro v1.0.56"><span class="title-main">Ventana Pro</span><span class="title-version">v1.0.56</span></div>
 
 
 <div id="despieceOverlayPuerta800" onclick="if(event.target===this) cerrarOverlayDespiecePuerta800()" style="display:none; position:fixed; inset:0; z-index:99997; background:rgba(0,0,0,0.55); padding:18px; box-sizing:border-box;">
@@ -10185,13 +10191,14 @@ if (mostrarAltoTotalDer) {
             if (isIOS) {
                 const old = document.getElementById('export-overlay');
                 if(old) old.remove();
+                document.body.classList.remove('vp-export-isolated');
 
                 const overlay = document.createElement('div');
                 overlay.id = 'export-overlay';
                 overlay.style.position = 'fixed';
                 overlay.style.inset = '0';
                 overlay.style.backgroundColor = 'rgba(0,0,0,0.95)';
-                overlay.style.zIndex = '2147483647';
+                overlay.style.zIndex = '10000';
                 overlay.style.display = 'flex';
                 overlay.style.flexDirection = 'column';
                 overlay.style.alignItems = 'center';
@@ -10201,9 +10208,6 @@ if (mostrarAltoTotalDer) {
 
                 const img = document.createElement('img');
                 img.src = dataUrl;
-                img.style.setProperty('-webkit-touch-callout','default','important');
-                img.style.setProperty('touch-action','auto','important');
-                img.style.setProperty('pointer-events','auto','important');
                 img.style.maxWidth = '100%';
                 img.style.maxHeight = '62%';
                 img.style.border = '2px solid white';
@@ -10244,13 +10248,14 @@ if (mostrarAltoTotalDer) {
                 closeBtn.style.borderRadius = '8px';
                 closeBtn.style.fontSize = '15px';
                 closeBtn.style.fontWeight = 'bold';
-                closeBtn.onclick = () => overlay.remove();
+                closeBtn.onclick = () => { overlay.remove(); document.body.classList.remove('vp-export-isolated'); };
 
                 overlay.appendChild(img);
                 overlay.appendChild(text);
                 overlay.appendChild(saveBtn);
                 overlay.appendChild(closeBtn);
                 document.body.appendChild(overlay);
+                document.body.classList.add('vp-export-isolated');
             } else {
                 guardarPngDirecto(dataUrl, filename);
             }
